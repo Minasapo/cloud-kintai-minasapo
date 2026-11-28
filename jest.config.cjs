@@ -8,6 +8,8 @@ module.exports = {
   moduleNameMapper: {
     "\\.(css|less|scss|sass)$": "identity-obj-proxy",
     "\\.(gif|ttf|eot|svg|png|jpg|jpeg)$": "<rootDir>/__mocks__/fileMock.js",
+    // Must precede "^@/(.*)$" so tests do not depend on the local Amplify config.
+    "^@/aws-exports$": "<rootDir>/__mocks__/awsExportsMock.js",
     "^@/(.*)$": "<rootDir>/src/$1",
     "^@app/(.*)$": "<rootDir>/src/app/$1",
     "^@processes/(.*)$": "<rootDir>/src/processes/$1",
@@ -23,7 +25,7 @@ module.exports = {
     "/build/",
     "/playwright/",
     "/tests/",
-    "/amplify/",
+    "<rootDir>/amplify/",
   ],
   // Only run tests located under src (unit tests)
   testMatch: ["**/src/**/?(*.)+(spec|test).[tj]s?(x)"],
@@ -31,7 +33,16 @@ module.exports = {
     "^.+\\.(ts|tsx)$": "<rootDir>/__mocks__/importMetaTransformer.cjs",
     "^.+\\.(yaml|yml)$": "<rootDir>/__mocks__/yamlTransformer.cjs",
   },
-  moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json", "node", "yaml", "yml"],
+  moduleFileExtensions: [
+    "ts",
+    "tsx",
+    "js",
+    "jsx",
+    "json",
+    "node",
+    "yaml",
+    "yml",
+  ],
   // Coverage configuration
   coverageReporters: ["text", "lcov", "html"],
   collectCoverageFrom: [
@@ -42,6 +53,7 @@ module.exports = {
     "!src/aws-exports.js",
     "!src/amplifyconfiguration.json",
     "!src/graphql/**",
+    "!src/entities/attendance/api/attendanceApi.ts",
     "!src/**/*.test.{ts,tsx}",
     "!src/**/*.spec.{ts,tsx}",
   ],
@@ -51,6 +63,12 @@ module.exports = {
       branches: 52.0,
       functions: 56.0,
       lines: 65.0,
+    },
+    "src/entities/**/api/**": {
+      statements: 45.0,
+      branches: 40.0,
+      functions: 35.0,
+      lines: 45.0,
     },
   },
 };

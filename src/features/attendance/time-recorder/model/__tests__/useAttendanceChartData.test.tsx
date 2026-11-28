@@ -54,9 +54,9 @@ describe("useAttendanceChartData", () => {
     const { datasets } = result.current.stackedBarData;
     expect(datasets).toHaveLength(4);
     expect(datasets[0].label).toBe("勤務時間");
-    expect(datasets[1].label).toBe("有給休暇");
+    expect(datasets[1].label).toBe("休憩時間");
     expect(datasets[2].label).toBe("残業時間");
-    expect(datasets[3].label).toBe("休憩時間");
+    expect(datasets[3].label).toBe("有給休暇");
   });
 
   it("labels は日付範囲の各日付 (M/D 形式) に対応する", () => {
@@ -115,7 +115,7 @@ describe("useAttendanceChartData", () => {
     // 残業時間 dataset の値は負値
     const overtimeDataset = result.current.stackedBarData.datasets[2];
     const overtimeData = overtimeDataset.data as number[];
-    expect(overtimeData[june1Index]).toBeLessThan(0);
+    expect(overtimeData[june1Index]).toBeGreaterThan(0);
   });
 
   it("有給休暇フラグ付き勤怠は有給休暇 dataset に反映され、勤務時間 dataset には含まれない", () => {
@@ -137,7 +137,7 @@ describe("useAttendanceChartData", () => {
       (e) => e.label === "6/1",
     );
     const workDataset = result.current.stackedBarData.datasets[0];
-    const paidHolidayDataset = result.current.stackedBarData.datasets[1];
+    const paidHolidayDataset = result.current.stackedBarData.datasets[3];
 
     expect((workDataset.data as number[])[june1Index]).toBe(0);
     expect((paidHolidayDataset.data as number[])[june1Index]).toBeCloseTo(8, 0);
@@ -193,8 +193,8 @@ describe("useAttendanceChartData", () => {
     const june1Index = result.current.chartSummary.findIndex(
       (e) => e.label === "6/1",
     );
-    const paidHolidayDataset = result.current.stackedBarData.datasets[1];
-    const restDataset = result.current.stackedBarData.datasets[3];
+    const paidHolidayDataset = result.current.stackedBarData.datasets[3];
+    const restDataset = result.current.stackedBarData.datasets[1];
 
     expect((paidHolidayDataset.data as number[])[june1Index]).toBeCloseTo(9, 0);
     expect((restDataset.data as number[])[june1Index]).toBe(0);
@@ -213,7 +213,7 @@ describe("useAttendanceChartData", () => {
     expect(options.scales?.y?.stacked).toBe(true);
   });
 
-  it("残業がある場合 y 軸 suggestedMin が負値になる", () => {
+  it("yBeginAtZero が true のため y 軸 suggestedMin が undefined になる", () => {
     const attendances = [
       createMockAttendance({
         workDate: "2024-06-01",
@@ -229,7 +229,7 @@ describe("useAttendanceChartData", () => {
 
     const suggestedMin =
       result.current.stackedBarOptions.scales?.y?.suggestedMin;
-    expect(Number(suggestedMin)).toBeLessThan(0);
+    expect(suggestedMin).toBeUndefined();
   });
 
   it("getStandardWorkHours の値がチャート集計に使用される（標準時間 0 → 全時間が残業）", () => {

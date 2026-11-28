@@ -1,13 +1,38 @@
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import dayjs from "dayjs";
 import type { PropsWithChildren, ReactElement } from "react";
 import type { Control, FieldValues } from "react-hook-form";
 
 import AttendanceEditor from "../AttendanceEditor";
 
 // モック群
+const mockUseCloseDates = jest.fn(() => ({
+  closeDates: [
+    {
+      startDate: "2024-07-26",
+      endDate: "2024-08-25",
+    },
+  ],
+  loading: false,
+  error: null,
+}));
+
 jest.mock("react-redux", () => ({
   useDispatch: () => jest.fn(),
 }));
+jest.mock("@entities/calendar/model/useCalendars", () => ({
+  useCalendars: () => ({
+    holidayCalendars: [],
+    companyHolidayCalendars: [],
+  }),
+}));
+jest.mock(
+  "@entities/attendance/model/useCloseDates",
+  () => () => mockUseCloseDates(),
+);
 jest.mock("@entities/attendance/api/attendanceApi", () => ({
   useCreateAttendanceMutation: () => [jest.fn()],
   useUpdateAttendanceMutation: () => [jest.fn()],
@@ -79,7 +104,7 @@ jest.mock("../../model/useAttendanceRecord", () => ({
   useAttendanceRecord: () => ({
     attendance: null,
     staff: null,
-    workDate: null,
+    workDate: dayjs("2024-08-07"),
     historiesLoading: false,
     sortedHistories: [],
     historyIndex: 0,
@@ -135,7 +160,6 @@ jest.mock("react-hook-form", () => ({
   useFormState: () => ({ errors: {} }),
 }));
 
-
 describe("AttendanceEditor SaveButton", () => {
   const renderEditor = (state: {
     isDirty: boolean;
@@ -145,31 +169,72 @@ describe("AttendanceEditor SaveButton", () => {
     currentFormState.isDirty = state.isDirty;
     currentFormState.isValid = state.isValid;
     currentFormState.isSubmitting = state.isSubmitting;
-    render(<AttendanceEditor readOnly={false} />);
+    render(
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+        <AttendanceEditor readOnly={false} />
+      </LocalizationProvider>,
+    );
   };
 
   test("保存ボタンは isDirty=false で無効", async () => {
     renderEditor({ isDirty: false, isValid: true, isSubmitting: false });
-    const btn = await screen.findByRole("button", { name: "保存" });
+    const btn = await screen.findByRole("button", {
+      name: "保存(スタッフ通知あり)",
+    });
     expect(btn).toBeDisabled();
   });
 
   test("保存ボタンは isValid=false で無効", async () => {
     renderEditor({ isDirty: true, isValid: false, isSubmitting: false });
-    const btn = await screen.findByRole("button", { name: "保存" });
+    const btn = await screen.findByRole("button", {
+      name: "保存(スタッフ通知あり)",
+    });
     expect(btn).toBeDisabled();
   });
 
   test("保存ボタンは isSubmitting=true で無効", async () => {
     renderEditor({ isDirty: true, isValid: true, isSubmitting: true });
-    const btn = await screen.findByRole("button", { name: "保存中..." });
+    const btn = await screen.findByRole("button", {
+      name: "保存(スタッフ通知あり)",
+    });
     expect(btn).toBeDisabled();
   });
 
   test("保存ボタンは isDirty=true && isValid=true && isSubmitting=false で有効", async () => {
     renderEditor({ isDirty: true, isValid: true, isSubmitting: false });
-    const btn = await screen.findByRole("button", { name: "保存" });
+    const btn = await screen.findByRole("button", {
+      name: "保存(スタッフ通知あり)",
+    });
     expect(btn).toBeEnabled();
   });
-});
 
+  test("勤務日ラベルは表示しない", async () => {
+    renderEditor({ isDirty: true, isValid: true, isSubmitting: false });
+
+    expect(screen.queryByText("勤務日")).not.toBeInTheDocument();
+  });
+
+  test("設定済みの締め期間をカレンダーに表示する", async () => {
+    renderEditor({ isDirty: true, isValid: true, isSubmitting: false });
+
+    expect(
+      await screen.findByText("2024/07/26 〜 2024/08/25"),
+    ).toBeInTheDocument();
+  });
+
+  test("保存オプションでスタッフ通知なしを選択できる", async () => {
+    const user = userEvent.setup();
+    renderEditor({ isDirty: true, isValid: true, isSubmitting: false });
+
+    await user.click(
+      await screen.findByTestId("attendance-save-options-button"),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "保存(スタッフ通知なし)" }),
+    );
+
+    expect(
+      screen.getByRole("button", { name: "保存(スタッフ通知なし)" }),
+    ).toBeEnabled();
+  });
+});

@@ -1,12 +1,31 @@
-import type { StaffType } from "@entities/staff/model/useStaffs/useStaffs";
-import { StaffRole } from "@entities/staff/model/useStaffs/useStaffs";
-
 import {
   formatBelongingLabel,
   formatStaffDisplayName,
   resolveAdminNotificationRecipients,
   sendAdminNotificationMail,
 } from "../adminNotification";
+
+type StaffType = {
+  id: string;
+  cognitoUserId: string;
+  familyName: string;
+  givenName: string;
+  mailAddress: string | null;
+  owner: boolean;
+  role: string;
+  enabled: boolean;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  shiftGroup: string | null;
+  workType: string | null;
+};
+
+const StaffRole = {
+  ADMIN: "Admin",
+  STAFF_ADMIN: "StaffAdmin",
+  STAFF: "Staff",
+} as const;
 
 jest.mock("@shared/api/amplify/graphqlClient", () => ({
   graphqlClient: {
@@ -123,7 +142,7 @@ describe("resolveAdminNotificationRecipients", () => {
 
   it("メールアドレスが未設定のスタッフは除外", () => {
     const staffs = [
-      makeStaff({ id: "s1", mailAddress: null as unknown as string, role: StaffRole.ADMIN }),
+      makeStaff({ id: "s1", mailAddress: null, role: StaffRole.ADMIN }),
       makeStaff({ id: "s2", mailAddress: "admin2@example.com", role: StaffRole.ADMIN }),
     ];
     const result = resolveAdminNotificationRecipients(staffs);
@@ -145,6 +164,7 @@ describe("sendAdminNotificationMail", () => {
     await sendAdminNotificationMail({ staffs, subject: "テスト件名", body: "テスト本文" });
     expect(graphqlClient.graphql).toHaveBeenCalledWith(
       expect.objectContaining({
+        authMode: "userPool",
         variables: expect.objectContaining({
           data: expect.objectContaining({
             subject: "テスト件名",

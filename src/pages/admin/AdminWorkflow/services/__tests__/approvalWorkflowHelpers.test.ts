@@ -1,4 +1,7 @@
-import type { GetWorkflowQuery, WorkflowComment } from "@shared/api/graphql/types";
+import type {
+  GetWorkflowQuery,
+  WorkflowComment,
+} from "@shared/api/graphql/types";
 import { ApprovalStatus, WorkflowStatus } from "@shared/api/graphql/types";
 
 import {
@@ -59,7 +62,10 @@ describe("buildApprovalStepInputs", () => {
   });
 
   it("両方なければフォールバックステップを返す", () => {
-    const workflow = makeWorkflow({ approvalSteps: [], assignedApproverStaffIds: [] });
+    const workflow = makeWorkflow({
+      approvalSteps: [],
+      assignedApproverStaffIds: [],
+    });
     const result = buildApprovalStepInputs(workflow);
     expect(result).toHaveLength(1);
     expect(result[0].approverStaffId).toBe("ADMINS");
@@ -67,7 +73,10 @@ describe("buildApprovalStepInputs", () => {
   });
 
   it("approvalSteps が null のときもフォールバックを返す", () => {
-    const workflow = makeWorkflow({ approvalSteps: null, assignedApproverStaffIds: null });
+    const workflow = makeWorkflow({
+      approvalSteps: null,
+      assignedApproverStaffIds: null,
+    });
     const result = buildApprovalStepInputs(workflow);
     expect(result[0].approverStaffId).toBe("ADMINS");
   });
@@ -75,9 +84,30 @@ describe("buildApprovalStepInputs", () => {
 
 describe("resolvePendingApprovalStepIndex", () => {
   const steps = [
-    { decisionStatus: ApprovalStatus.APPROVED, approverStaffId: "a", id: "s0", stepOrder: 0, approverComment: null, decisionTimestamp: null },
-    { decisionStatus: ApprovalStatus.PENDING, approverStaffId: "b", id: "s1", stepOrder: 1, approverComment: null, decisionTimestamp: null },
-    { decisionStatus: ApprovalStatus.PENDING, approverStaffId: "c", id: "s2", stepOrder: 2, approverComment: null, decisionTimestamp: null },
+    {
+      decisionStatus: ApprovalStatus.APPROVED,
+      approverStaffId: "a",
+      id: "s0",
+      stepOrder: 0,
+      approverComment: null,
+      decisionTimestamp: null,
+    },
+    {
+      decisionStatus: ApprovalStatus.PENDING,
+      approverStaffId: "b",
+      id: "s1",
+      stepOrder: 1,
+      approverComment: null,
+      decisionTimestamp: null,
+    },
+    {
+      decisionStatus: ApprovalStatus.PENDING,
+      approverStaffId: "c",
+      id: "s2",
+      stepOrder: 2,
+      approverComment: null,
+      decisionTimestamp: null,
+    },
   ];
 
   it("nextApprovalStepIndex が有効な PENDING ステップを指す場合はそのインデックスを返す", () => {
@@ -97,7 +127,10 @@ describe("resolvePendingApprovalStepIndex", () => {
   });
 
   it("PENDING ステップがない場合は -1 を返す", () => {
-    const allApproved = steps.map((s) => ({ ...s, decisionStatus: ApprovalStatus.APPROVED }));
+    const allApproved = steps.map((s) => ({
+      ...s,
+      decisionStatus: ApprovalStatus.APPROVED,
+    }));
     expect(resolvePendingApprovalStepIndex(allApproved, null)).toBe(-1);
   });
 });
@@ -309,7 +342,9 @@ describe("resolveWorkflowActionState", () => {
 
     expect(result.canApprove).toBe(false);
     expect(result.canReject).toBe(false);
-    expect(result.warningMessage).toContain("すべての承認ステップが既に処理されています。");
+    expect(result.warningMessage).toContain(
+      "承認ステップと最終状態に不整合があります。",
+    );
     expect(result.warningTone).toBe("warning");
   });
 });
@@ -320,16 +355,37 @@ describe("mapCommentsToInputs", () => {
   });
 
   it("null エントリをフィルタリングする", () => {
-    const comments = [null, { __typename: "WorkflowComment" as const, id: "c1", staffId: "s1", text: "hello", createdAt: "2024-01-01" } as WorkflowComment, null];
+    const comments = [
+      null,
+      {
+        __typename: "WorkflowComment" as const,
+        id: "c1",
+        staffId: "s1",
+        text: "hello",
+        createdAt: "2024-01-01",
+      } as WorkflowComment,
+      null,
+    ];
     const result = mapCommentsToInputs(comments);
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe("c1");
   });
 
   it("全フィールドをマッピングする", () => {
-    const comment: WorkflowComment = { __typename: "WorkflowComment", id: "c1", staffId: "s1", text: "hi", createdAt: "2024-01-01" };
+    const comment: WorkflowComment = {
+      __typename: "WorkflowComment",
+      id: "c1",
+      staffId: "s1",
+      text: "hi",
+      createdAt: "2024-01-01",
+    };
     const result = mapCommentsToInputs([comment]);
-    expect(result[0]).toEqual({ id: "c1", staffId: "s1", text: "hi", createdAt: "2024-01-01" });
+    expect(result[0]).toEqual({
+      id: "c1",
+      staffId: "s1",
+      text: "hi",
+      createdAt: "2024-01-01",
+    });
   });
 });
 

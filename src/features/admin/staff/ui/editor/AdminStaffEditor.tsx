@@ -6,6 +6,11 @@ import { usePageLeaveGuard } from "@shared/ui/feedback/usePageLeaveGuard";
 import { AppTabs } from "@shared/ui/tabs";
 import { PageTitle } from "@shared/ui/typography";
 
+import {
+  AdminStaffFormHero,
+  AdminStaffFormSurface,
+  AdminStaffIdentifierChip,
+} from "../components/AdminStaffFormSurface";
 import { AdvancedTabContent } from "./AdvancedTabContent";
 import { GeneralTabContent } from "./GeneralTabContent";
 import { WorkflowTabContent } from "./WorkflowTabContent";
@@ -46,30 +51,28 @@ export default function AdminStaffEditor() {
     <div className="h-full w-full px-2 pb-3 pt-2 sm:px-4 md:px-6">
       {dialog}
       <div className="space-y-2.5">
-        <section className="rounded-[18px] border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 px-5 py-4">
-          <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
-            <div>
-              <PageTitle className="text-xl font-extrabold tracking-[0.01em] text-emerald-950">
-                スタッフ編集
-              </PageTitle>
-              <p className="text-sm text-emerald-800">
-                スタッフ情報と承認設定を更新できます。
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 text-xs">
-              <span className="inline-flex items-center rounded-full border border-emerald-200 bg-white px-2.5 py-1 font-mono text-slate-700">
-                <span className="font-bold">Cognito ID:</span>
-                <span className="ml-1">{getValues("staffId") ?? "-"}</span>
-              </span>
-              <span className="inline-flex items-center rounded-full border border-emerald-200 bg-white px-2.5 py-1 font-mono text-slate-700">
-                <span className="font-bold">スタッフID:</span>
-                <span className="ml-1">{getValues("internalId") ?? "-"}</span>
-              </span>
-            </div>
-          </div>
-        </section>
+        <AdminStaffFormHero
+          title={
+            <PageTitle className="text-xl font-extrabold tracking-[0.01em]">
+              スタッフ編集
+            </PageTitle>
+          }
+          description="スタッフ情報と承認設定を更新できます。"
+          actions={
+            <>
+              <AdminStaffIdentifierChip
+                label="Cognito ID:"
+                value={getValues("staffId") ?? "-"}
+              />
+              <AdminStaffIdentifierChip
+                label="スタッフID:"
+                value={getValues("internalId") ?? "-"}
+              />
+            </>
+          }
+        />
 
-        <section className="overflow-hidden rounded-2xl border border-emerald-100 bg-white/95">
+        <AdminStaffFormSurface>
           <AppTabs
             value={tabIndex}
             onChange={setTabIndex}
@@ -113,7 +116,7 @@ export default function AdminStaffEditor() {
               },
             ]}
           />
-        </section>
+        </AdminStaffFormSurface>
 
         <div className="flex justify-end pb-8 pt-2">
           <AppButton

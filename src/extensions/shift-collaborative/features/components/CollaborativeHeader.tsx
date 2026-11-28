@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "@mui/icons-material";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import { AppButton, AppIconButton } from "@shared/ui/button";
 import dayjs from "dayjs";
-import { Settings } from "lucide-react";
 import PropTypes, { type Validator } from "prop-types";
 import { type FC, memo } from "react";
 
@@ -65,7 +65,7 @@ export const CollaborativeHeaderBase: FC<CollaborativeHeaderProps> = ({
             size="sm"
             onClick={onOpenSettings}
             aria-label="シフト設定を開く"
-            startIcon={<Settings className="h-4 w-4" />}
+            startIcon={<SettingsOutlinedIcon fontSize="small" />}
             className="min-w-0 bg-white/80"
           >
             <span>設定</span>

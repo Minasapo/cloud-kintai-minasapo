@@ -1,3 +1,4 @@
+import { useSession } from "@app/providers/session/useSession";
 import useAppConfig from "@entities/app-config/model/useAppConfig";
 import { resolveShiftRequestMode } from "@pages/shift/request";
 import ShiftAccessGuard from "@pages/shift/ShiftAccessGuard";
@@ -15,12 +16,13 @@ export const shouldRedirectFromCollaborativeRoute = (
 };
 
 function ShiftCollaborativeRouteContent() {
+  const { isAuthenticated } = useSession();
   const {
     config,
     getShiftCollaborativeEnabled,
     getShiftDefaultMode,
     isConfigLoading,
-  } = useAppConfig();
+  } = useAppConfig({ isAuthenticated });
 
   if (isConfigLoading && !config) {
     return (

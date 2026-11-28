@@ -140,6 +140,7 @@ export const ShiftCollaborativePageInner =
         clearSelection,
         handleChangeState,
         handleLockCells,
+        handleUnlockCells,
         handleLockStaffRow,
         handleLockMonth,
         handleApplySuggestion,
@@ -277,6 +278,7 @@ export const ShiftCollaborativePageInner =
               onClear={clearSelection}
               onChangeState={handleChangeState}
               onLock={handleLockCells}
+              onUnlock={handleUnlockCells}
               onAddComments={handleAddCommentsToSelectedCells}
               canUnlock={isAdmin}
               showLock={hasUnlocked && isAdmin}

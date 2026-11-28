@@ -1,11 +1,14 @@
-import {
-  StaffRole,
-  StaffType,
-} from "@entities/staff/model/useStaffs/useStaffs";
 import { graphqlClient } from "@shared/api/amplify/graphqlClient";
 import { sendMail } from "@shared/api/graphql/documents/queries";
 
 import * as MESSAGE_CODE from "@/errors";
+
+const ADMIN_NOTIFICATION_ROLES = ["Admin", "StaffAdmin"] as const;
+
+type AdminNotificationStaff = {
+  role: string;
+  mailAddress?: string | null;
+};
 
 const parseOverrideRecipients = (): string[] => {
   const raw = (
@@ -20,17 +23,17 @@ const parseOverrideRecipients = (): string[] => {
 
 const ADMIN_NOTIFICATION_OVERRIDE_RECIPIENTS = parseOverrideRecipients();
 
-const resolveRecipientsFromStaffs = (staffs: StaffType[]) =>
+const resolveRecipientsFromStaffs = (staffs: AdminNotificationStaff[]) =>
   staffs
     .filter(
       (staff) =>
-        staff.role === StaffRole.ADMIN || staff.role === StaffRole.STAFF_ADMIN,
+        ADMIN_NOTIFICATION_ROLES.some((role) => role === staff.role),
     )
     .map((staff) => staff.mailAddress?.trim())
     .filter((address): address is string => Boolean(address));
 
 export const resolveAdminNotificationRecipients = (
-  staffs: StaffType[],
+  staffs: AdminNotificationStaff[],
 ): string[] => {
   if (ADMIN_NOTIFICATION_OVERRIDE_RECIPIENTS.length > 0) {
     return ADMIN_NOTIFICATION_OVERRIDE_RECIPIENTS;
@@ -83,7 +86,7 @@ export const formatBelongingLabel = (
 };
 
 type AdminNotificationPayload = {
-  staffs: StaffType[];
+  staffs: AdminNotificationStaff[];
   subject: string;
   body: string;
 };
@@ -100,6 +103,7 @@ export const sendAdminNotificationMail = async ({
 
   await graphqlClient.graphql({
     query: sendMail,
+    authMode: "userPool",
     variables: {
       data: {
         to,

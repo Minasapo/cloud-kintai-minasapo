@@ -8,6 +8,7 @@ describe("InlineAlert", () => {
     "renders %s tone",
     (tone) => {
       render(<InlineAlert tone={tone}>メッセージ</InlineAlert>);
+      expect(screen.getByRole("alert")).toBeInTheDocument();
       expect(screen.getByText("メッセージ")).toBeInTheDocument();
     },
   );

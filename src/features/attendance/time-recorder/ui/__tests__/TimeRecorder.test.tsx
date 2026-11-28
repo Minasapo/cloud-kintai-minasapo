@@ -221,6 +221,7 @@ type SetupOptions = {
   attendancesError?: unknown;
   calendarLoading?: boolean;
   calendarError?: unknown;
+  closeDatesError?: Error;
 };
 
 function setupMocks(options: SetupOptions = {}) {
@@ -264,6 +265,7 @@ function setupMocks(options: SetupOptions = {}) {
   (useCloseDates as jest.Mock).mockReturnValue({
     closeDates: [],
     loading: false,
+    error: options.closeDatesError,
   });
 
   (fetchStaff as jest.Mock).mockResolvedValue(MOCK_STAFF);
@@ -275,7 +277,7 @@ function setupMocks(options: SetupOptions = {}) {
 
 function renderTimeRecorder(
   props: {
-    onAttendanceErrorCountChange?: (n: number) => void;
+    onAttendanceErrorCountChange?: (n: number | null) => void;
     onElapsedWorkTimeChange?: (p: TimeRecorderElapsedWorkInfo) => void;
   } = {},
   authOverrides: Partial<AuthContextProps> = {},
@@ -304,6 +306,62 @@ beforeEach(() => {
 });
 
 describe("TimeRecorder", () => {
+  describe("スタッフ情報の確認", () => {
+    it("スタッフ取得中の場合、打刻操作を表示せず未集計を通知すること", () => {
+      (fetchStaff as jest.Mock).mockReturnValueOnce(new Promise(() => {}));
+      const onAttendanceErrorCountChange = jest.fn();
+      renderTimeRecorder({ onAttendanceErrorCountChange });
+
+      expect(screen.getByTestId("time-recorder-loading")).toBeInTheDocument();
+      expect(screen.queryByTestId("btn-clock-in")).not.toBeInTheDocument();
+      expect(onAttendanceErrorCountChange).toHaveBeenLastCalledWith(null);
+    });
+
+    it("スタッフ未登録の場合、全打刻操作を表示せず警告と未集計を通知すること", async () => {
+      (fetchStaff as jest.Mock).mockRejectedValueOnce(new Error("not registered"));
+      const onAttendanceErrorCountChange = jest.fn();
+      renderTimeRecorder({ onAttendanceErrorCountChange });
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "スタッフ情報を確認できないため打刻できません。",
+      );
+      expect(screen.queryByTestId("time-recorder-view")).not.toBeInTheDocument();
+      expect(onAttendanceErrorCountChange).toHaveBeenLastCalledWith(null);
+      for (const callback of [
+        clockInCallback, clockOutCallback, goDirectlyCallback,
+        returnDirectlyCallback, restStartCallback, restEndCallback,
+      ]) {
+        expect(callback).not.toHaveBeenCalled();
+      }
+    });
+
+    it("再試行でスタッフを取得できた場合、打刻操作と正常な集計結果を復帰すること", async () => {
+      (fetchStaff as jest.Mock).mockRejectedValueOnce(new Error("network error"));
+      const onAttendanceErrorCountChange = jest.fn();
+      renderTimeRecorder({ onAttendanceErrorCountChange });
+      await screen.findByRole("alert");
+
+      await userEvent.click(screen.getByRole("button", { name: "再試行" }));
+
+      expect(await screen.findByTestId("time-recorder-view")).toBeInTheDocument();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(onAttendanceErrorCountChange).toHaveBeenLastCalledWith(0);
+    });
+
+    it.each([
+      { attendancesError: new Error("attendance list error") },
+      { calendarError: new Error("calendar error") },
+      { closeDatesError: new Error("close dates error") },
+    ])("集計用データの取得に失敗した場合、0件ではなく未集計を通知すること（%j）", async (options) => {
+      setupMocks(options);
+      const onAttendanceErrorCountChange = jest.fn();
+      renderTimeRecorder({ onAttendanceErrorCountChange });
+      await screen.findByTestId("time-recorder-view");
+
+      expect(onAttendanceErrorCountChange).toHaveBeenLastCalledWith(null);
+    });
+  });
+
   // ── Loading States ──────────────────────────────────────────────────────────
   describe("ローディング状態", () => {
     it("出勤情報取得中はローディングビューを表示する", () => {

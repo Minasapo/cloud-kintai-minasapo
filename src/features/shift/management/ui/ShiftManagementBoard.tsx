@@ -2,9 +2,9 @@ import { AuthContext } from "@app/providers/auth/AuthContext";
 import { useCalendars } from "@entities/calendar/model/useCalendars";
 import useCognitoUser from "@entities/staff/model/useCognitoUser";
 import useShiftPlanYear from "@features/shift/management/model/useShiftPlanYear";
+import CircularProgress from "@mui/material/CircularProgress";
 import { useAppNotification } from "@shared/lib/useAppNotification";
 import dayjs from "dayjs";
-import { Loader2 } from "lucide-react";
 import { useContext, useMemo, useRef, useState } from "react";
 
 import type { ShiftState } from "../lib/generateMockShifts";
@@ -163,7 +163,7 @@ export default function ShiftManagementBoard() {
   if (!isAuthenticated) {
     return (
       <div className="py-6 px-2 md:px-8 flex justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
+        <CircularProgress size={24} className="text-gray-500" />
       </div>
     );
   }

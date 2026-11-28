@@ -8,19 +8,19 @@ const GROUP_BORDER_WIDTH = designTokenVar(
 );
 const GROUP_ACCENT_WIDTH = designTokenVar(
   "component.groupContainer.accentWidth",
-  "3px",
+  "6px",
 );
 const GROUP_BORDER_COLOR = designTokenVar(
   "component.groupContainer.borderColor",
-  "rgb(232 239 235)",
+  "#D9E2DD",
 );
 const GROUP_ACCENT_COLOR = designTokenVar(
   "component.groupContainer.accentColor",
-  "rgb(15 168 94)",
+  "#D9E2DD",
 );
 const GROUP_RADIUS = designTokenVar(
   "component.groupContainer.borderRadius",
-  "12px",
+  "4px",
 );
 const GROUP_PADDING = designTokenVar(
   "component.groupContainer.padding",
@@ -32,7 +32,7 @@ const GROUP_BACKGROUND = designTokenVar(
 );
 const GROUP_SHADOW = designTokenVar(
   "component.groupContainer.shadow",
-  "0 2px 4px rgba(15, 168, 94, 0.04)",
+  "0 6px 16px rgba(68, 195, 210, 0.08)",
 );
 const GROUP_HEADER_GAP = designTokenVar(
   "component.groupContainer.headerGap",
@@ -45,6 +45,22 @@ const GROUP_CONTENT_GAP = designTokenVar(
 const GROUP_COUNT_COLOR = designTokenVar(
   "component.groupContainer.countColor",
   "rgb(94 114 106)",
+);
+const GROUP_COLLAPSE_BUTTON_SIZE = designTokenVar(
+  "component.groupContainer.collapseButtonSize",
+  "32px",
+);
+const GROUP_COLLAPSE_BUTTON_TEXT = designTokenVar(
+  "component.groupContainer.collapseButtonTextColor",
+  "rgb(71 85 105)",
+);
+const GROUP_COLLAPSE_BUTTON_HOVER_TEXT = designTokenVar(
+  "component.groupContainer.collapseButtonHoverTextColor",
+  "rgb(15 23 42)",
+);
+const GROUP_COLLAPSE_BUTTON_HOVER_BACKGROUND = designTokenVar(
+  "component.groupContainer.collapseButtonHoverBackground",
+  "rgb(241 245 249)",
 );
 
 export interface GroupContainerProps {
@@ -107,6 +123,11 @@ const GroupContainer = ({
     "--group-header-gap": GROUP_HEADER_GAP,
     "--group-content-gap": GROUP_CONTENT_GAP,
     "--group-count-color": GROUP_COUNT_COLOR,
+    "--group-collapse-button-size": GROUP_COLLAPSE_BUTTON_SIZE,
+    "--group-collapse-button-text": GROUP_COLLAPSE_BUTTON_TEXT,
+    "--group-collapse-button-hover-text": GROUP_COLLAPSE_BUTTON_HOVER_TEXT,
+    "--group-collapse-button-hover-background":
+      GROUP_COLLAPSE_BUTTON_HOVER_BACKGROUND,
   };
   if (hideAccent) {
     groupVars["--group-accent-width"] = "0px";
@@ -153,7 +174,7 @@ const GroupContainer = ({
               aria-label={collapsed ? "expand" : "collapse"}
               aria-expanded={!collapsed}
               aria-controls={contentId}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border-0 bg-transparent p-0 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+              className="inline-flex h-[var(--group-collapse-button-size)] w-[var(--group-collapse-button-size)] items-center justify-center rounded-full border-0 bg-transparent p-0 text-[color:var(--group-collapse-button-text)] transition hover:bg-[var(--group-collapse-button-hover-background)] hover:text-[color:var(--group-collapse-button-hover-text)]"
             >
               <ChevronIcon collapsed={collapsed} />
             </button>

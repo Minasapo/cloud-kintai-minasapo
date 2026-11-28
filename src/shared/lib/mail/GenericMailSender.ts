@@ -1,5 +1,3 @@
-import { AttendanceDate } from "@entities/attendance/lib/AttendanceDate";
-import { StaffType } from "@entities/staff/model/useStaffs/useStaffs";
 import { Attendance } from "@shared/api/graphql/types";
 import dayjs from "dayjs";
 
@@ -7,12 +5,21 @@ import * as MESSAGE_CODE from "@/errors";
 
 import { MailSender } from "./MailSender";
 
+const ATTENDANCE_DISPLAY_DATE_FORMAT = "YYYY/MM/DD";
+const ATTENDANCE_QUERY_PARAM_FORMAT = "YYYYMMDD";
+
+type MailStaff = {
+  familyName?: string | null;
+  givenName?: string | null;
+  mailAddress: string;
+};
+
 export class GenericMailSender extends MailSender {
-  staff: StaffType;
+  staff: MailStaff;
   attendance: Attendance;
   basePath: string;
 
-  constructor(staff: StaffType, attendance: Attendance) {
+  constructor(staff: MailStaff, attendance: Attendance) {
     super();
     this.staff = staff;
     this.attendance = attendance;
@@ -24,7 +31,7 @@ export class GenericMailSender extends MailSender {
 
   protected getWorkDate() {
     const { workDate } = this.attendance;
-    return dayjs(workDate).format(AttendanceDate.DisplayFormat);
+    return dayjs(workDate).format(ATTENDANCE_DISPLAY_DATE_FORMAT);
   }
 
   protected getStaffName() {
@@ -51,7 +58,7 @@ export class GenericMailSender extends MailSender {
       "勤怠情報の変更リクエストが却下されました。",
       "",
       `${this.basePath}/attendance/${dayjs(workDate).format(
-        AttendanceDate.QueryParamFormat
+        ATTENDANCE_QUERY_PARAM_FORMAT,
       )}/edit`,
       "",
       "【コメント】",
@@ -68,15 +75,15 @@ export class GenericMailSender extends MailSender {
     const { workDate } = this.attendance;
 
     const subject = `[承認]勤怠情報の変更リクエストが承認されました - ${dayjs(
-      workDate
-    ).format(AttendanceDate.DisplayFormat)}`;
+      workDate,
+    ).format(ATTENDANCE_DISPLAY_DATE_FORMAT)}`;
     const body = [
       `お疲れ様です。${this.getStaffName()}`,
       "",
       "勤怠情報の変更リクエストが承認されました。",
       "",
       `${this.basePath}/attendance/${dayjs(workDate).format(
-        AttendanceDate.QueryParamFormat
+        ATTENDANCE_QUERY_PARAM_FORMAT,
       )}/edit`,
       "",
       "【コメント】",

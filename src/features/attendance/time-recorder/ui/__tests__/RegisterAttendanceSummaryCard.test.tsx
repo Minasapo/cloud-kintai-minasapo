@@ -177,7 +177,7 @@ describe("RegisterAttendanceSummaryCard", () => {
     const paidHolidayDataset = barProps.data.datasets.find(
       (dataset) => dataset.label === "有給休暇",
     );
-    expect(overtimeDataset?.data).toContain(-1);
+    expect(overtimeDataset?.data).toContain(1);
     expect(paidHolidayDataset?.data.every((value) => value === 0)).toBe(true);
     expect(workDataset?.data[10]).toBe(8);
     expect(restDataset?.data[9]).toBe(1);

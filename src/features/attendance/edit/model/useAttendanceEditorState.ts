@@ -1,73 +1,63 @@
 import { AuthContext } from "@app/providers/auth/AuthContext";
-import useAppConfig from "@entities/app-config/model/useAppConfig";
 import { useOvertimeRequest } from "@entities/attendance/hooks/useOvertimeRequest";
 import { collectAttendanceErrorMessages } from "@entities/attendance/validation/collectErrorMessages";
-import { useStaffs } from "@entities/staff/model/useStaffs/useStaffs";
+import { useCalendars } from "@entities/calendar/model/useCalendars";
 import { useAttendanceEditForm } from "@features/attendance/edit/model/useAttendanceEditForm";
 import { useAttendanceSubmit } from "@features/attendance/edit/model/useAttendanceSubmit";
 import { Logger } from "@shared/lib/logger";
-import { createMonthSearchParams, MONTH_QUERY_KEY } from "@shared/lib/monthQuery";
+import {
+  MONTH_QUERY_KEY,
+} from "@shared/lib/monthQuery";
+import dayjs from "dayjs";
 import { useContext, useMemo, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { useAttendanceRecord } from "../model/useAttendanceRecord";
+import { useAttendanceEditorDerivedFlags } from "./useAttendanceEditorDerivedFlags";
+import { useAttendanceEditorFilters } from "./useAttendanceEditorFilters";
 import { useAttendanceEditorHandlers } from "./useAttendanceEditorHandlers";
+import { useAttendanceEditorLoadingState } from "./useAttendanceEditorLoadingState";
+import { useAttendanceEditorNavigation } from "./useAttendanceEditorNavigation";
 import { useAttendanceEditorTimeSummary } from "./useAttendanceEditorTimeSummary";
 import { useAttendanceMutations } from "./useAttendanceMutations";
 import { useOvertimeError } from "./useOvertimeError";
-
-function buildAttendanceListPath(
-  searchParams: URLSearchParams,
-  targetStaffId: string | undefined,
-): string {
-  const month = searchParams.get(MONTH_QUERY_KEY);
-  const basePath = targetStaffId
-    ? `/admin/staff/${targetStaffId}/attendance`
-    : "/admin/attendances";
-  if (!month) {
-    return basePath;
-  }
-  return `${basePath}?${createMonthSearchParams(month).toString()}`;
-}
 
 type UseAttendanceEditorStateParams = {
   readOnly?: boolean;
 };
 
-export const useAttendanceEditorState = ({ readOnly }: UseAttendanceEditorStateParams) => {
+function createAttendanceEditorLogger(): Logger {
+  return new Logger(
+    "AttendanceEditor",
+    import.meta.env.DEV ? "DEBUG" : "ERROR",
+  );
+}
+
+// eslint-disable-next-line max-lines-per-function
+export const useAttendanceEditorState = ({
+  readOnly,
+}: UseAttendanceEditorStateParams) => {
+  // Derived flags from config
   const {
-    derived,
-    loading: appConfigLoading,
-    config: appConfig,
-  } = useAppConfig();
-  const {
-    lunchRestStartTime,
-    lunchRestEndTime,
-    hourlyPaidHolidayEnabled,
-    specialHolidayEnabled,
-    startTime: configStartTime,
-    endTime: configEndTime,
-    absentEnabled,
-  } = derived;
-  const getLunchRestStartTime = () => lunchRestStartTime;
-  const getLunchRestEndTime = () => lunchRestEndTime;
-  const getHourlyPaidHolidayEnabled = (): boolean => hourlyPaidHolidayEnabled ?? false;
-  const getSpecialHolidayEnabled = (): boolean => specialHolidayEnabled ?? false;
-  const getStartTime = () => configStartTime;
-  const getEndTime = () => configEndTime;
-  const getAbsentEnabled = (): boolean => absentEnabled ?? false;
-  const { targetWorkDate, staffId: targetStaffId } = useParams();
+    appConfigLoading,
+    appConfig,
+    getLunchRestStartTime,
+    getLunchRestEndTime,
+    getHourlyPaidHolidayEnabled,
+    getSpecialHolidayEnabled,
+    getStartTime,
+    getEndTime,
+    getAbsentEnabled,
+  } = useAttendanceEditorDerivedFlags();
+
+  const { cognitoUser: currentUser } = useContext(AuthContext);
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const { authStatus, cognitoUser: currentUser } = useContext(AuthContext);
-  const isAuthenticated = authStatus === "authenticated";
-  const { loading: staffsLoading, error: staffSError } = useStaffs({
-    isAuthenticated,
-  });
-  const { handleUpdateAttendance, handleCreateAttendance } = useAttendanceMutations();
+  const { holidayCalendars, companyHolidayCalendars } = useCalendars();
+  const { handleUpdateAttendance, handleCreateAttendance } =
+    useAttendanceMutations();
   const [highlightStartTime, setHighlightStartTime] = useState(false);
-  const [enabledSendMail, setEnabledSendMail] = useState(true);
-  const attendanceListPath = buildAttendanceListPath(searchParams, targetStaffId);
+
+  // Form state
   const {
     register,
     control,
@@ -94,6 +84,18 @@ export const useAttendanceEditorState = ({ readOnly }: UseAttendanceEditorStateP
     setSubmitError,
     clearSubmitError,
   } = useAttendanceEditForm();
+
+  // Navigation and routing
+  const {
+    attendanceListPath,
+    handleMonthChange: handleMonthChangeFromNav,
+    buildCalendarNavigatePath,
+    targetStaffId,
+    targetWorkDate,
+    searchParams,
+  } = useAttendanceEditorNavigation();
+
+  // Attendance record data
   const {
     attendance,
     staff,
@@ -113,47 +115,95 @@ export const useAttendanceEditorState = ({ readOnly }: UseAttendanceEditorStateP
     restReplace,
     hourlyPaidHolidayTimeReplace,
   });
-  const { overtimeRequestEndTime, hasOvertimeRequest } = useOvertimeRequest({
-    staffId: staff?.id ?? targetStaffId ?? null,
-    workDate: workDate ? workDate.format("YYYY-MM-DD") : null,
-    isAuthenticated,
+
+  // Calendar month management - depends on workDate from useAttendanceRecord
+  const currentMonth = useMemo(() => {
+    if (workDate) {
+      return workDate.startOf("month");
+    }
+    const monthFromParams = searchParams.get(MONTH_QUERY_KEY);
+    if (monthFromParams) {
+      return dayjs(monthFromParams).startOf("month");
+    }
+    return dayjs().startOf("month");
+  }, [workDate, searchParams]);
+
+  // Loading states
+  const {
+    staffsLoading,
+    staffsError,
+    closeDates,
+    closeDatesLoading,
+    closeDatesError,
+  } = useAttendanceEditorLoadingState({
+    appConfigLoading,
+    hasAttendanceFetched,
   });
-  const { watchedEndTime, totalProductionTime, totalHourlyPaidHolidayTime, isOnBreak } =
-    useAttendanceEditorTimeSummary(watch);
+
+  // Change requests filtering
+  const { changeRequests } = useAttendanceEditorFilters({ attendance });
+
+  // Time summary
+  const {
+    watchedEndTime,
+    totalProductionTime,
+    totalHourlyPaidHolidayTime,
+    isOnBreak,
+  } = useAttendanceEditorTimeSummary(watch);
+
+  // Error messages
   const errorMessages = useMemo(
     () => collectAttendanceErrorMessages(errors),
     [errors],
   );
+
+  // Overtime request and error
+  const { overtimeRequestEndTime, hasOvertimeRequest } = useOvertimeRequest({
+    staffId: staff?.id ?? targetStaffId ?? null,
+    workDate: workDate ? workDate.format("YYYY-MM-DD") : null,
+    isAuthenticated: !!currentUser,
+  });
+
   const overtimeError = useOvertimeError({
     watchedEndTime,
     appConfig,
-    configEndTime,
+    configEndTime: getEndTime(),
     overtimeRequestEndTime,
     hasOvertimeRequest,
   });
-  const { handleAbsentFlagChange, handleSpecialHolidayFlagChange, handleGoDirectlyChange, dialog, runWithoutGuard } =
-    useAttendanceEditorHandlers({
-      getValues,
-      setValue,
-      getStartTime,
-      getEndTime,
-      getLunchRestStartTime,
-      getLunchRestEndTime,
-      targetWorkDate,
-      attendanceWorkDate: attendance?.workDate,
-      workDate,
-      restReplace,
-      hourlyPaidHolidayTimeReplace,
-      setHighlightStartTime,
-      isDirty,
-      isSubmitting,
-      logger: new Logger("AttendanceEditor", import.meta.env.DEV ? "DEBUG" : "ERROR"),
-    });
-  const { onSubmit } = useAttendanceSubmit({
+
+  // Handlers
+  const logger = createAttendanceEditorLogger();
+
+  const {
+    handleAbsentFlagChange,
+    handleSpecialHolidayFlagChange,
+    handleGoDirectlyChange,
+    dialog,
+    runWithoutGuard,
+  } = useAttendanceEditorHandlers({
+    getValues,
+    setValue,
+    getStartTime,
+    getEndTime,
+    getLunchRestStartTime,
+    getLunchRestEndTime,
+    targetWorkDate,
+    attendanceWorkDate: attendance?.workDate,
+    workDate,
+    restReplace,
+    hourlyPaidHolidayTimeReplace,
+    setHighlightStartTime,
+    isDirty,
+    isSubmitting,
+    logger,
+  });
+
+  // Submit handlers
+  const { onSubmit, onSubmitWithoutNotification } = useAttendanceSubmit({
     attendance,
     staff,
     currentUserId: currentUser?.id,
-    enabledSendMail,
     handleUpdateAttendance,
     handleCreateAttendance,
     targetStaffId,
@@ -162,27 +212,29 @@ export const useAttendanceEditorState = ({ readOnly }: UseAttendanceEditorStateP
     getEndTime,
     attendanceListPath,
     overtimeError,
-    logger: new Logger("AttendanceEditor", import.meta.env.DEV ? "DEBUG" : "ERROR"),
+    logger,
     navigateToAttendanceList: () =>
       runWithoutGuard(() => navigate(attendanceListPath)),
     setSubmitError,
     clearSubmitError,
   });
-  const changeRequests = attendance?.changeRequests
-    ? attendance.changeRequests
-        .filter((item): item is NonNullable<typeof item> => item !== null)
-        .filter((item) => !item.completed)
-    : [];
+
+  // Wrap the navigation month change to use our currentMonth type
+  const handleMonthChange = (nextMonth: ReturnType<typeof dayjs>) => {
+    handleMonthChangeFromNav(nextMonth);
+  };
+
   return {
     appConfigLoading,
     staffsLoading,
     hasAttendanceFetched,
-    staffSError,
+    staffSError: staffsError,
     targetStaffId,
     staff,
     workDate,
     attendance,
     onSubmit,
+    onSubmitWithoutNotification,
     getValues,
     setValue,
     watch,
@@ -225,7 +277,13 @@ export const useAttendanceEditorState = ({ readOnly }: UseAttendanceEditorStateP
     handleSpecialHolidayFlagChange,
     handleSubmit,
     handleUpdateAttendance,
-    enabledSendMail,
-    toggleSendMail: () => setEnabledSendMail((prev) => !prev),
+    currentMonth,
+    handleMonthChange,
+    buildCalendarNavigatePath,
+    holidayCalendars,
+    companyHolidayCalendars,
+    closeDates,
+    closeDatesLoading,
+    closeDatesError,
   };
 };

@@ -4,33 +4,32 @@ export const createPalette = (tokens: DesignTokens) => {
   const {
     color: { brand, feedback, neutral },
   } = tokens;
-  const lightOnPrimary = brand.primary.contrastText;
-  const darkText = neutral[900];
+  const primaryContrastText = brand.primary.contrastText;
 
   return {
     primary: {
       main: brand.primary.base,
-      contrastText: lightOnPrimary,
+      contrastText: primaryContrastText,
     },
     secondary: {
-      main: brand.primary.contrastText,
-      contrastText: brand.primary.base,
+      main: brand.secondary.base,
+      contrastText: brand.secondary.contrastText,
     },
     success: {
       main: feedback.success.base,
-      contrastText: lightOnPrimary,
+      contrastText: feedback.success.contrastText,
     },
     error: {
       main: feedback.danger.base,
-      contrastText: lightOnPrimary,
+      contrastText: feedback.danger.contrastText,
     },
     warning: {
       main: feedback.warning.base,
-      contrastText: lightOnPrimary,
+      contrastText: feedback.warning.contrastText,
     },
     cancel: {
       main: feedback.danger.base,
-      contrastText: lightOnPrimary,
+      contrastText: feedback.danger.contrastText,
     },
     rest: {
       main: brand.primary.surface,
@@ -38,27 +37,27 @@ export const createPalette = (tokens: DesignTokens) => {
     },
     clock_in: {
       main: brand.primary.base,
-      contrastText: lightOnPrimary,
+      contrastText: primaryContrastText,
     },
     clock_out: {
       main: feedback.danger.base,
-      contrastText: lightOnPrimary,
+      contrastText: feedback.danger.contrastText,
     },
     login: {
       main: brand.primary.base,
-      contrastText: lightOnPrimary,
+      contrastText: primaryContrastText,
     },
     logout: {
       main: feedback.danger.base,
-      contrastText: lightOnPrimary,
+      contrastText: feedback.danger.contrastText,
     },
     delete: {
       main: feedback.danger.base,
-      contrastText: lightOnPrimary,
+      contrastText: feedback.danger.contrastText,
     },
     info: {
       main: feedback.info.base,
-      contrastText: darkText,
+      contrastText: feedback.info.contrastText,
     },
     neutral: {
       main: neutral[200],

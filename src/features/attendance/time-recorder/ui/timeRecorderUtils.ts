@@ -3,6 +3,7 @@ import {
   AttendanceStatus,
 } from "@entities/attendance/lib/AttendanceState";
 import { Attendance, Staff } from "@shared/api/graphql/types";
+import { formatTimeHm } from "@shared/lib/time";
 import dayjs from "dayjs";
 
 import { WorkStatus, WorkStatusCodes } from "../lib/common";
@@ -61,7 +62,7 @@ export function formatClockDisplayText(
   if (!time) {
     return null;
   }
-  return `${dayjs(time).format("HH:mm")} ${suffix}`;
+  return `${formatTimeHm(dayjs(time))} ${suffix}`;
 }
 
 export function toConfiguredTimeISO(

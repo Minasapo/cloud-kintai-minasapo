@@ -64,7 +64,10 @@ jest.mock("@entities/attendance/lib/AttendanceDate", () => ({
 }));
 
 jest.mock("@shared/lib/store/notificationSlice", () => ({
-  pushNotification: jest.fn((payload) => ({ type: "pushNotification", payload })),
+  pushNotification: jest.fn((payload) => ({
+    type: "pushNotification",
+    payload,
+  })),
 }));
 
 jest.mock("@shared/api/graphql/documents/subscriptions", () => ({
@@ -152,7 +155,9 @@ const defaultCloseDatesResult = {
   error: null,
 };
 
-function renderWithAuth(cognitoUser: typeof mockCognitoUser | null = mockCognitoUser) {
+function renderWithAuth(
+  cognitoUser: typeof mockCognitoUser | null = mockCognitoUser,
+) {
   return render(
     <AuthContext.Provider value={{ ...defaultAuthContext, cognitoUser }}>
       <AttendanceTable />
@@ -164,7 +169,9 @@ function renderWithAuth(cognitoUser: typeof mockCognitoUser | null = mockCognito
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockUseListAttendancesByDateRangeQuery.mockReturnValue(defaultAttendanceQueryResult);
+  mockUseListAttendancesByDateRangeQuery.mockReturnValue(
+    defaultAttendanceQueryResult,
+  );
   mockUseCalendars.mockReturnValue(defaultCalendarsResult);
   mockUseCloseDates.mockReturnValue(defaultCloseDatesResult);
   mockFetchStaff.mockResolvedValue(undefined);
@@ -188,8 +195,10 @@ describe("AttendanceTable", () => {
 
     renderWithAuth();
 
-    expect(document.querySelector(".animate-spin")).toBeInTheDocument();
-    expect(screen.queryByTestId("attendance-list-header")).not.toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("attendance-list-header"),
+    ).not.toBeInTheDocument();
   });
 
   // 2. calendarLoading=true → spinner
@@ -201,8 +210,10 @@ describe("AttendanceTable", () => {
 
     renderWithAuth();
 
-    expect(document.querySelector(".animate-spin")).toBeInTheDocument();
-    expect(screen.queryByTestId("attendance-list-header")).not.toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("attendance-list-header"),
+    ).not.toBeInTheDocument();
   });
 
   // 3. closeDatesLoading=true → spinner
@@ -214,8 +225,10 @@ describe("AttendanceTable", () => {
 
     renderWithAuth();
 
-    expect(document.querySelector(".animate-spin")).toBeInTheDocument();
-    expect(screen.queryByTestId("attendance-list-header")).not.toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("attendance-list-header"),
+    ).not.toBeInTheDocument();
   });
 
   // 4. cognitoUser が null → shouldFetchAttendances=false → attendanceLoading=true → spinner
@@ -227,8 +240,10 @@ describe("AttendanceTable", () => {
 
     renderWithAuth(null);
 
-    expect(document.querySelector(".animate-spin")).toBeInTheDocument();
-    expect(screen.queryByTestId("attendance-list-header")).not.toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("attendance-list-header"),
+    ).not.toBeInTheDocument();
   });
 
   // 5. 正常表示 → attendance-list-header が表示される
@@ -236,7 +251,7 @@ describe("AttendanceTable", () => {
     renderWithAuth();
 
     expect(screen.getByTestId("attendance-list-header")).toBeInTheDocument();
-    expect(document.querySelector(".animate-spin")).not.toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
   // 6. デスクトップ表示 (innerWidth >= 768) → desktop-list
@@ -352,6 +367,6 @@ describe("AttendanceTable", () => {
     );
 
     // isUninitialized=true → attendanceLoading=true → spinner 表示
-    expect(document.querySelector(".animate-spin")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
   });
 });

@@ -11,6 +11,32 @@ export interface DiffEntry {
   kind: DiffKind;
 }
 
+const FIELD_LABELS: Record<string, string> = {
+  workDate: "勤務日",
+  startTime: "勤務時間",
+  endTime: "勤務時間",
+  rests: "休憩時間",
+  goDirectlyFlag: "直行",
+  returnDirectlyFlag: "直帰",
+  paidHolidayFlag: "有給休暇",
+  specialHolidayFlag: "特別休暇",
+  absentFlag: "欠勤",
+  substituteHolidayDate: "振替休日",
+  hourlyPaidHolidayHours: "時間単位有給",
+  hourlyPaidHolidayTimes: "時間単位有給",
+  remarks: "備考",
+};
+
+export function getFieldLabel(fieldName: string): string {
+  const exactLabel = FIELD_LABELS[fieldName];
+  if (exactLabel) return exactLabel;
+
+  if (fieldName.startsWith("rests.")) return FIELD_LABELS.rests;
+
+  const leafFieldName = fieldName.split(".").at(-1);
+  return (leafFieldName && FIELD_LABELS[leafFieldName]) || fieldName;
+}
+
 const CELL_CLASSES: Record<DiffKind, { before: string; after: string }> = {
   changed: {
     before: "bg-red-50 text-red-800",
@@ -38,7 +64,7 @@ function DiffRow({ entry }: { entry: DiffEntry }) {
   return (
     <tr>
       <td className="w-1/4 border-b border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600">
-        {entry.key}
+        {getFieldLabel(entry.key)}
       </td>
       <td
         className={`w-[37.5%] border-b border-l border-slate-200 px-3 py-1.5 font-mono text-xs break-all ${cls.before}`}
@@ -70,7 +96,9 @@ export function OperationLogDiffViewer({
   const flatBefore = isPlainObject(before) ? flattenObject(before) : {};
   const flatAfter = isPlainObject(after) ? flattenObject(after) : {};
 
-  const entries = buildDiffEntries(flatBefore, flatAfter);
+  const entries = buildDiffEntries(flatBefore, flatAfter).filter(
+    (entry) => entry.key !== "paidHolidayFlag",
+  );
 
   const changedCount = entries.filter((e) => e.kind === "changed").length;
   const addedCount = entries.filter((e) => e.kind === "added").length;

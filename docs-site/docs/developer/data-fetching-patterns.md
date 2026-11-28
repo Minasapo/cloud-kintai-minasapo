@@ -21,6 +21,16 @@ description: RTK Query を中心とした、entities/features 層のデータ取
 
 > **サーバーから取得したデータを Redux の通常 slice に入れない。** RTK Query のキャッシュが唯一の真実源となる。
 
+### Provider が取得するアプリ設定の参照
+
+`AppConfigProvider` 配下の表示コンポーネントは、`AppConfigContext` から設定を参照します。
+昼休憩の案内など、設定を表示するだけの子コンポーネントで `useAppConfig()` を再実行しないでください。
+
+設定取得が認可エラーになると、子のマウント時に RTK Query が再取得を開始し、
+Provider の取得状態を参照する `Layout` が子をローディング画面に置き換えます。
+失敗後の再マウントで再び取得すると、画面の着脱と初期 API 呼び出しが繰り返されます。
+エラーと「設定0件」は区別し、認可エラーは接続先・API の認可設定を別途確認してください。
+
 ---
 
 ## entities 層での API 定義
@@ -402,6 +412,6 @@ const { data } = useGetAttendanceQuery(
 
 ## 関連ドキュメント
 
-- [アーキテクチャ概要](./architecture/) — FSD レイヤー構造の詳細
+- [ディレクトリ構成](./architecture/directory-structure.md) — FSD レイヤー構造の詳細
 - [Amplify 概要](./amplify/overview) — AppSync / GraphQL の接続設定
 - [テスト運用](./testing-operations) — RTK Query を含むフックのテスト方法

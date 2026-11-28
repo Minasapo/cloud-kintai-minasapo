@@ -6,6 +6,7 @@ import { getWorkflow } from "@shared/api/graphql/documents/queries";
 import { onUpdateWorkflow } from "@shared/api/graphql/documents/subscriptions";
 import type { GetWorkflowQuery } from "@shared/api/graphql/types";
 import { createLogger } from "@shared/lib/logger";
+import { resolveErrorMessage } from "@shared/lib/notification/useErrorNotifier";
 import { GraphQLResult } from "aws-amplify/api";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
@@ -98,7 +99,9 @@ export function useWorkflowLoaderWorkflow(
 
       setWorkflow(updatedWorkflow);
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
+      const message = resolveErrorMessage(err, {
+        stringifyUnknownObject: true,
+      });
       logger.error("Workflow refetch failed:", message);
       throw err;
     }

@@ -8,7 +8,6 @@ import { SectionTitle } from "@shared/ui/typography";
 import { useWorkflowCarouselKeyboard } from "../hooks/useWorkflowCarouselKeyboard";
 import { useWorkflowCarouselState } from "../hooks/useWorkflowCarouselState";
 import WorkflowCarouselActionButtons from "./WorkflowCarouselActionButtons";
-import WorkflowDetailGrid from "./WorkflowDetailGrid";
 
 interface WorkflowCarouselDialogProps {
   open: boolean;
@@ -27,7 +26,6 @@ export default function WorkflowCarouselDialog({
   selectedWorkflowId,
   filteredWorkflowIds,
   workflowsById,
-  staffNamesById,
   onOpenInRightPanel,
   enableApprovalActions = false,
 }: WorkflowCarouselDialogProps) {
@@ -150,11 +148,6 @@ export default function WorkflowCarouselDialog({
             </div>
           ) : currentWorkflow ? (
             <div className="space-y-4">
-              <WorkflowDetailGrid
-                currentWorkflow={currentWorkflow}
-                staffNamesById={staffNamesById}
-              />
-
               {enableApprovalActions && currentWorkflowId && (
                 <WorkflowCarouselActionButtons
                   onApproveAndNext={handleApproveAndNext}

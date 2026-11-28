@@ -18,6 +18,7 @@ type UseAttendanceErrorStatsParams = {
   attendancesLoading: boolean;
   calendarLoading: boolean;
   attendanceErrorToday: dayjs.Dayjs;
+  hasError: boolean;
 };
 
 export function useAttendanceErrorStats({
@@ -29,10 +30,17 @@ export function useAttendanceErrorStats({
   attendancesLoading,
   calendarLoading,
   attendanceErrorToday,
+  hasError,
 }: UseAttendanceErrorStatsParams) {
   const { errorCount, hasTimeElapsedError } = useMemo(() => {
-    if (!staff || attendanceLoading || attendancesLoading || calendarLoading) {
-      return { errorCount: 0, hasTimeElapsedError: false };
+    if (
+      !staff?.id ||
+      hasError ||
+      attendanceLoading ||
+      attendancesLoading ||
+      calendarLoading
+    ) {
+      return { errorCount: null, hasTimeElapsedError: false };
     }
     return summarizeAttendanceErrors({
       staff,
@@ -50,10 +58,11 @@ export function useAttendanceErrorStats({
     attendancesLoading,
     calendarLoading,
     attendanceErrorToday,
+    hasError,
   ]);
   return {
     attendanceErrorCount: errorCount,
-    isAttendanceError: errorCount > 0,
+    isAttendanceError: errorCount !== null && errorCount > 0,
     isTimeElapsedError: hasTimeElapsedError,
   };
 }

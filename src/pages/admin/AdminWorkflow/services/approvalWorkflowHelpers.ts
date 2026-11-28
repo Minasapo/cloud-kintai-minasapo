@@ -24,7 +24,7 @@ export type WorkflowActionState = {
 };
 
 export const buildApprovalStepInputs = (
-  workflow: WorkflowData
+  workflow: WorkflowData,
 ): ApprovalStepInput[] => {
   let steps: ApprovalStepInput[] = [];
 
@@ -69,7 +69,7 @@ export const buildApprovalStepInputs = (
 
 export const resolvePendingApprovalStepIndex = (
   steps: ApprovalStepInput[],
-  nextApprovalStepIndex: number | null | undefined
+  nextApprovalStepIndex: number | null | undefined,
 ): number => {
   if (
     typeof nextApprovalStepIndex === "number" &&
@@ -80,11 +80,13 @@ export const resolvePendingApprovalStepIndex = (
     return nextApprovalStepIndex;
   }
 
-  return steps.findIndex((step) => step.decisionStatus === ApprovalStatus.PENDING);
+  return steps.findIndex(
+    (step) => step.decisionStatus === ApprovalStatus.PENDING,
+  );
 };
 
 export const hasPendingApprovalStep = (
-  workflow: WorkflowData | null | undefined
+  workflow: WorkflowData | null | undefined,
 ): boolean => {
   if (!workflow?.id) return false;
 
@@ -95,11 +97,12 @@ export const hasPendingApprovalStep = (
 };
 
 export const canApproveWorkflow = (
-  workflow: WorkflowData | null | undefined
+  workflow: WorkflowData | null | undefined,
 ): boolean => {
   if (!workflow?.id) return false;
   if (
     workflow.status === WorkflowStatus.APPROVED ||
+    workflow.status === WorkflowStatus.REJECTED ||
     workflow.status === WorkflowStatus.CANCELLED
   ) {
     return false;
@@ -108,7 +111,7 @@ export const canApproveWorkflow = (
 };
 
 export const canRejectWorkflow = (
-  workflow: WorkflowData | null | undefined
+  workflow: WorkflowData | null | undefined,
 ): boolean => {
   if (!workflow?.id) return false;
   if (
@@ -166,7 +169,7 @@ export const resolveWorkflowActionState = (
 };
 
 export const mapCommentsToInputs = (
-  comments?: Array<WorkflowComment | null> | null
+  comments?: Array<WorkflowComment | null> | null,
 ): WorkflowCommentInput[] =>
   (comments || [])
     .filter((comment): comment is WorkflowComment => Boolean(comment))

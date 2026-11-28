@@ -217,62 +217,10 @@ describe("RestStartTimeInput", () => {
     });
   });
 
-  describe("dropdown toggle button", () => {
-    it("renders the dropdown toggle button with correct aria-label", () => {
-      render(<Wrapper index={0} />);
-      expect(
-        screen.getByRole("button", { name: "rest-start-time-0-options" }),
-      ).toBeInTheDocument();
-    });
-
-    it("dropdown toggle button is disabled when readOnly", () => {
-      render(<Wrapper readOnly={true} />);
-      const btn = screen.getByRole("button", {
-        name: "rest-start-time-0-options",
-      });
-      expect(btn).toBeDisabled();
-    });
-
-    it("dropdown toggle button is disabled when changeRequests is non-empty", () => {
-      render(
-        <Wrapper
-          changeRequests={[{ __typename: "AttendanceChangeRequest" }]}
-        />,
-      );
-      const btn = screen.getByRole("button", {
-        name: "rest-start-time-0-options",
-      });
-      expect(btn).toBeDisabled();
-    });
-  });
-
   describe("focus behavior", () => {
-    it("opens dropdown on focus when not readOnly and not disabled", async () => {
+    it("does not render a dropdown on focus", async () => {
       const user = userEvent.setup({ delay: null });
       render(<Wrapper />);
-      const input = screen.getByTestId("rest-start-time-input-desktop-0");
-      await user.click(input);
-      // Dropdown shows the lunch time option (12:00 from mock config)
-      await waitFor(() => {
-        expect(screen.getByText("12:00")).toBeInTheDocument();
-      });
-    });
-
-    it("does not open dropdown on focus when readOnly", async () => {
-      const user = userEvent.setup({ delay: null });
-      render(<Wrapper readOnly={true} />);
-      const input = screen.getByTestId("rest-start-time-input-desktop-0");
-      await user.click(input);
-      expect(screen.queryByText("12:00")).not.toBeInTheDocument();
-    });
-
-    it("does not open dropdown on focus when disabled", async () => {
-      const user = userEvent.setup({ delay: null });
-      render(
-        <Wrapper
-          changeRequests={[{ __typename: "AttendanceChangeRequest" }]}
-        />,
-      );
       const input = screen.getByTestId("rest-start-time-input-desktop-0");
       await user.click(input);
       expect(screen.queryByText("12:00")).not.toBeInTheDocument();
@@ -305,28 +253,6 @@ describe("RestStartTimeInput", () => {
       await user.click(input);
       await user.type(input, "12");
       expect(restUpdateMock).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("select from dropdown", () => {
-    it("calls restUpdate when a time is selected from dropdown", async () => {
-      const user = userEvent.setup({ delay: null });
-      const restUpdateMock = jest.fn();
-      render(<Wrapper restUpdateMock={restUpdateMock} />);
-      const input = screen.getByTestId("rest-start-time-input-desktop-0");
-      await user.click(input);
-      // Dropdown should show 12:00 from mock config
-      await waitFor(() => {
-        expect(screen.getByText("12:00")).toBeInTheDocument();
-      });
-      const option = screen.getByText("12:00");
-      await user.pointer([{ target: option, keys: "[MouseLeft>]" }]);
-      await waitFor(() => {
-        expect(restUpdateMock).toHaveBeenCalled();
-      });
-      const [calledIndex, calledRest] = restUpdateMock.mock.calls[0];
-      expect(calledIndex).toBe(0);
-      expect(dayjs(calledRest.startTime).format("HH:mm")).toBe("12:00");
     });
   });
 
@@ -371,36 +297,6 @@ describe("RestStartTimeInput", () => {
           expect.objectContaining({ startTime: null }),
         );
       });
-    });
-  });
-
-  describe("dropdown toggle interaction", () => {
-    it("toggles dropdown open/closed via dropdown toggle button", async () => {
-      const user = userEvent.setup({ delay: null });
-      render(<Wrapper />);
-      const toggleBtn = screen.getByRole("button", {
-        name: "rest-start-time-0-options",
-      });
-      // Open dropdown
-      await user.pointer([{ target: toggleBtn, keys: "[MouseLeft>]" }]);
-      await waitFor(() => {
-        expect(screen.getByText("12:00")).toBeInTheDocument();
-      });
-      // Toggle closes it
-      await user.pointer([{ target: toggleBtn, keys: "[MouseLeft>]" }]);
-      await waitFor(() => {
-        expect(screen.queryByText("12:00")).not.toBeInTheDocument();
-      });
-    });
-
-    it("does nothing when readOnly and dropdown button is clicked", async () => {
-      const user = userEvent.setup({ delay: null });
-      render(<Wrapper readOnly={true} />);
-      const toggleBtn = screen.getByRole("button", {
-        name: "rest-start-time-0-options",
-      });
-      await user.pointer([{ target: toggleBtn, keys: "[MouseLeft>]" }]);
-      expect(screen.queryByText("12:00")).not.toBeInTheDocument();
     });
   });
 });

@@ -1,8 +1,12 @@
 import { AuthContext } from "@app/providers/auth/AuthContext";
 import { AppConfigContext } from "@entities/app-config/model/AppConfigContext";
+import { calendarApi } from "@entities/calendar/api/calendarApi";
+import { configureStore } from "@reduxjs/toolkit";
+import notificationReducer from "@shared/lib/store/notificationSlice";
 import { render, screen, waitFor } from "@testing-library/react";
 import dayjs from "dayjs";
 import type { ContextType } from "react";
+import { Provider } from "react-redux";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 
 import AttendanceEdit from "./AttendanceEdit";
@@ -85,7 +89,20 @@ describe("AttendanceEdit layout", () => {
       { initialEntries: ["/"] },
     );
 
-    return render(<RouterProvider router={router} />);
+    const store = configureStore({
+      reducer: {
+        notifications: notificationReducer,
+        [calendarApi.reducerPath]: calendarApi.reducer,
+      },
+      middleware: (getDefaultMiddleware) =>
+        getDefaultMiddleware().concat(calendarApi.middleware),
+    });
+
+    return render(
+      <Provider store={store}>
+        <RouterProvider router={router} />
+      </Provider>,
+    );
   };
 
   it("renders inside the content width preset", async () => {
@@ -119,7 +136,7 @@ describe("AttendanceEdit layout", () => {
       expect(screen.getByText("desktop-editor")).toBeInTheDocument();
     });
     expect(
-      container.querySelector('div[style*="component-page-widths-content"]'),
+      container.querySelector('div[style*="component-page-widths-wide"]'),
     ).toBeTruthy();
   });
 });

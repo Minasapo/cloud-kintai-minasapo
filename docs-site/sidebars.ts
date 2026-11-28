@@ -65,6 +65,8 @@ const mainSidebar: SidebarEntry[] = [
         "developer/amplify/change-workflow",
         "developer/amplify/schema-change-procedure",
         "developer/amplify/cognito-user-sync-observability",
+        "developer/amplify/hosting-maintenance-procedure",
+        "developer/amplify/gen1-to-gen2-migration",
       ]),
       createCategory("デザインシステム", [
         "developer/design-system/overview",

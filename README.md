@@ -8,7 +8,7 @@
 
 必要なツール
 
-- Node.js 22 LTS 以上
+- Node.js 24 系（`.nvmrc` と `package.json` の `engines` に準拠）
 - npm 10 以上
 - `nvm` 利用時はリポジトリ直下で `nvm use` を実行
 
@@ -28,17 +28,21 @@ npm run hooks:install
 
 ### 2 Amplify 設定の取得
 
-`src/aws-exports.js` は Git 管理対象外のため、初回セットアップ時に `amplify pull` で生成してください。
+バックエンドは Amplify Gen 2 です。ローカルの画面は、デプロイ済み Gen 2 ブランチの outputs から生成した設定で起動します。
+生成先の `.amplify/gen2-frontend/` は Git 管理対象外です。
 
 ```bash
-# appId / envName は管理者に確認した値を指定
-npx @aws-amplify/cli pull --appId <your-app-id> --envName <your-env-name>
+# App ID / ブランチ / リージョンは管理者に確認した値を指定
+AWS_APP_ID=<your-app-id> AWS_BRANCH=<your-branch> AWS_REGION=<your-region> \
+  node scripts/generate-frontend-amplify-config.mjs
 ```
 
 補足
 
 - 実行時に AWS 認証情報が必要です（`aws configure` 済みのプロファイルなど）
-- `appId` / `envName` が不明な場合は、必ずプロジェクト管理者に確認してください
+- App ID / ブランチ / リージョンが不明な場合は、必ずプロジェクト管理者に確認してください
+- Gen 1 から移行中のブランチ（デプロイプロファイルの `frontendSource` が `gen1`）は、旧来どおり `src/aws-exports.js` を使います。詳細は `docs-site` の「Amplify セットアップとアクセス」を参照してください
+- Amplify Gen 1 で運用中の環境は、`docs-site` の「Gen 1 からの移行」の手順で Gen 2 へ移行してください
 
 ### 3 環境変数
 
@@ -64,7 +68,8 @@ VITE_TOKEN_SECRET=local-secret
 ### 4 開発サーバー起動
 
 ```bash
-npm start
+# 手順 2 と同じブランチ / リージョンを指定
+AWS_BRANCH=<your-branch> AWS_REGION=<your-region> npm start
 ```
 
 `npm start` は Vite の開発サーバーを起動します。  
@@ -155,13 +160,14 @@ PR 作成前に次を確認してください。
 npm ci
 
 # 2) Amplify 設定取得（値は管理者に確認）
-npx @aws-amplify/cli pull --appId <your-app-id> --envName <your-env-name>
+AWS_APP_ID=<your-app-id> AWS_BRANCH=<your-branch> AWS_REGION=<your-region> \
+  node scripts/generate-frontend-amplify-config.mjs
 
 # 3) 環境変数ファイル作成
 cp .env.example .env.local
 
 # 4) アプリ起動
-npm start
+AWS_BRANCH=<your-branch> AWS_REGION=<your-region> npm start
 
 # 5) 静的チェック
 npm run lint
@@ -220,19 +226,24 @@ npm run docs:search-preview
 
 ## よくある詰まりどころ
 
+### `Gen 2 frontend requires AWS_BRANCH and AWS_REGION` が出る
+
+`npm start` / `npm run build` の実行時に `AWS_BRANCH` と `AWS_REGION` が渡されていません。
+設定を生成したときと同じ値を指定してください。
+
+### `.amplify/gen2-frontend/amplify_outputs.json` が見つからない
+
+Gen 2 の設定が未生成です。手順 2 の `node scripts/generate-frontend-amplify-config.mjs` を実行してください。
+
 ### `Cannot find module './aws-exports'` が出る
 
-`src/aws-exports.js` が未生成の状態です。  
-`amplify pull` を実行して設定を取得してください。
-
-```bash
-npx @aws-amplify/cli pull --appId <your-app-id> --envName <your-env-name>
-```
+Gen 1 から移行中のブランチ（`frontendSource` が `gen1`）で、`src/aws-exports.js` が未生成です。
+管理者に確認した Gen 1 環境から `amplify pull` で取得してください。
 
 ### `npm WARN EBADENGINE` が出る
 
-Node.js 23 系以上で `npm ci` / `npm install` を実行すると `jest@30` 由来の `npm WARN EBADENGINE` が出る場合があります。  
-推奨は Node.js 22 LTS への切り替えです。やむを得ず 23 系を使う場合は次のいずれかで抑止できます。
+`package.json` の `engines` と異なる Node.js で `npm ci` / `npm install` を実行すると `npm WARN EBADENGINE` が出る場合があります。  
+リポジトリ直下で `nvm use` を実行し、Node.js 24 系へ切り替えてください。やむを得ず別バージョンを使う場合は次のいずれかで抑止できます。
 
 ```bash
 # 一時的にエンジンチェックを外す

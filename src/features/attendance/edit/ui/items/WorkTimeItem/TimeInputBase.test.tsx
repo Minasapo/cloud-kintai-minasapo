@@ -22,10 +22,8 @@ function ValueProbe({
 
 function Wrapper({
   startTime = "2024-04-01T09:00:00",
-  quickInputTimes = [{ time: "09:00", enabled: true }],
 }: {
   startTime?: string | null;
-  quickInputTimes?: { time: string; enabled: boolean }[];
 }) {
   const form = useForm<AttendanceEditInputs>({
     defaultValues: {
@@ -46,7 +44,6 @@ function Wrapper({
           control={form.control}
           setValue={form.setValue}
           workDate={dayjs("2024-04-01")}
-          quickInputTimes={quickInputTimes}
           dataTestId="work-start-time-input"
         />
         <ValueProbe control={form.control} />
@@ -59,7 +56,7 @@ function Wrapper({
 describe("TimeInputBase", () => {
   it("keeps manually typed times even when they are not in the suggestion list", async () => {
     const user = userEvent.setup({ delay: null });
-    render(<Wrapper quickInputTimes={[{ time: "09:00", enabled: true }]} />);
+    render(<Wrapper />);
 
     const input = screen.getByTestId("work-start-time-input");
     await user.click(input);

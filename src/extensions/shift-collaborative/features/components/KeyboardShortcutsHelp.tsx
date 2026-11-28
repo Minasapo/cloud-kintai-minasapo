@@ -1,9 +1,6 @@
 import CloseIcon from "@mui/icons-material/Close";
 import {
   Box,
-  Dialog,
-  DialogContent,
-  DialogTitle,
   Divider,
   List,
   ListItem,
@@ -11,6 +8,7 @@ import {
   Typography,
 } from "@mui/material";
 import { AppIconButton } from "@shared/ui/button";
+import AppDialog from "@shared/ui/feedback/AppDialog";
 import { memo } from "react";
 
 interface KeyboardShortcutsHelpProps {
@@ -62,62 +60,65 @@ export const KeyboardShortcutsHelpBase = ({
   ];
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>
+    <AppDialog
+      open={open}
+      onClose={onClose}
+      maxWidth="sm"
+      fullWidth
+      title={
         <Box display="flex" justifyContent="space-between" alignItems="center">
           <Typography variant="h6">キーボードショートカット</Typography>
           <AppIconButton onClick={onClose} aria-label="close" size="sm">
             <CloseIcon />
           </AppIconButton>
         </Box>
-      </DialogTitle>
-      <DialogContent>
-        {shortcutGroups.map((group, index) => (
-          <Box key={group.title} mb={index < shortcutGroups.length - 1 ? 3 : 0}>
-            <Typography variant="subtitle1" color="primary" gutterBottom>
-              {group.title}
-            </Typography>
-            <List dense disablePadding>
-              {group.shortcuts.map((shortcut) => (
-                <ListItem key={shortcut.key} disableGutters>
-                  <Box
+      }
+    >
+      {shortcutGroups.map((group, index) => (
+        <Box key={group.title} mb={index < shortcutGroups.length - 1 ? 3 : 0}>
+          <Typography variant="subtitle1" color="primary" gutterBottom>
+            {group.title}
+          </Typography>
+          <List dense disablePadding>
+            {group.shortcuts.map((shortcut) => (
+              <ListItem key={shortcut.key} disableGutters>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    width: "100%",
+                    alignItems: "center",
+                  }}
+                >
+                  <Typography
+                    variant="body2"
                     sx={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      width: "100%",
-                      alignItems: "center",
+                      fontFamily: "monospace", // Keyboard key display - monospace for visual clarity
+                      backgroundColor: "action.hover",
+                      px: 1,
+                      py: 0.5,
+                      borderRadius: 1,
+                      fontSize: "0.875rem",
+                      minWidth: "140px",
                     }}
                   >
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontFamily: "monospace", // Keyboard key display - monospace for visual clarity
-                        backgroundColor: "action.hover",
-                        px: 1,
-                        py: 0.5,
-                        borderRadius: 1,
-                        fontSize: "0.875rem",
-                        minWidth: "140px",
-                      }}
-                    >
-                      {shortcut.key}
-                    </Typography>
-                    <ListItemText
-                      primary={shortcut.description}
-                      primaryTypographyProps={{
-                        variant: "body2",
-                        sx: { ml: 2 },
-                      }}
-                    />
-                  </Box>
-                </ListItem>
-              ))}
-            </List>
-            {index < shortcutGroups.length - 1 && <Divider sx={{ mt: 2 }} />}
-          </Box>
-        ))}
-      </DialogContent>
-    </Dialog>
+                    {shortcut.key}
+                  </Typography>
+                  <ListItemText
+                    primary={shortcut.description}
+                    primaryTypographyProps={{
+                      variant: "body2",
+                      sx: { ml: 2 },
+                    }}
+                  />
+                </Box>
+              </ListItem>
+            ))}
+          </List>
+          {index < shortcutGroups.length - 1 && <Divider sx={{ mt: 2 }} />}
+        </Box>
+      ))}
+    </AppDialog>
   );
 };
 
