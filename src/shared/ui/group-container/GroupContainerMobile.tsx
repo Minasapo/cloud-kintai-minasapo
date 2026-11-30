@@ -16,11 +16,11 @@ const GROUP_BORDER_COLOR = designTokenVar(
 );
 const GROUP_ACCENT_COLOR = designTokenVar(
   "component.groupContainer.accentColor",
-  "rgb(15 168 94)",
+  "#D9E2DD",
 );
 const GROUP_RADIUS = designTokenVar(
   "component.groupContainer.borderRadius",
-  "12px",
+  "4px",
 );
 const GROUP_PADDING = designTokenVar(
   "component.groupContainer.paddingMobile",

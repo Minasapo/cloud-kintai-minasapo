@@ -1,6 +1,8 @@
 import { AuthContext } from "@app/providers/auth/AuthContext";
 import { AppConfigContext } from "@entities/app-config/model/AppConfigContext";
 import { getWorkStatus } from "@entities/attendance/lib/actions/workStatus";
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
 import { Logger } from "@shared/lib/logger";
 import dayjs from "dayjs";
 import {
@@ -34,7 +36,7 @@ import { useTimeRecorderSubscription } from "./useTimeRecorderSubscription";
 import { useWorkDateInterval } from "./useWorkDateInterval";
 
 type TimeRecorderProps = {
-  onAttendanceErrorCountChange?: (attendanceErrorCount: number) => void;
+  onAttendanceErrorCountChange?: (attendanceErrorCount: number | null) => void;
   onElapsedWorkTimeChange?: (payload: TimeRecorderElapsedWorkInfo) => void;
 };
 export type { TimeRecorderElapsedWorkInfo } from "./timeRecorderUtils";
@@ -64,6 +66,7 @@ function useTimeRecorderState({
     companyHolidayCalendars,
     calendarLoading,
     calendarsError,
+    closeDatesError,
     attendanceErrorToday,
   } = useTimeRecorderQueries({ cognitoId: cognitoUser?.id, currentWorkDate });
   const [workStatus, setWorkStatus] = useState<WorkStatus | undefined>(
@@ -88,7 +91,7 @@ function useTimeRecorderState({
     () => new Logger("TimeRecorder", import.meta.env.DEV ? "DEBUG" : "ERROR"),
     [],
   );
-  const { staff, refreshStaff } = useStaffRefresh({
+  const { staff, staffLoading, staffError, refreshStaff } = useStaffRefresh({
     cognitoId: cognitoUser?.id,
     dispatch,
   });
@@ -116,7 +119,7 @@ function useTimeRecorderState({
   useTimeRecorderErrors({
     attendanceError,
     attendancesError,
-    calendarsError,
+    calendarsError: calendarsError ?? closeDatesError,
     shouldFetchAttendance,
     dispatch,
     logger,
@@ -131,6 +134,9 @@ function useTimeRecorderState({
       attendancesLoading,
       calendarLoading,
       attendanceErrorToday,
+      hasError: Boolean(
+        attendanceError || attendancesError || calendarsError || closeDatesError,
+      ),
     });
   const clockInDisplayText = useMemo(
     () => formatClockDisplayText(attendance?.startTime, "出勤"),
@@ -234,11 +240,16 @@ function useTimeRecorderState({
     isTimeElapsedError,
   ]);
   const isLoading =
-    attendanceLoading || calendarLoading || workStatus === undefined;
+    staffLoading ||
+    attendanceLoading ||
+    calendarLoading ||
+    workStatus === undefined;
 
   return {
     isLoading,
     contextValue,
+    staffError,
+    refreshStaff,
   };
 }
 
@@ -246,10 +257,28 @@ export default function TimeRecorder({
   onAttendanceErrorCountChange,
   onElapsedWorkTimeChange,
 }: TimeRecorderProps): JSX.Element {
-  const { isLoading, contextValue } = useTimeRecorderState({
-    onAttendanceErrorCountChange,
-    onElapsedWorkTimeChange,
-  });
+  const { isLoading, contextValue, staffError, refreshStaff } =
+    useTimeRecorderState({
+      onAttendanceErrorCountChange,
+      onElapsedWorkTimeChange,
+    });
+
+  if (staffError) {
+    return (
+      <div className="time-recorder-view">
+        <Alert
+          severity="error"
+          action={
+            <Button color="inherit" onClick={() => void refreshStaff()}>
+              再試行
+            </Button>
+          }
+        >
+          スタッフ情報を確認できないため打刻できません。通信状態を確認して再試行するか、管理者にスタッフ登録・認証ユーザーとの紐付けを確認してください。
+        </Alert>
+      </div>
+    );
+  }
 
   if (isLoading || !contextValue) {
     return <TimeRecorderLoadingView />;

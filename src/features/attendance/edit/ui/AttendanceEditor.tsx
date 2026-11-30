@@ -5,7 +5,10 @@ import { Logger } from "@shared/lib/logger";
 import { ProgressBar } from "@shared/ui/feedback";
 import { InlineAlert } from "@shared/ui/feedback/InlineAlert";
 
-const logger = new Logger("AttendanceEditor", import.meta.env.DEV ? "DEBUG" : "ERROR");
+const logger = new Logger(
+  "AttendanceEditor",
+  import.meta.env.DEV ? "DEBUG" : "ERROR",
+);
 
 export default function AttendanceEditor({ readOnly }: { readOnly?: boolean }) {
   const state = useAttendanceEditorState({ readOnly });
@@ -41,6 +44,7 @@ export default function AttendanceEditor({ readOnly }: { readOnly?: boolean }) {
         workDate: state.workDate,
         attendance: state.attendance,
         onSubmit: state.onSubmit,
+        onSubmitWithoutNotification: state.onSubmitWithoutNotification,
         getValues: state.getValues,
         setValue: state.setValue,
         watch: state.watch,
@@ -88,8 +92,14 @@ export default function AttendanceEditor({ readOnly }: { readOnly?: boolean }) {
         handleSpecialHolidayFlagChange={state.handleSpecialHolidayFlagChange}
         handleSubmit={state.handleSubmit}
         handleUpdateAttendance={state.handleUpdateAttendance}
-        enabledSendMail={state.enabledSendMail}
-        onToggleSendMail={state.toggleSendMail}
+        currentMonth={state.currentMonth}
+        handleMonthChange={state.handleMonthChange}
+        buildCalendarNavigatePath={state.buildCalendarNavigatePath}
+        holidayCalendars={state.holidayCalendars}
+        companyHolidayCalendars={state.companyHolidayCalendars}
+        closeDates={state.closeDates}
+        closeDatesLoading={state.closeDatesLoading}
+        closeDatesError={state.closeDatesError}
       />
     </AttendanceEditProvider>
   );

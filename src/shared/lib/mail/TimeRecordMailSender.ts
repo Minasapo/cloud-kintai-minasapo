@@ -1,5 +1,3 @@
-import { AttendanceDate } from "@entities/attendance/lib/AttendanceDate";
-import { CognitoUser } from "@entities/staff/model/useCognitoUser";
 import { Attendance, Staff } from "@shared/api/graphql/types";
 import dayjs from "dayjs";
 
@@ -7,13 +5,22 @@ import * as MESSAGE_CODE from "@/errors";
 
 import { MailSender } from "./MailSender";
 
+const ATTENDANCE_DISPLAY_DATE_FORMAT = "YYYY/MM/DD";
+
+type MailCognitoUser = {
+  id: string;
+  familyName?: string | null;
+  givenName?: string | null;
+  mailAddress: string;
+};
+
 export class TimeRecordMailSender extends MailSender {
-  cognitoUser: CognitoUser;
+  cognitoUser: MailCognitoUser;
   attendance: Attendance;
   staff: Staff | null | undefined;
 
   constructor(
-    cognitoUser: CognitoUser,
+    cognitoUser: MailCognitoUser,
     attendance: Attendance,
     staff?: Staff | null
   ) {
@@ -25,7 +32,7 @@ export class TimeRecordMailSender extends MailSender {
 
   protected getWorkDate() {
     const { workDate } = this.attendance;
-    return dayjs(workDate).format(AttendanceDate.DisplayFormat);
+    return dayjs(workDate).format(ATTENDANCE_DISPLAY_DATE_FORMAT);
   }
 
   protected getStaffName() {

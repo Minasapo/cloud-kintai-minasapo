@@ -1,5 +1,5 @@
+import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import { AppButton } from "@shared/ui/button";
-import { Download } from "lucide-react";
 
 import { DailyReportFilterBar } from "./components/DailyReportFilterBar";
 import { DailyReportTableSection } from "./components/DailyReportTableSection";
@@ -55,7 +55,10 @@ export default function AdminDailyReport() {
           <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
             <div className="flex flex-wrap gap-2">
               {statusSummary.map((status) => (
-                <span key={status.key} className={STATUS_BADGE_CLASS[status.color]}>
+                <span
+                  key={status.key}
+                  className={STATUS_BADGE_CLASS[status.color]}
+                >
                   {status.label} {status.count}
                 </span>
               ))}
@@ -78,10 +81,22 @@ export default function AdminDailyReport() {
           startDate={startDate}
           endDate={endDate}
           staffOptions={staffOptions}
-          onStatusChange={(v) => { setStatusFilter(v); setPage(0); }}
-          onStaffChange={(v) => { setStaffFilter(v); setPage(0); }}
-          onStartDateChange={(v) => { setStartDate(v); setPage(0); }}
-          onEndDateChange={(v) => { setEndDate(v); setPage(0); }}
+          onStatusChange={(v) => {
+            setStatusFilter(v);
+            setPage(0);
+          }}
+          onStaffChange={(v) => {
+            setStaffFilter(v);
+            setPage(0);
+          }}
+          onStartDateChange={(v) => {
+            setStartDate(v);
+            setPage(0);
+          }}
+          onEndDateChange={(v) => {
+            setEndDate(v);
+            setPage(0);
+          }}
         />
 
         <div className="flex flex-col items-stretch justify-between gap-2 sm:flex-row sm:items-center">
@@ -92,7 +107,7 @@ export default function AdminDailyReport() {
             variant="solid"
             tone="primary"
             className="app-save-button"
-            startIcon={<Download size={16} strokeWidth={2} />}
+            startIcon={<DownloadOutlinedIcon fontSize="small" />}
           >
             CSV出力
           </AppButton>
@@ -120,7 +135,10 @@ export default function AdminDailyReport() {
           totalPages={totalPages}
           rangeStart={rangeStart}
           rangeEnd={rangeEnd}
-          onRowsPerPageChange={(v) => { setRowsPerPage(v); setPage(0); }}
+          onRowsPerPageChange={(v) => {
+            setRowsPerPage(v);
+            setPage(0);
+          }}
           onPageChange={setPage}
           onNavigateDetail={handleNavigateDetail}
           onOpenInRightPanel={handleOpenInRightPanel}

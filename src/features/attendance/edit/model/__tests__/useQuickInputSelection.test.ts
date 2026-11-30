@@ -22,13 +22,11 @@ describe("useQuickInputSelection", () => {
   });
 
   describe("初期状態", () => {
-    it("open = false / selectedKey = null / confirmLabel = null / selectedAction = null で始まる", () => {
+    it("selectedKey = null / selectedAction = null で始まる", () => {
       const actions = makeActions();
       const { result } = renderHook(() => useQuickInputSelection(actions));
 
-      expect(result.current.open).toBe(false);
       expect(result.current.selectedKey).toBeNull();
-      expect(result.current.confirmLabel).toBeNull();
       expect(result.current.selectedAction).toBeNull();
     });
   });
@@ -71,66 +69,6 @@ describe("useQuickInputSelection", () => {
     });
   });
 
-  describe("setOpen", () => {
-    it("setOpen(true) で open = true になる", () => {
-      const actions = makeActions();
-      const { result } = renderHook(() => useQuickInputSelection(actions));
-
-      act(() => {
-        result.current.setOpen(true);
-      });
-
-      expect(result.current.open).toBe(true);
-    });
-
-    it("setOpen(false) で open = false になる", () => {
-      const actions = makeActions();
-      const { result } = renderHook(() => useQuickInputSelection(actions));
-
-      act(() => {
-        result.current.setOpen(true);
-      });
-      act(() => {
-        result.current.setOpen(false);
-      });
-
-      expect(result.current.open).toBe(false);
-    });
-  });
-
-  describe("askConfirm", () => {
-    it("askConfirm でラベルが設定され open = true になる", () => {
-      const actions = makeActions();
-      const { result } = renderHook(() => useQuickInputSelection(actions));
-      const pendingFn = jest.fn();
-
-      act(() => {
-        result.current.askConfirm("確認ダイアログ", pendingFn);
-      });
-
-      expect(result.current.open).toBe(true);
-      expect(result.current.confirmLabel).toBe("確認ダイアログ");
-    });
-
-    it("askConfirm 後に applySelectedAction を呼ぶと pendingAction が実行される", () => {
-      const actions = makeActions();
-      const { result } = renderHook(() => useQuickInputSelection(actions));
-      const pendingFn = jest.fn();
-
-      act(() => {
-        result.current.askConfirm("確認", pendingFn);
-      });
-      act(() => {
-        result.current.applySelectedAction();
-      });
-
-      expect(pendingFn).toHaveBeenCalledTimes(1);
-      expect(result.current.open).toBe(false);
-      expect(result.current.confirmLabel).toBeNull();
-      expect(result.current.selectedKey).toBeNull();
-    });
-  });
-
   describe("applySelectedAction", () => {
     it("selectedKey が設定されている場合に対応するアクションが実行される", () => {
       const mockAction = jest.fn();
@@ -147,100 +85,35 @@ describe("useQuickInputSelection", () => {
       });
 
       expect(mockAction).toHaveBeenCalledTimes(1);
-    });
-
-    it("applySelectedAction 後に open = false になり、selectedKey と confirmLabel がリセットされる", () => {
-      const actions = makeActions();
-      const { result } = renderHook(() => useQuickInputSelection(actions));
-
-      act(() => {
-        result.current.setSelectedKey("action1");
-        result.current.setOpen(true);
-      });
-      act(() => {
-        result.current.applySelectedAction();
-      });
-
-      expect(result.current.open).toBe(false);
       expect(result.current.selectedKey).toBeNull();
-      expect(result.current.confirmLabel).toBeNull();
     });
 
-    it("action も pendingAction も存在しないとき applySelectedAction は何もしない（open は変わらない）", () => {
+    it("applySelectedAction 後に selectedKey がリセットされる", () => {
       const actions = makeActions();
       const { result } = renderHook(() => useQuickInputSelection(actions));
 
       act(() => {
-        result.current.setOpen(true);
-        // selectedKey は null のままで pendingAction もない
+        result.current.setSelectedKey("action1");
       });
       act(() => {
         result.current.applySelectedAction();
       });
 
-      // action がないので open は変わらない
-      expect(result.current.open).toBe(true);
-    });
-
-    it("pendingAction が selectedAction より優先される", () => {
-      // selectedKey で action1 を選択しつつ、askConfirm で別のアクションを登録
-      const mockSelectedAction = jest.fn();
-      const mockPendingAction = jest.fn();
-      const actions: QuickInputAction[] = [
-        { key: "action1", label: "アクション1", action: mockSelectedAction },
-      ];
-      const { result } = renderHook(() => useQuickInputSelection(actions));
-
-      act(() => {
-        result.current.setSelectedKey("action1");
-        result.current.askConfirm("確認", mockPendingAction);
-      });
-      act(() => {
-        result.current.applySelectedAction();
-      });
-
-      // selectedAction?.action が最初に評価される（null でないので selectedAction が使われる）
-      // 実装: const action = selectedAction?.action ?? pendingActionRef.current;
-      expect(mockSelectedAction).toHaveBeenCalledTimes(1);
-      expect(mockPendingAction).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("close", () => {
-    it("close で open / selectedKey / confirmLabel がすべてリセットされる", () => {
-      const actions = makeActions();
-      const { result } = renderHook(() => useQuickInputSelection(actions));
-
-      act(() => {
-        result.current.setOpen(true);
-        result.current.setSelectedKey("action1");
-        result.current.askConfirm("確認", jest.fn());
-      });
-      act(() => {
-        result.current.close();
-      });
-
-      expect(result.current.open).toBe(false);
       expect(result.current.selectedKey).toBeNull();
-      expect(result.current.confirmLabel).toBeNull();
     });
 
-    it("close 後に applySelectedAction を呼んでも pendingAction は実行されない", () => {
-      const pendingFn = jest.fn();
+    it("selectedAction が存在しないとき applySelectedAction は何もしない", () => {
       const actions = makeActions();
       const { result } = renderHook(() => useQuickInputSelection(actions));
 
       act(() => {
-        result.current.askConfirm("確認", pendingFn);
-      });
-      act(() => {
-        result.current.close();
+        // selectedKey は null のまま
       });
       act(() => {
         result.current.applySelectedAction();
       });
 
-      expect(pendingFn).not.toHaveBeenCalled();
+      expect(result.current.selectedKey).toBeNull();
     });
   });
 

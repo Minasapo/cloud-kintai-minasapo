@@ -1,5 +1,5 @@
 import { useAppDispatchV2 } from "@app/hooks";
-import AdminSettingsLayout from "@features/admin/layout/ui/AdminSettingsLayout";
+import { AdminSettingsLayout } from "@features/admin/layout";
 import { useAdminShiftSettings } from "@features/admin-config-shift/useAdminShiftSettings";
 import { Tab, Tabs } from "@mui/material";
 import { pushNotification } from "@shared/lib/store/notificationSlice";

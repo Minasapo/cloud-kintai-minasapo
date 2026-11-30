@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import type { ChangeEvent } from "react";
 
 export const fieldContainerClassName = "flex flex-col gap-1";
 export const fieldLabelClassName = "text-sm font-medium text-slate-700";
@@ -36,3 +37,10 @@ export const createTimeValue = (value: string) => {
     .second(0)
     .millisecond(0);
 };
+
+export function readChecked(
+  event: ChangeEvent<HTMLInputElement>,
+  checked?: boolean,
+) {
+  return checked ?? event.target.checked;
+}

@@ -53,6 +53,9 @@ jest.mock("@shared/lib/useAppNotification", () => ({
 }));
 
 jest.mock("@shared/ui/button", () => ({
+  AppBackButton: ({ children, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) => (
+    <button {...props}>{children}</button>
+  ),
   AppButton: ({ children, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) => (
     <button {...props}>{children}</button>
   ),

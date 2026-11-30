@@ -1,7 +1,7 @@
 import {
   getAdminSettingsNavigationGroups,
-} from "@features/admin/layout/model/adminSettingsNavigation";
-import SettingsIcon from "@features/admin/layout/ui/SettingsIcon";
+  SettingsIcon,
+} from "@features/admin/layout";
 import { SectionTitle, SubsectionTitle } from "@shared/ui/typography";
 import { memo } from "react";
 import { Link as RouterLink } from "react-router-dom";

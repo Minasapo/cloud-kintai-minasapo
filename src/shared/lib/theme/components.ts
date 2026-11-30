@@ -106,6 +106,7 @@ export const createComponents = (
   const cardPadding = `${toPx(spacing.md)} ${toPx(spacing.lg)}`;
   const rootLineHeight = getLineHeight(typography.lineHeight.relaxed);
   const buttonLineHeight = getLineHeight(typography.lineHeight.comfy);
+  const formControl = component.formControl;
 
   return {
     MuiCssBaseline: {
@@ -214,6 +215,63 @@ export const createComponents = (
           },
         },
       ],
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          backgroundColor: formControl.surface,
+          borderRadius: toPx(radius.md),
+          "& .MuiOutlinedInput-notchedOutline": {
+            borderColor: formControl.borderColor,
+          },
+          "&:hover .MuiOutlinedInput-notchedOutline": {
+            borderColor: formControl.hoverBorderColor,
+          },
+          "&.Mui-focused": {
+            boxShadow: `0 0 0 3px ${formControl.focusRingColor}`,
+          },
+          "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+            borderColor: formControl.focusBorderColor,
+          },
+          "&.Mui-disabled": {
+            backgroundColor: formControl.disabledSurface,
+            color: formControl.disabledTextColor,
+          },
+        },
+      },
+    },
+    MuiInputLabel: {
+      styleOverrides: {
+        root: {
+          color: formControl.labelColor,
+          "&.Mui-focused": {
+            color: formControl.focusBorderColor,
+          },
+          "&.Mui-disabled": {
+            color: formControl.disabledTextColor,
+          },
+        },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: {
+          "&.Mui-selected, &.Mui-selected:hover": {
+            backgroundColor: formControl.menuSelectedSurface,
+            color: formControl.menuSelectedTextColor,
+          },
+        },
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: formControl.menuSurface,
+          border: `1px solid ${formControl.menuBorderColor}`,
+          borderRadius: toPx(radius.md),
+          boxShadow: shadow.overlay,
+        },
+      },
     },
     MuiPaper: {
       styleOverrides: {

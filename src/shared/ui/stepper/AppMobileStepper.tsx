@@ -54,7 +54,7 @@ export default function AppMobileStepper({
 }: AppMobileStepperProps) {
   return (
     <MobileStepper
-      variant="dots"
+      variant="text"
       steps={steps}
       position="static"
       activeStep={activeStep}

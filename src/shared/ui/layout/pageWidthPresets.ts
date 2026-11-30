@@ -17,7 +17,7 @@ const PAGE_WIDTH_FALLBACKS: Record<PageWidthTokenKey, string> = {
   sm: "640px",
   narrow: "768px",
   form: "1024px",
-  content: "1180px",
+  content: "1280px",
   dashboard: "1280px",
   wide: "1360px",
 };

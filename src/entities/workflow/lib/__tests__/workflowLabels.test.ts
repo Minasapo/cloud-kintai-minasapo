@@ -1,6 +1,7 @@
 import { WorkflowCategory } from "@shared/api/graphql/types";
 
 import {
+  buildCategoryOptions,
   CATEGORY_LABELS,
   CLOCK_CORRECTION_CHECK_IN_LABEL,
   CLOCK_CORRECTION_CHECK_OUT_LABEL,
@@ -121,5 +122,34 @@ describe("workflowLabels", () => {
     const categories = getWorkflowCategoryOrder(undefined);
     expect(categories.length).toBeGreaterThan(0);
     expect(categories[0]?.category).toBe(WorkflowCategory.PAID_LEAVE);
+  });
+
+  it("カテゴリ選択肢では打刻修正を出勤忘れと退勤忘れに分割すること", () => {
+    const options = buildCategoryOptions([
+      {
+        category: WorkflowCategory.PAID_LEAVE,
+        label: "有給休暇申請",
+        displayOrder: 0,
+        enabled: true,
+      },
+      {
+        category: WorkflowCategory.CLOCK_CORRECTION,
+        label: "打刻修正",
+        displayOrder: 1,
+        enabled: true,
+      },
+    ]);
+
+    expect(options).toEqual([
+      { value: "有給休暇申請", label: "有給休暇申請" },
+      {
+        value: CLOCK_CORRECTION_CHECK_IN_LABEL,
+        label: CLOCK_CORRECTION_CHECK_IN_LABEL,
+      },
+      {
+        value: CLOCK_CORRECTION_CHECK_OUT_LABEL,
+        label: CLOCK_CORRECTION_CHECK_OUT_LABEL,
+      },
+    ]);
   });
 });

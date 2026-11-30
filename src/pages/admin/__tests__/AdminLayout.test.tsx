@@ -251,26 +251,22 @@ describe("AdminLayout", () => {
       expect(screen.getByText("設定")).toBeInTheDocument();
     });
 
-    it("セカンダリラベルが表示される", () => {
+    it("メニュー項目のプライマリラベルが表示される", () => {
       renderAdminLayout();
-      expect(screen.getByText("Overview")).toBeInTheDocument();
-      expect(screen.getByText("Attendance")).toBeInTheDocument();
-      expect(screen.getByText("Settings")).toBeInTheDocument();
+      expect(screen.getAllByText("ダッシュボード").length).toBeGreaterThan(0);
+      expect(screen.getByText("勤怠")).toBeInTheDocument();
+      expect(screen.getByText("設定")).toBeInTheDocument();
     });
 
-    it("アクティブメニューの ctaLabel が説明文として表示される", () => {
-      // activeMenuHref = '/admin' → ダッシュボードが active
+    it("アクティブメニューの説明領域が表示されない", () => {
       renderAdminLayout();
-      expect(screen.getByText("主要指標を確認")).toBeInTheDocument();
+      expect(screen.queryByText("主要指標を確認")).not.toBeInTheDocument();
     });
 
-    it("activeMenuItem が null のとき fallback 説明文が表示される", () => {
-      // resolveActiveMenuHref が存在しない href を返す場合
+    it("activeMenuItem が null のときもレイアウトを表示する", () => {
       mockResolveActiveMenuHref.mockReturnValue("/admin/not-found");
       renderAdminLayout();
-      expect(
-        screen.getByText("頻出操作へすばやく遷移できます。"),
-      ).toBeInTheDocument();
+      expect(screen.getByTestId("page-section")).toBeInTheDocument();
     });
   });
 
@@ -394,7 +390,9 @@ describe("AdminLayout", () => {
 
       await user.click(screen.getByRole("button", { name: "ナビを開く" }));
 
-      expect(screen.getByText("主要指標を確認")).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /ダッシュボード/ }),
+      ).toBeInTheDocument();
     });
 
     it("レール表示中はボタンが「ナビを閉じる」に変わる", async () => {
@@ -424,7 +422,9 @@ describe("AdminLayout", () => {
       renderAdminLayout("/admin/attendances");
 
       await user.click(screen.getByRole("button", { name: "ナビを開く" }));
-      expect(screen.getByText("主要指標を確認")).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /ダッシュボード/ }),
+      ).toBeInTheDocument();
 
       await user.click(screen.getByRole("button", { name: /ダッシュボード/ }));
 

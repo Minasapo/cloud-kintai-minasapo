@@ -1,8 +1,4 @@
-import SettingsIcon from "@features/admin/layout/ui/SettingsIcon";
-import {
-  SettingsAlert,
-  SettingsButton,
-} from "@features/admin/layout/ui/SettingsPrimitives";
+import { SettingsAlert, SettingsButton, SettingsIcon } from "@features/admin/layout";
 import { AppButton } from "@shared/ui/button";
 import { SubsectionTitle } from "@shared/ui/typography";
 import type { Control, FieldArrayWithId } from "react-hook-form";

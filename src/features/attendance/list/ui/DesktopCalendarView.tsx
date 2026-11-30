@@ -1,14 +1,9 @@
 import { AttendanceDate } from "@entities/attendance/lib/AttendanceDate";
-import { AttendanceStatus } from "@entities/attendance/lib/AttendanceState";
-import AttendanceStatusChip from "@entities/attendance/ui/AttendanceStatusChip";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import ErrorIcon from "@mui/icons-material/Error";
-import OpenInNewOutlinedIcon from "@mui/icons-material/OpenInNewOutlined";
-import PendingIcon from "@mui/icons-material/Pending";
-import { Box, Chip, Stack, styled, Tooltip, Typography } from "@mui/material";
-import { alpha, Theme, useTheme } from "@mui/material/styles";
+import { Box, Chip, Stack, Tooltip, Typography } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
 import {
   Attendance,
   CloseDate,
@@ -16,239 +11,53 @@ import {
   HolidayCalendar,
   Staff,
 } from "@shared/api/graphql/types";
-import { PANEL_HEIGHTS } from "@shared/config/uiDimensions";
+import { designTokenVar } from "@shared/designSystem";
 import { AppIconButton } from "@shared/ui/button";
 import dayjs, { Dayjs } from "dayjs";
-import { useMemo } from "react";
+import { type CSSProperties, useMemo } from "react";
 
-import {
-  buildHolidayLabels,
-  buildWeeks,
-  formatTimeRange,
-  getCalendarDaySurfaceState,
-  getHolidayNames,
-  getNetWorkingHours,
-  getStatus,
-  getTotalRestHours,
-} from "../lib/attendanceStatusUtils";
-import { MonthTerm, resolveMonthlyTerms } from "../lib/monthlyTermUtils";
+import { buildWeeks } from "../lib/attendanceStatusUtils";
+import { resolveMonthlyTerms } from "../lib/monthlyTermUtils";
 import { useOptionalAttendanceListContext } from "./AttendanceListContext";
+import { CalendarWeek } from "./calendar/CalendarWeek";
 
 const DAYS_OF_WEEK = ["日", "月", "火", "水", "木", "金", "土"];
-
-type CalendarDayCardProps = {
-  date: Dayjs;
-  resolvedCurrentMonth: Dayjs;
-  attendance: Attendance | undefined;
-  staff: Staff | null | undefined;
-  holidayCalendars: HolidayCalendar[];
-  companyHolidayCalendars: CompanyHolidayCalendar[];
-  monthlyTerms: MonthTerm[];
-  theme: Theme;
-  handleDayClick: (date: Dayjs) => void;
-  onOpenInRightPanel?: Props["onOpenInRightPanel"];
-};
-
-function CalendarDayCard({
-  date,
-  resolvedCurrentMonth,
-  attendance,
-  staff,
-  holidayCalendars,
-  companyHolidayCalendars,
-  monthlyTerms,
-  theme,
-  handleDayClick,
-  onOpenInRightPanel,
-}: CalendarDayCardProps) {
-  const workDate = date.format(AttendanceDate.DataFormat);
-  const status = getStatus(
-    attendance,
-    staff,
-    holidayCalendars,
-    companyHolidayCalendars,
-    date,
-  );
-  const netHours = getNetWorkingHours(attendance);
-  const totalRestHours = getTotalRestHours(attendance);
-  const timeRangeLabel = attendance ? formatTimeRange(attendance) : undefined;
-  const daySurfaceState = getCalendarDaySurfaceState({
-    date,
-    staff,
-    holidayCalendars,
-    companyHolidayCalendars,
-  });
-  const { isToday, holidayLike, isWeekend } = daySurfaceState;
-  const isCurrentMonth = date.isSame(resolvedCurrentMonth, "month");
-  const { holidayName, companyHolidayName } = getHolidayNames(
-    date,
-    holidayCalendars,
-    companyHolidayCalendars,
-  );
-  const holidayLabels = buildHolidayLabels({
-    holidayName,
-    companyHolidayName,
-    attendance,
-  });
-  const termsForDay = monthlyTerms.filter(
-    (term) =>
-      !date.isBefore(term.start, "day") && !date.isAfter(term.end, "day"),
-  );
-  const allowTermHighlight =
-    staff?.workType === "shift" ? true : !holidayLike && !isWeekend;
-  const primaryTerm = allowTermHighlight ? termsForDay[0] : undefined;
-  const termBackground = primaryTerm
-    ? alpha(primaryTerm.color, 0.08)
-    : undefined;
-  const termBorder = primaryTerm
-    ? `3px solid ${alpha(primaryTerm.color, 0.35)}`
-    : undefined;
-  const hasOverlap = allowTermHighlight && termsForDay.length > 1;
-
-  return (
-    <DayCell
-      key={workDate}
-      onClick={() => handleDayClick(date)}
-      $isCurrentMonth={isCurrentMonth}
-      $isToday={isToday}
-      $isHoliday={holidayLike}
-      sx={{ backgroundColor: termBackground, borderLeft: termBorder }}
-    >
-      {hasOverlap && primaryTerm && (
-        <Box
-          sx={{
-            position: "absolute",
-            top: 6,
-            right: 6,
-            width: 10,
-            height: 10,
-            borderRadius: "50%",
-            bgcolor: alpha(primaryTerm.color, 0.9),
-            border: `1px solid ${alpha(theme.palette.common.white, 0.9)}`,
-          }}
-        />
-      )}
-      <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <Typography variant="subtitle1" sx={{ fontWeight: "bold" }}>
-          {date.date()}
-        </Typography>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-          {onOpenInRightPanel && attendance && (
-            <AppIconButton
-              size="sm"
-              aria-label="右側で開く"
-              tooltip="右側で開く"
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenInRightPanel(attendance, date);
-              }}
-            >
-              <OpenInNewOutlinedIcon sx={{ fontSize: "16px" }} />
-            </AppIconButton>
-          )}
-          {status === AttendanceStatus.Error ? (
-            <Tooltip title="打刻漏れや休憩時間の不整合など、勤怠データに不備があります。日付を開いて内容を確認してください。">
-              <Box
-                component="span"
-                sx={{ display: "inline-flex", alignItems: "center" }}
-                aria-label="勤怠エラー詳細"
-              >
-                <ErrorIcon color="error" fontSize="small" />
-              </Box>
-            </Tooltip>
-          ) : status === AttendanceStatus.Ok ? (
-            <Tooltip title="勤怠データは正常です。">
-              <Box
-                component="span"
-                sx={{ display: "inline-flex", alignItems: "center" }}
-                aria-label="勤怠正常"
-              >
-                <CheckCircleIcon color="success" fontSize="small" />
-              </Box>
-            </Tooltip>
-          ) : status === AttendanceStatus.Requesting ? (
-            <Tooltip title="申請中です。承認されるまで反映されません。">
-              <Box
-                component="span"
-                sx={{ display: "inline-flex", alignItems: "center" }}
-                aria-label="勤怠申請中"
-              >
-                <PendingIcon color="warning" fontSize="small" />
-              </Box>
-            </Tooltip>
-          ) : (
-            <AttendanceStatusChip status={status} />
-          )}
-        </Box>
-      </Stack>
-      {timeRangeLabel && (
-        <Typography variant="caption" color="text.secondary" noWrap>
-          {timeRangeLabel}
-        </Typography>
-      )}
-      {attendance?.paidHolidayFlag ? (
-        <Typography variant="body2" sx={{ fontWeight: "bold" }}>
-          有給休暇
-        </Typography>
-      ) : (
-        netHours > 0 && (
-          <Typography variant="body2" sx={{ fontWeight: "bold" }}>
-            {`${netHours.toFixed(1)}h`}
-          </Typography>
-        )
-      )}
-      {attendance && !attendance.paidHolidayFlag && totalRestHours > 0 && (
-        <Typography variant="caption" color="text.secondary">
-          {`休憩 ${totalRestHours.toFixed(1)}h`}
-        </Typography>
-      )}
-      {holidayLabels.map((label) => (
-        <Typography
-          key={label}
-          variant="caption"
-          color="error.main"
-          sx={{ fontWeight: "bold" }}
-        >
-          {label}
-        </Typography>
-      ))}
-    </DayCell>
-  );
-}
-
-const DayCell = styled(Box, {
-  shouldForwardProp: (prop) =>
-    !["$isCurrentMonth", "$isToday", "$isHoliday"].includes(String(prop)),
-})<{
-  $isCurrentMonth: boolean;
-  $isToday: boolean;
-  $isHoliday: boolean;
-}>(({ theme, $isCurrentMonth, $isToday, $isHoliday }) => ({
-  minHeight: PANEL_HEIGHTS.CALENDAR_MIN,
-  borderRadius: 18,
-  padding: theme.spacing(1.5),
-  border: `1px solid rgba(148, 163, 184, 0.14)`,
-  opacity: $isCurrentMonth ? 1 : 0.4,
-  backgroundColor: $isToday
-    ? alpha(theme.palette.success.main, 0.08)
-    : $isHoliday
-      ? alpha(theme.palette.warning.main, 0.08)
-      : "rgba(255,255,255,0.92)",
-  display: "flex",
-  flexDirection: "column",
-  gap: theme.spacing(1),
-  transition: "background-color 0.2s ease",
-  cursor: "pointer",
-  position: "relative",
-  overflow: "hidden",
-  "&:hover": {
-    backgroundColor: alpha(theme.palette.success.main, 0.07),
-  },
-  [theme.breakpoints.down("lg")]: {
-    minHeight: 110,
-    padding: theme.spacing(1),
-  },
-}));
+const CALENDAR_BACKGROUND = designTokenVar(
+  "component.attendanceCalendar.shell.background",
+  "#FFFFFF",
+);
+const CALENDAR_BORDER = designTokenVar(
+  "component.attendanceCalendar.shell.borderColor",
+  "#D9E2DD",
+);
+const CALENDAR_SIMPLE_RADIUS = designTokenVar(
+  "component.attendanceCalendar.shell.simpleRadius",
+  "2px",
+);
+const CALENDAR_STANDARD_RADIUS = designTokenVar(
+  "component.attendanceCalendar.shell.standardRadius",
+  "28px",
+);
+const CALENDAR_SIMPLE_PADDING = designTokenVar(
+  "component.attendanceCalendar.shell.simplePadding",
+  "16px",
+);
+const CALENDAR_STANDARD_PADDING = designTokenVar(
+  "component.attendanceCalendar.shell.standardPadding",
+  "20px",
+);
+const CALENDAR_LARGE_PADDING = designTokenVar(
+  "component.attendanceCalendar.shell.largePadding",
+  "24px",
+);
+const CALENDAR_TITLE = designTokenVar(
+  "component.attendanceCalendar.titleColor",
+  "#1E2A25",
+);
+const CALENDAR_MUTED_TEXT = designTokenVar(
+  "component.attendanceCalendar.mutedTextColor",
+  "#5E726A",
+);
 
 type Props = {
   attendances?: Attendance[];
@@ -266,6 +75,8 @@ type Props = {
     attendance: Attendance | undefined,
     date: Dayjs,
   ) => void;
+  selectedDate?: Dayjs | null;
+  simple?: boolean;
 };
 
 export default function DesktopCalendarView({
@@ -281,6 +92,8 @@ export default function DesktopCalendarView({
   currentMonth: currentMonthProp,
   onMonthChange: onMonthChangeProp,
   onOpenInRightPanel,
+  selectedDate: selectedDateProp,
+  simple = false,
 }: Props) {
   const context = useOptionalAttendanceListContext();
   const attendances = attendancesProp ?? context?.attendances ?? [];
@@ -297,6 +110,7 @@ export default function DesktopCalendarView({
     closeDatesErrorProp ?? context?.closeDatesError ?? null;
   const currentMonth =
     currentMonthProp ?? context?.currentMonth ?? dayjs().startOf("month");
+  const selectedDate = selectedDateProp ?? context?.currentMonth ?? null;
   const onMonthChange = onMonthChangeProp ?? context?.onMonthChange;
   const theme = useTheme();
   const resolvedCurrentMonth = currentMonth;
@@ -356,15 +170,31 @@ export default function DesktopCalendarView({
   const showCloseDateError = Boolean(closeDatesError);
 
   return (
-    <div className="hidden rounded-[28px] border border-emerald-500/15 bg-[linear-gradient(180deg,rgba(247,252,248,0.96)_0%,rgba(255,255,255,0.98)_100%)] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] md:block lg:p-6">
+    <div
+      className={`hidden border md:block ${
+        simple
+          ? "p-[var(--attendance-calendar-simple-padding)]"
+          : "p-[var(--attendance-calendar-standard-padding)] lg:p-[var(--attendance-calendar-large-padding)]"
+      }`}
+      style={
+        {
+          "--attendance-calendar-simple-padding": CALENDAR_SIMPLE_PADDING,
+          "--attendance-calendar-standard-padding": CALENDAR_STANDARD_PADDING,
+          "--attendance-calendar-large-padding": CALENDAR_LARGE_PADDING,
+          backgroundColor: CALENDAR_BACKGROUND,
+          borderColor: CALENDAR_BORDER,
+          borderRadius: simple ? CALENDAR_SIMPLE_RADIUS : CALENDAR_STANDARD_RADIUS,
+        } as CSSProperties & Record<`--${string}`, string>
+      }
+    >
       <Stack spacing={0.75} sx={{ mb: 2 }}>
         <Stack
           direction="row"
           alignItems="center"
           justifyContent="space-between"
         >
-          <Typography variant="h6" sx={{ fontWeight: 700 }}>
-            {resolvedCurrentMonth.format("YYYY年M月")}
+          <Typography variant="h6" sx={{ color: CALENDAR_TITLE, fontWeight: 700 }}>
+            {resolvedCurrentMonth.format(simple ? "YYYY年MM月" : "YYYY年M月")}
           </Typography>
           <Stack direction="row" spacing={1} alignItems="center">
             <AppIconButton
@@ -400,30 +230,59 @@ export default function DesktopCalendarView({
             flexWrap="wrap"
             useFlexGap
           >
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: CALENDAR_MUTED_TEXT }}>
               集計期間:
             </Typography>
-            {monthlyTerms.map((term, index) => (
-              <Chip
-                key={`${term.label}-${index}`}
-                size="small"
-                label={term.label}
-                variant="outlined"
-                sx={{
-                  bgcolor: alpha(term.color, 0.06),
-                  color: term.color,
-                  borderColor: alpha(term.color, 0.5),
-                  borderStyle: "solid",
-                  borderWidth: 1,
-                }}
-              />
-            ))}
+            {monthlyTerms.map((term, index) => {
+              const isFallbackTerm = term.source === "fallback";
+
+              return (
+                <Chip
+                  key={`${term.label}-${index}`}
+                  size="small"
+                  label={
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      spacing={0.5}
+                      component="span"
+                    >
+                      {showFallbackNotice && isFallbackTerm && (
+                        <Tooltip
+                          title="集計対象月が未登録のため、暫定で月初〜月末を表示しています。"
+                          arrow
+                          placement="top"
+                        >
+                          <Box
+                            component="span"
+                            aria-label="集計対象月が未登録のため、暫定で月初〜月末を表示しています。"
+                            sx={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              color: "error.main",
+                              lineHeight: 1,
+                              cursor: "help",
+                            }}
+                          >
+                            <ErrorIcon fontSize="small" />
+                          </Box>
+                        </Tooltip>
+                      )}
+                      <span>{term.label}</span>
+                    </Stack>
+                  }
+                  variant="outlined"
+                  sx={{
+                    bgcolor: alpha(term.color, 0.06),
+                    color: term.color,
+                    borderColor: alpha(term.color, 0.5),
+                    borderStyle: "solid",
+                    borderWidth: 1,
+                  }}
+                />
+              );
+            })}
           </Stack>
-          {showFallbackNotice && (
-            <Typography variant="caption" color="text.secondary">
-              集計対象月が未登録のため、暫定で月初〜月末を表示しています。
-            </Typography>
-          )}
           {showCloseDateError && (
             <Typography variant="caption" color="error">
               集計対象月の取得に失敗したため、暫定の期間で表示しています。
@@ -432,7 +291,11 @@ export default function DesktopCalendarView({
         </Stack>
       </Stack>
 
-      <div className="mb-1 grid grid-cols-7 gap-3 lg:gap-2.5">
+      <div
+        className={`mb-1 grid grid-cols-7 ${
+          simple ? "gap-1" : "gap-3 lg:gap-2.5"
+        }`}
+      >
         {DAYS_OF_WEEK.map((label, index) => (
           <Typography
             key={label}
@@ -452,30 +315,22 @@ export default function DesktopCalendarView({
         ))}
       </div>
 
-      <Stack spacing={1.5}>
+      <Stack spacing={simple ? 0 : 1.5}>
         {weeks.map((week, weekIndex) => (
-          <div
+          <CalendarWeek
             key={`week-${weekIndex}`}
-            className="grid grid-cols-7 gap-3 lg:gap-2.5"
-          >
-            {week.map((date) => (
-              <CalendarDayCard
-                key={date.format(AttendanceDate.DataFormat)}
-                date={date}
-                resolvedCurrentMonth={resolvedCurrentMonth}
-                attendance={attendanceMap.get(
-                  date.format(AttendanceDate.DataFormat),
-                )}
-                staff={staff}
-                holidayCalendars={holidayCalendars}
-                companyHolidayCalendars={companyHolidayCalendars}
-                monthlyTerms={monthlyTerms}
-                theme={theme}
-                handleDayClick={handleDayClick}
-                onOpenInRightPanel={onOpenInRightPanel}
-              />
-            ))}
-          </div>
+            week={week}
+            simple={simple}
+            resolvedCurrentMonth={resolvedCurrentMonth}
+            selectedDate={selectedDate}
+            attendanceMap={attendanceMap}
+            staff={staff}
+            holidayCalendars={holidayCalendars}
+            companyHolidayCalendars={companyHolidayCalendars}
+            monthlyTerms={monthlyTerms}
+            handleDayClick={handleDayClick}
+            onOpenInRightPanel={onOpenInRightPanel}
+          />
         ))}
       </Stack>
     </div>

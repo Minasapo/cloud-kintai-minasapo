@@ -17,6 +17,7 @@ const baseProps = {
   onClear: jest.fn(),
   onChangeState: jest.fn(),
   onLock: jest.fn().mockResolvedValue(true),
+  onUnlock: jest.fn().mockResolvedValue(true),
   onAddComments: jest.fn(),
   canUnlock: true,
   showLock: true,
@@ -218,13 +219,74 @@ describe("ShiftCellPanel", () => {
     ).toBeInTheDocument();
   });
 
-  it("確定ボタンのみ表示し確定解除は表示しない", () => {
-    render(<ShiftCellPanel {...baseProps} hasEditLockForSelected />);
+  it("確定済みセルでは確定解除を表示する", () => {
+    render(
+      <ShiftCellPanel
+        {...baseProps}
+        hasEditLockForSelected
+        shiftDataMap={
+          new Map([
+            [
+              "staff-1",
+              new Map([["01", { state: "work", isLocked: true }]]),
+            ],
+          ])
+        }
+      />,
+    );
 
-    expect(screen.getByRole("button", { name: "確定" })).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "確定解除" }),
-    ).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "確定解除" }).length).toBeGreaterThan(0);
+  });
+
+  it("確定済みセルではフッターにも確定解除を表示する", () => {
+    render(
+      <ShiftCellPanel
+        {...baseProps}
+        hasEditLockForSelected
+        shiftDataMap={
+          new Map([
+            [
+              "staff-1",
+              new Map([["01", { state: "work", isLocked: true }]]),
+            ],
+          ])
+        }
+      />,
+    );
+
+    expect(screen.getAllByRole("button", { name: "確定解除" })).toHaveLength(2);
+  });
+
+  it("確定解除成功時にシステムコメントを追加する", async () => {
+    const user = userEvent.setup();
+    const onUnlock = jest.fn().mockResolvedValue(true);
+    const onAddComments = jest.fn().mockResolvedValue(undefined);
+
+    render(
+      <ShiftCellPanel
+        {...baseProps}
+        hasEditLockForSelected
+        onUnlock={onUnlock}
+        onAddComments={onAddComments}
+        shiftDataMap={
+          new Map([
+            [
+              "staff-1",
+              new Map([["01", { state: "work", isLocked: true }]]),
+            ],
+          ])
+        }
+      />,
+    );
+
+    const unlockButtons = screen.getAllByRole("button", { name: "確定解除" });
+    await user.click(unlockButtons[0]);
+
+    expect(onUnlock).toHaveBeenCalledTimes(1);
+    expect(onAddComments).toHaveBeenCalledWith(
+      buildShiftLockChangedSystemMessage("石本達也", false),
+      [],
+    );
   });
 
   it("スタッフの編集完了ステップは表示しない", () => {

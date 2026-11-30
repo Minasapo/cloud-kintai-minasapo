@@ -1,4 +1,4 @@
-import { Box, Stack, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import dayjs from "dayjs";
 import { ComponentType } from "react";
 
@@ -21,17 +21,12 @@ export default function WorkDateItem({
   if (!workDate) return null;
 
   return (
-    <Stack direction="row" alignItems={"center"}>
-      <Typography variant="body1" sx={{ fontWeight: "bold", width: "150px" }}>
-        勤務日
-      </Typography>
-      <Box>
-        {staffId ? (
-          <MoveDateItemComponent workDate={workDate} staffId={staffId} />
-        ) : (
-          <MoveDateItemComponent workDate={workDate} />
-        )}
-      </Box>
-    </Stack>
+    <Box>
+      {staffId ? (
+        <MoveDateItemComponent workDate={workDate} staffId={staffId} />
+      ) : (
+        <MoveDateItemComponent workDate={workDate} />
+      )}
+    </Box>
   );
 }

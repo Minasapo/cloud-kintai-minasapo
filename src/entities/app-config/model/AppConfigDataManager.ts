@@ -1,3 +1,4 @@
+import { getConfiguredGraphQLAuthMode } from "@shared/api/amplify/configAdapter";
 import { graphqlClient } from "@shared/api/amplify/graphqlClient";
 import {
   buildVersionOrUpdatedAtCondition,
@@ -24,7 +25,7 @@ export class AppConfigDataManager {
     const response = (await graphqlClient.graphql({
       query: listAppConfigs,
       variables: { filter: { name: { eq: name } } },
-      authMode: "apiKey",
+      authMode: getConfiguredGraphQLAuthMode(),
     })) as GraphQLResult<ListAppConfigsQuery>;
 
     if (response.errors) {
@@ -51,7 +52,7 @@ export class AppConfigDataManager {
     const response = (await graphqlClient.graphql({
       query: createAppConfig,
       variables: { input },
-      authMode: "apiKey",
+      authMode: getConfiguredGraphQLAuthMode(),
     })) as GraphQLResult<CreateAppConfigMutation>;
 
     if (response.errors) {
@@ -85,7 +86,7 @@ export class AppConfigDataManager {
         },
         condition,
       },
-      authMode: "apiKey",
+      authMode: getConfiguredGraphQLAuthMode(),
     })) as GraphQLResult<UpdateAppConfigMutation>;
 
     if (response.errors) {

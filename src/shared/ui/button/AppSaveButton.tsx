@@ -1,4 +1,4 @@
-import { Save } from "lucide-react";
+import SaveIcon from "@mui/icons-material/Save";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 import AppButton from "./AppButton";
@@ -30,7 +30,7 @@ export default function AppSaveButton({
       className={joinClassNames("app-save-button", className)}
       tone="primary"
       variant="solid"
-      startIcon={<Save size={16} strokeWidth={2} />}
+      startIcon={<SaveIcon fontSize="small" />}
     >
       {children}
     </AppButton>

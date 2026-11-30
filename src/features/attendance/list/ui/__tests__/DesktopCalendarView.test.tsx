@@ -19,6 +19,7 @@ const mockGetHolidayNames = jest.fn();
 const mockGetSubstituteHolidayLabel = jest.fn();
 const mockBuildHolidayLabels = jest.fn();
 const mockResolveMonthlyTerms = jest.fn();
+const mockResolveTermForDay = jest.fn();
 const mockUseOptionalAttendanceListContext = jest.fn();
 
 // ─── Module Mocks ─────────────────────────────────────────────────────────────
@@ -39,6 +40,7 @@ jest.mock("../../lib/attendanceStatusUtils", () => ({
 
 jest.mock("../../lib/monthlyTermUtils", () => ({
   resolveMonthlyTerms: (...args: unknown[]) => mockResolveMonthlyTerms(...args),
+  resolveTermForDay: (...args: unknown[]) => mockResolveTermForDay(...args),
 }));
 
 jest.mock("../AttendanceListContext", () => ({
@@ -135,6 +137,29 @@ beforeEach(() => {
     },
   );
   mockResolveMonthlyTerms.mockReturnValue([DEFAULT_TERM]);
+  mockResolveTermForDay.mockImplementation(
+    ({
+      date,
+      monthlyTerms,
+      allowTermHighlight,
+    }: {
+      date: dayjs.Dayjs;
+      monthlyTerms: typeof DEFAULT_TERM[];
+      allowTermHighlight: boolean;
+    }) => {
+      const termsForDay = monthlyTerms.filter(
+        (term) =>
+          !date.isBefore(term.start, "day") &&
+          !date.isAfter(term.end, "day"),
+      );
+
+      return {
+        termsForDay,
+        primaryTerm: allowTermHighlight ? termsForDay[0] : undefined,
+        hasOverlap: allowTermHighlight && termsForDay.length > 1,
+      };
+    },
+  );
 });
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
@@ -279,7 +304,8 @@ describe("DesktopCalendarView", () => {
 
   // ── フォールバック通知 / エラー表示 ──────────────────────────────────────
   describe("フォールバック通知とエラー", () => {
-    it("monthlyTerms がひとつで source=fallback の場合、フォールバック通知を表示する", () => {
+    it("monthlyTerms がひとつで source=fallback の場合、警告アイコンとツールチップを表示する", async () => {
+      const user = userEvent.setup();
       mockResolveMonthlyTerms.mockReturnValue([
         { ...DEFAULT_TERM, source: "fallback" as const },
       ]);
@@ -287,8 +313,15 @@ describe("DesktopCalendarView", () => {
         <DesktopCalendarView {...defaultProps} closeDatesLoading={false} />,
       );
 
+      const warningIcon = screen.getByLabelText(
+        "集計対象月が未登録のため、暫定で月初〜月末を表示しています。",
+      );
+      expect(warningIcon).toBeInTheDocument();
+
+      await user.hover(warningIcon);
+
       expect(
-        screen.getByText(
+        await screen.findByText(
           "集計対象月が未登録のため、暫定で月初〜月末を表示しています。",
         ),
       ).toBeInTheDocument();
@@ -303,7 +336,7 @@ describe("DesktopCalendarView", () => {
       );
 
       expect(
-        screen.queryByText(
+        screen.queryByLabelText(
           "集計対象月が未登録のため、暫定で月初〜月末を表示しています。",
         ),
       ).not.toBeInTheDocument();
@@ -317,7 +350,7 @@ describe("DesktopCalendarView", () => {
       render(<DesktopCalendarView {...defaultProps} />);
 
       expect(
-        screen.queryByText(
+        screen.queryByLabelText(
           "集計対象月が未登録のため、暫定で月初〜月末を表示しています。",
         ),
       ).not.toBeInTheDocument();
@@ -457,6 +490,34 @@ describe("DesktopCalendarView", () => {
 
       expect(screen.queryByText(/休憩/)).not.toBeInTheDocument();
     });
+
+    it("simple モードで打刻あり日は背景のみ強調する", () => {
+      const attendance = createMockAttendance({
+        workDate: "2024-06-03",
+        startTime: "2024-06-03T09:00:00.000Z",
+        endTime: "2024-06-03T18:00:00.000Z",
+      });
+
+      render(
+        <DesktopCalendarView
+          {...defaultProps}
+          attendances={[attendance]}
+          simple
+        />,
+      );
+
+      const dayButton = screen.getByRole("button", { name: "3" });
+      expect(dayButton).toHaveClass("border-transparent");
+      expect(dayButton).toHaveClass("bg-emerald-200");
+    });
+
+    it("simple モードで打刻なし日は通常スタイルを適用する", () => {
+      render(<DesktopCalendarView {...defaultProps} simple />);
+
+      const dayButton = screen.getByRole("button", { name: "3" });
+      expect(dayButton).toHaveClass("border-transparent");
+      expect(dayButton).toHaveClass("text-slate-800");
+    });
   });
 
   // ── ステータスチップ ──────────────────────────────────────────────────────
@@ -551,6 +612,37 @@ describe("DesktopCalendarView", () => {
       render(<DesktopCalendarView {...defaultProps} />);
 
       expect(screen.getAllByText("振替休日").length).toBeGreaterThan(0);
+    });
+
+    it("simple モードでは曜日ラベル文言を表示しない", () => {
+      mockGetCalendarDaySurfaceState.mockImplementation(
+        ({ date }: { date: { day: () => number } }) => ({
+          isToday: false,
+          isWeekend: [0, 6].includes(date.day()),
+          holidayLike: [0, 6].includes(date.day()),
+        }),
+      );
+
+      render(<DesktopCalendarView {...defaultProps} simple />);
+
+      expect(screen.queryByText("日曜")).not.toBeInTheDocument();
+      expect(screen.queryByText("土曜")).not.toBeInTheDocument();
+    });
+
+    it("simple モードでは祝日名文言を表示しない", () => {
+      mockGetCalendarDaySurfaceState.mockReturnValue({
+        isToday: false,
+        isWeekend: true,
+        holidayLike: true,
+      });
+      mockGetHolidayNames.mockReturnValue({
+        holidayName: "元日",
+        companyHolidayName: undefined,
+      });
+
+      render(<DesktopCalendarView {...defaultProps} simple />);
+
+      expect(screen.queryByText("元日")).not.toBeInTheDocument();
     });
   });
 

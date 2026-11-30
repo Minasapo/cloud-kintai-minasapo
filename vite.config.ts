@@ -1,9 +1,26 @@
-import ViteYaml from "@modyfi/vite-plugin-yaml";
+import { readFileSync } from "node:fs";
+
 import react from "@vitejs/plugin-react";
 import path from "path";
 import { defineConfig } from "vite";
 import checker from "vite-plugin-checker";
 import tsconfigPaths from "vite-tsconfig-paths";
+import { parse } from "yaml";
+
+import { getAmplifyFrontendSource, getAmplifyMigrationEnvironment } from "./scripts/amplify-migration-environment.mjs";
+import { createGen2FrontendConfig } from "./scripts/gen2-validation-config.mjs";
+
+const yamlModulePlugin = () => ({
+  name: "yaml-module",
+  transform(source: string, id: string) {
+    if (!id.endsWith(".yaml") && !id.endsWith(".yml")) return null;
+
+    return {
+      code: `export default ${JSON.stringify(parse(source))};`,
+      map: null,
+    };
+  },
+});
 
 const chunkMatchers = [
   {
@@ -70,6 +87,9 @@ const checkerOverlayEnabled = process.env.VITE_CHECKER_OVERLAY !== "false";
 // Rollout plan: docs/REACT_COMPILER_REINTRODUCTION_PLAN.md
 const shouldEnableReactCompiler =
   process.env.VITE_ENABLE_REACT_COMPILER === "true";
+const useGen2Frontend =
+  getAmplifyFrontendSource(getAmplifyMigrationEnvironment(process.env.AWS_BRANCH)) === "gen2";
+const gen2ConfigPath = path.resolve(__dirname, ".amplify/gen2-frontend/config.mjs");
 
 export default defineConfig({
   server: {
@@ -77,10 +97,14 @@ export default defineConfig({
     open: true,
   },
   resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src/"),
-      src: path.resolve(__dirname, "./src/"),
-    },
+    alias: [
+      ...(useGen2Frontend ? [{
+        find: /^@\/aws-exports$/,
+        replacement: gen2ConfigPath,
+      }] : []),
+      { find: "@", replacement: path.resolve(__dirname, "./src/") },
+      { find: "src", replacement: path.resolve(__dirname, "./src/") },
+    ],
   },
   build: {
     outDir: "build",
@@ -92,7 +116,20 @@ export default defineConfig({
     },
   },
   plugins: [
-    ViteYaml(),
+    ...(useGen2Frontend ? [{
+      name: "verified-gen2-frontend-config",
+      load(id: string) {
+        if (id !== gen2ConfigPath) return null;
+        const outputs = JSON.parse(readFileSync(
+          path.resolve(__dirname, ".amplify/gen2-frontend/amplify_outputs.json"), "utf8",
+        ));
+        const config = createGen2FrontendConfig(outputs, {
+          branch: process.env.AWS_BRANCH, region: process.env.AWS_REGION,
+        });
+        return `export default ${JSON.stringify(config)};`;
+      },
+    }] : []),
+    yamlModulePlugin(),
     react(
       shouldEnableReactCompiler
         ? {

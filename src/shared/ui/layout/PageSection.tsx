@@ -16,21 +16,46 @@ type PageSectionProps = HTMLAttributes<HTMLElement> & {
   sx?: PageSectionSx;
 };
 
+const PAGE_SECTION_DASHBOARD_PADDING_X_XS = designTokenVar("spacing.lg", "16px");
+const PAGE_SECTION_DASHBOARD_PADDING_X_MD = designTokenVar("spacing.xxl", "32px");
+const PAGE_SECTION_DASHBOARD_PADDING_Y = designTokenVar("spacing.lg", "16px");
+const PAGE_SECTION_DASHBOARD_GAP = designTokenVar("spacing.md", "12px");
+const PAGE_SECTION_DASHBOARD_RADIUS = designTokenVar("radius.lg", "6px");
+const PAGE_SECTION_DASHBOARD_BACKGROUND = designTokenVar(
+  "color.brand.primary.contrastText",
+  "rgb(255 255 255)",
+);
+const PAGE_SECTION_DETAIL_PADDING_X_XS = designTokenVar("spacing.md", "12px");
+const PAGE_SECTION_DETAIL_PADDING_X_MD = designTokenVar("spacing.xl", "24px");
+const PAGE_SECTION_DETAIL_PADDING_Y = designTokenVar("spacing.md", "12px");
+const PAGE_SECTION_DETAIL_GAP = designTokenVar("spacing.sm", "8px");
+const PAGE_SECTION_DETAIL_RADIUS = designTokenVar("radius.md", "4px");
+const PAGE_SECTION_DETAIL_BACKGROUND = designTokenVar(
+  "color.brand.primary.surface",
+  "rgb(243 248 244)",
+);
+
 const VARIANT_FALLBACKS = {
   dashboard: {
-    paddingX: { xs: "16px", md: "32px" },
-    paddingY: "16px",
-    gap: "12px",
-    radius: "6px",
-    background: "rgb(255 255 255)",
+    paddingX: {
+      xs: PAGE_SECTION_DASHBOARD_PADDING_X_XS,
+      md: PAGE_SECTION_DASHBOARD_PADDING_X_MD,
+    },
+    paddingY: PAGE_SECTION_DASHBOARD_PADDING_Y,
+    gap: PAGE_SECTION_DASHBOARD_GAP,
+    radius: PAGE_SECTION_DASHBOARD_RADIUS,
+    background: PAGE_SECTION_DASHBOARD_BACKGROUND,
     shadow: "0 12px 24px rgba(17, 24, 39, 0.06)",
   },
   detail: {
-    paddingX: { xs: "12px", md: "24px" },
-    paddingY: "12px",
-    gap: "8px",
-    radius: "4px",
-    background: "rgb(243 248 244)",
+    paddingX: {
+      xs: PAGE_SECTION_DETAIL_PADDING_X_XS,
+      md: PAGE_SECTION_DETAIL_PADDING_X_MD,
+    },
+    paddingY: PAGE_SECTION_DETAIL_PADDING_Y,
+    gap: PAGE_SECTION_DETAIL_GAP,
+    radius: PAGE_SECTION_DETAIL_RADIUS,
+    background: PAGE_SECTION_DETAIL_BACKGROUND,
     shadow: "0 8px 20px rgba(17, 24, 39, 0.05)",
   },
 } as const;

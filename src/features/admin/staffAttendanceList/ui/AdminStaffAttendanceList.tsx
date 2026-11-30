@@ -196,6 +196,8 @@ export default function AdminStaffAttendanceList() {
     handleCloseQuickView,
     handleOpenPreviousQuickView,
     handleOpenNextQuickView,
+    handleApproveQuickView,
+    handleRejectQuickView,
   } = changeRequestControls;
 
   const { handleEdit, handleOpenInRightPanel, buildCalendarNavigatePath } =
@@ -356,6 +358,8 @@ export default function AdminStaffAttendanceList() {
         canOpenNext={canOpenNextQuickView}
         onOpenPrevious={handleOpenPreviousQuickView}
         onOpenNext={handleOpenNextQuickView}
+        onApprove={handleApproveQuickView}
+        onReject={handleRejectQuickView}
         onClose={handleCloseQuickView}
       />
     </>

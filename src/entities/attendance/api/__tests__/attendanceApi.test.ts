@@ -66,7 +66,10 @@ const makeAttendance = (overrides: Record<string, unknown> = {}) => ({
 });
 
 /** attendancesByStaffId レスポンスを組み立てる */
-const makeListResponse = (items: unknown[], nextToken: string | null = null) => ({
+const makeListResponse = (
+  items: unknown[],
+  nextToken: string | null = null,
+) => ({
   data: {
     attendancesByStaffId: { items, nextToken },
   },
@@ -132,9 +135,9 @@ describe("getAttendanceByStaffAndDate", () => {
     );
 
     expect(result.error).toBeDefined();
-    expect((result.error as { details?: { code?: string } })?.details?.code).toBe(
-      ATTENDANCE_DUPLICATE_CONFLICT,
-    );
+    expect(
+      (result.error as { details?: { code?: string } })?.details?.code,
+    ).toBe(ATTENDANCE_DUPLICATE_CONFLICT);
   });
 
   it("GraphQL エラー時はエラーを返す", async () => {
@@ -261,9 +264,9 @@ describe("listRecentAttendances", () => {
     );
 
     expect(result.error).toBeDefined();
-    expect((result.error as { details?: { code?: string } })?.details?.code).toBe(
-      ATTENDANCE_DUPLICATE_CONFLICT,
-    );
+    expect(
+      (result.error as { details?: { code?: string } })?.details?.code,
+    ).toBe(ATTENDANCE_DUPLICATE_CONFLICT);
   });
 
   it("GraphQL エラー時はエラーを返す", async () => {
@@ -344,9 +347,9 @@ describe("listRecentAttendancesWithWarnings", () => {
     );
 
     expect(result.error).toBeDefined();
-    expect((result.error as { details?: { code?: string } })?.details?.code).toBe(
-      ATTENDANCE_DUPLICATE_CONFLICT,
-    );
+    expect(
+      (result.error as { details?: { code?: string } })?.details?.code,
+    ).toBe(ATTENDANCE_DUPLICATE_CONFLICT);
   });
 
   it("GraphQL エラー時はエラーを返す", async () => {
@@ -433,9 +436,9 @@ describe("listAttendancesByDateRange", () => {
     );
 
     expect(result.error).toBeDefined();
-    expect((result.error as { details?: { code?: string } })?.details?.code).toBe(
-      ATTENDANCE_DUPLICATE_CONFLICT,
-    );
+    expect(
+      (result.error as { details?: { code?: string } })?.details?.code,
+    ).toBe(ATTENDANCE_DUPLICATE_CONFLICT);
   });
 
   it("GraphQL エラー時はエラーを返す", async () => {
@@ -483,11 +486,13 @@ describe("listAttendancesByDateRangeWithPlaceholders", () => {
 
     const store = makeStore();
     const result = await store.dispatch(
-      attendanceApi.endpoints.listAttendancesByDateRangeWithPlaceholders.initiate({
-        staffId: "staff1",
-        startDate: "2024-01-01",
-        endDate: "2024-01-03",
-      }),
+      attendanceApi.endpoints.listAttendancesByDateRangeWithPlaceholders.initiate(
+        {
+          staffId: "staff1",
+          startDate: "2024-01-01",
+          endDate: "2024-01-03",
+        },
+      ),
     );
 
     // 3日分のプレースホルダーが生成される
@@ -505,11 +510,13 @@ describe("listAttendancesByDateRangeWithPlaceholders", () => {
   it("無効な日付範囲（start > end）の場合は空リストを返す", async () => {
     const store = makeStore();
     const result = await store.dispatch(
-      attendanceApi.endpoints.listAttendancesByDateRangeWithPlaceholders.initiate({
-        staffId: "staff1",
-        startDate: "2024-01-31",
-        endDate: "2024-01-01",
-      }),
+      attendanceApi.endpoints.listAttendancesByDateRangeWithPlaceholders.initiate(
+        {
+          staffId: "staff1",
+          startDate: "2024-01-31",
+          endDate: "2024-01-01",
+        },
+      ),
     );
 
     expect(result.data?.attendances).toHaveLength(0);
@@ -523,17 +530,19 @@ describe("listAttendancesByDateRangeWithPlaceholders", () => {
 
     const store = makeStore();
     const result = await store.dispatch(
-      attendanceApi.endpoints.listAttendancesByDateRangeWithPlaceholders.initiate({
-        staffId: "staff1",
-        startDate: "2024-01-01",
-        endDate: "2024-01-03",
-      }),
+      attendanceApi.endpoints.listAttendancesByDateRangeWithPlaceholders.initiate(
+        {
+          staffId: "staff1",
+          startDate: "2024-01-01",
+          endDate: "2024-01-03",
+        },
+      ),
     );
 
     expect(result.error).toBeDefined();
-    expect((result.error as { details?: { code?: string } })?.details?.code).toBe(
-      ATTENDANCE_DUPLICATE_CONFLICT,
-    );
+    expect(
+      (result.error as { details?: { code?: string } })?.details?.code,
+    ).toBe(ATTENDANCE_DUPLICATE_CONFLICT);
   });
 
   it("GraphQL エラー時はエラーを返す", async () => {
@@ -541,11 +550,13 @@ describe("listAttendancesByDateRangeWithPlaceholders", () => {
 
     const store = makeStore();
     const result = await store.dispatch(
-      attendanceApi.endpoints.listAttendancesByDateRangeWithPlaceholders.initiate({
-        staffId: "staff1",
-        startDate: "2024-01-01",
-        endDate: "2024-01-03",
-      }),
+      attendanceApi.endpoints.listAttendancesByDateRangeWithPlaceholders.initiate(
+        {
+          staffId: "staff1",
+          startDate: "2024-01-01",
+          endDate: "2024-01-03",
+        },
+      ),
     );
 
     expect(result.error).toBeDefined();
@@ -556,11 +567,13 @@ describe("listAttendancesByDateRangeWithPlaceholders", () => {
 
     const store = makeStore();
     const result = await store.dispatch(
-      attendanceApi.endpoints.listAttendancesByDateRangeWithPlaceholders.initiate({
-        staffId: "staff1",
-        startDate: "2024-01-01",
-        endDate: "2024-01-03",
-      }),
+      attendanceApi.endpoints.listAttendancesByDateRangeWithPlaceholders.initiate(
+        {
+          staffId: "staff1",
+          startDate: "2024-01-01",
+          endDate: "2024-01-03",
+        },
+      ),
     );
 
     expect(result.error).toBeDefined();
@@ -682,6 +695,32 @@ describe("createAttendance", () => {
     );
   });
 
+  it("新規作成時に決定的ID、revision、staffWorkDateKeyを付与すること", async () => {
+    const created = makeAttendance({ revision: 1 });
+    graphqlMock.mockResolvedValueOnce(makeListResponse([]));
+    graphqlMock.mockResolvedValueOnce({
+      data: { createAttendance: created },
+    });
+
+    const store = makeStore();
+    await store.dispatch(
+      attendanceApi.endpoints.createAttendance.initiate(createInput),
+    );
+
+    expect(graphqlMock).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        variables: {
+          input: expect.objectContaining({
+            id: "attendance#staff1#2024-01-15",
+            revision: 1,
+            staffWorkDateKey: "staff1#2024-01-15",
+          }),
+        },
+      }),
+    );
+  });
+
   it("既存データが1件ある場合は DUPLICATE_CONFLICT エラーを返す", async () => {
     const existing = makeAttendance({ id: "existing-id" });
     graphqlMock.mockResolvedValueOnce(makeListResponse([existing]));
@@ -692,9 +731,9 @@ describe("createAttendance", () => {
     );
 
     expect(result.error).toBeDefined();
-    expect((result.error as { details?: { code?: string } })?.details?.code).toBe(
-      ATTENDANCE_DUPLICATE_CONFLICT,
-    );
+    expect(
+      (result.error as { details?: { code?: string } })?.details?.code,
+    ).toBe(ATTENDANCE_DUPLICATE_CONFLICT);
     expect(logOperationEventMock).not.toHaveBeenCalled();
   });
 
@@ -709,9 +748,9 @@ describe("createAttendance", () => {
     );
 
     expect(result.error).toBeDefined();
-    expect((result.error as { details?: { code?: string } })?.details?.code).toBe(
-      ATTENDANCE_DUPLICATE_CONFLICT,
-    );
+    expect(
+      (result.error as { details?: { code?: string } })?.details?.code,
+    ).toBe(ATTENDANCE_DUPLICATE_CONFLICT);
   });
 
   it("fetchAttendancesByStaffDate がエラーの場合はエラーを返す", async () => {
@@ -755,9 +794,9 @@ describe("createAttendance", () => {
     );
 
     expect(result.error).toBeDefined();
-    expect((result.error as { details?: { code?: string } })?.details?.code).toBe(
-      ATTENDANCE_DUPLICATE_CONFLICT,
-    );
+    expect(
+      (result.error as { details?: { code?: string } })?.details?.code,
+    ).toBe(ATTENDANCE_DUPLICATE_CONFLICT);
   });
 
   it("staffWorkDateKey 不明フィールドエラー時は stripStaffWorkDateKey でリトライする", async () => {
@@ -780,6 +819,19 @@ describe("createAttendance", () => {
 
     expect(result.data).toEqual(created);
     expect(graphqlMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("作成結果にIDがない場合もキャッシュIDを組み立てる", async () => {
+    const created = makeAttendance({ id: "" });
+    graphqlMock.mockResolvedValueOnce(makeListResponse([]));
+    graphqlMock.mockResolvedValueOnce({ data: { createAttendance: created } });
+
+    const store = makeStore();
+    const result = await store.dispatch(
+      attendanceApi.endpoints.createAttendance.initiate(createInput),
+    );
+
+    expect(result.data).toEqual(created);
   });
 });
 
@@ -805,7 +857,10 @@ describe("updateAttendance", () => {
 
   it("正常更新時は更新された勤怠を返す", async () => {
     const currentAttendance = makeAttendance({ revision: 1 });
-    const updatedAttendance = makeAttendance({ revision: 2, startTime: "10:00" });
+    const updatedAttendance = makeAttendance({
+      revision: 2,
+      startTime: "10:00",
+    });
     // 1st call: getAttendance (現在値取得)
     graphqlMock.mockResolvedValueOnce(makeGetResponse(currentAttendance));
     // 2nd call: updateAttendance mutation
@@ -868,7 +923,10 @@ describe("updateAttendance", () => {
   it("ConditionalCheckFailed の場合はリロードしてリビジョンを更新してリトライする", async () => {
     const currentAttendance = makeAttendance({ revision: 1 });
     const reloadedAttendance = makeAttendance({ revision: 2 });
-    const updatedAttendance = makeAttendance({ revision: 3, startTime: "10:00" });
+    const updatedAttendance = makeAttendance({
+      revision: 3,
+      startTime: "10:00",
+    });
     // 1st call: getAttendance
     graphqlMock.mockResolvedValueOnce(makeGetResponse(currentAttendance));
     // 2nd call: updateAttendance -> ConditionalCheckFailed
@@ -1016,7 +1074,9 @@ describe("upsertAttendanceByStaffAndDate", () => {
 
     const store = makeStore();
     const result = await store.dispatch(
-      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(upsertInput),
+      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(
+        upsertInput,
+      ),
     );
 
     expect(result.data).toEqual(upserted);
@@ -1039,7 +1099,9 @@ describe("upsertAttendanceByStaffAndDate", () => {
 
     const store = makeStore();
     const result = await store.dispatch(
-      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(upsertInput),
+      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(
+        upsertInput,
+      ),
     );
 
     expect(result.data).toEqual(created);
@@ -1058,7 +1120,9 @@ describe("upsertAttendanceByStaffAndDate", () => {
 
     const store = makeStore();
     const result = await store.dispatch(
-      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(upsertInput),
+      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(
+        upsertInput,
+      ),
     );
 
     expect(result.data).toEqual(created);
@@ -1079,7 +1143,9 @@ describe("upsertAttendanceByStaffAndDate", () => {
 
     const store = makeStore();
     const result = await store.dispatch(
-      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(upsertInput),
+      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(
+        upsertInput,
+      ),
     );
 
     expect(result.data).toEqual(upserted);
@@ -1101,12 +1167,70 @@ describe("upsertAttendanceByStaffAndDate", () => {
 
     const store = makeStore();
     const result = await store.dispatch(
-      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(upsertInput),
+      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(
+        upsertInput,
+      ),
     );
 
     expect(result.data).toEqual(updated);
     expect(logOperationEventMock).toHaveBeenCalledWith(
       expect.objectContaining({ action: "attendance.clock_in" }),
+    );
+  });
+
+  it("クライアントフォールバック更新では未指定フィールドを既存値で補完すること", async () => {
+    const existing = makeAttendance({
+      revision: 4,
+      startTime: "",
+      endTime: "18:00",
+      remarks: "既存メモ",
+      paidHolidayFlag: false,
+    });
+    const updated = makeAttendance({
+      revision: 5,
+      startTime: "09:30",
+      endTime: "18:00",
+      remarks: "既存メモ",
+    });
+    graphqlMock.mockResolvedValueOnce(makeListResponse([existing]));
+    graphqlMock.mockRejectedValueOnce(
+      new Error("Cannot query field upsertAttendanceByStaffAndDate"),
+    );
+    graphqlMock.mockResolvedValueOnce({ data: { updateAttendance: updated } });
+
+    const store = makeStore();
+    const result = await store.dispatch(
+      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate({
+        ...upsertInput,
+        input: {
+          staffId: "staff1",
+          workDate: "2024-01-15",
+          startTime: "09:30",
+        },
+      }),
+    );
+
+    expect(result.data).toEqual(updated);
+    expect(graphqlMock).toHaveBeenNthCalledWith(
+      3,
+      expect.objectContaining({
+        variables: {
+          input: expect.objectContaining({
+            id: existing.id,
+            startTime: "09:30",
+            endTime: "18:00",
+            remarks: "既存メモ",
+            revision: 5,
+            staffWorkDateKey: "staff1#2024-01-15",
+          }),
+          condition: { revision: { eq: 4 } },
+        },
+      }),
+    );
+    expect(logOperationEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        metadata: expect.objectContaining({ source: "client_upsert_update" }),
+      }),
     );
   });
 
@@ -1117,7 +1241,9 @@ describe("upsertAttendanceByStaffAndDate", () => {
 
     const store = makeStore();
     const result = await store.dispatch(
-      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(upsertInput),
+      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(
+        upsertInput,
+      ),
     );
 
     expect(result.error).toBeDefined();
@@ -1130,13 +1256,15 @@ describe("upsertAttendanceByStaffAndDate", () => {
 
     const store = makeStore();
     const result = await store.dispatch(
-      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(upsertInput),
+      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(
+        upsertInput,
+      ),
     );
 
     expect(result.error).toBeDefined();
-    expect((result.error as { details?: { code?: string } })?.details?.code).toBe(
-      ATTENDANCE_DUPLICATE_CONFLICT,
-    );
+    expect(
+      (result.error as { details?: { code?: string } })?.details?.code,
+    ).toBe(ATTENDANCE_DUPLICATE_CONFLICT);
   });
 
   it("クライアント create で ConditionalCheckFailed の場合はリロードして update にフォールバックする", async () => {
@@ -1157,7 +1285,9 @@ describe("upsertAttendanceByStaffAndDate", () => {
 
     const store = makeStore();
     const result = await store.dispatch(
-      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(upsertInput),
+      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(
+        upsertInput,
+      ),
     );
 
     expect(result.data).toEqual(updated);
@@ -1173,7 +1303,9 @@ describe("upsertAttendanceByStaffAndDate", () => {
 
     const store = makeStore();
     const result = await store.dispatch(
-      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(upsertInput),
+      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(
+        upsertInput,
+      ),
     );
 
     expect(result.error).toBeDefined();
@@ -1211,5 +1343,22 @@ describe("upsertAttendanceByStaffAndDate", () => {
         expect.objectContaining({ action: expectedLogAction }),
       );
     }
+  });
+
+  it("サーバーupsert結果にIDがない場合もキャッシュIDを組み立てる", async () => {
+    const upserted = makeAttendance({ id: "" });
+    graphqlMock.mockResolvedValueOnce(makeListResponse([]));
+    graphqlMock.mockResolvedValueOnce({
+      data: { upsertAttendanceByStaffAndDate: upserted },
+    });
+
+    const store = makeStore();
+    const result = await store.dispatch(
+      attendanceApi.endpoints.upsertAttendanceByStaffAndDate.initiate(
+        upsertInput,
+      ),
+    );
+
+    expect(result.data).toEqual(upserted);
   });
 });

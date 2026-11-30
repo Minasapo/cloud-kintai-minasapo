@@ -51,6 +51,10 @@ const ACTION_BUTTON_TEXT = designTokenVar(
   "component.headerActions.buttonText",
   "rgb(69 87 79)",
 );
+const ACTION_BUTTON_FOCUS_OUTLINE = designTokenVar(
+  "component.headerActions.gridItemFocusOutline",
+  "2px solid rgba(15, 168, 94, 0.45)",
+);
 const POPPER_WIDTH = designTokenVar(
   "component.headerActions.popoverWidth",
   "420px",
@@ -62,6 +66,10 @@ const POPPER_MIN_WIDTH = designTokenVar(
 const POPPER_MAX_HEIGHT = designTokenVar(
   "component.headerActions.popoverMaxHeight",
   "560px",
+);
+const POPPER_TOP_OFFSET = designTokenVar(
+  "component.headerActions.popoverTopOffset",
+  "12px",
 );
 const POPPER_PADDING = designTokenVar(
   "component.headerActions.popoverPadding",
@@ -90,14 +98,39 @@ const GRID_HOVER_BACKGROUND = designTokenVar(
   "rgb(234 247 240)",
 );
 const GRID_ITEM_RADIUS = designTokenVar("radius.sm", "2px");
+const GRID_ITEM_MIN_HEIGHT = designTokenVar(
+  "component.headerActions.gridItemMinHeight",
+  "72px",
+);
 const GRID_ICON_SURFACE = designTokenVar(
   "component.headerActions.iconSurface",
   "rgb(223 241 231)",
+);
+const GRID_ICON_SIZE = designTokenVar(
+  "component.headerActions.gridIconSize",
+  "26px",
 );
 const GRID_ITEM_BORDER = designTokenVar(
   "component.headerActions.gridItemBorder",
   "1px solid rgb(188 215 199)",
 );
+const GRID_ITEM_HOVER_BORDER_COLOR = designTokenVar(
+  "component.headerActions.gridItemHoverBorderColor",
+  "rgba(20, 76, 44, 0.28)",
+);
+const GRID_ITEM_SHADOW = designTokenVar(
+  "component.headerActions.gridItemShadow",
+  "0 1px 2px rgba(15, 23, 42, 0.06)",
+);
+const POPPER_BORDER = designTokenVar(
+  "component.headerActions.popoverBorder",
+  "1px solid rgba(15, 23, 42, 0.18)",
+);
+const POPPER_SHADOW = designTokenVar(
+  "component.headerActions.popoverShadow",
+  "0 28px 56px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.9) inset",
+);
+const POPPER_Z_INDEX = designTokenVar("zIndex.dropdown", "50");
 const EMPTY_STATE_COLOR = designTokenVar(
   "component.headerActions.emptyStateColor",
   "rgb(125 146 136)",
@@ -121,6 +154,10 @@ const SECTION_TITLE_MARGIN_BOTTOM = designTokenVar(
 const SECTION_DIVIDER = designTokenVar(
   "component.headerActions.sectionDivider",
   "rgb(193 217 203)",
+);
+const SECTION_INDICATOR_SIZE = designTokenVar(
+  "component.headerActions.sectionIndicatorSize",
+  "8px",
 );
 const INTERACTION_TRANSITION_DURATION = designTokenVar(
   "component.headerActions.interaction.transitionDuration",
@@ -161,10 +198,10 @@ function LinksSection({
       >
         <Box
           sx={{
-            height: 8,
-            width: 8,
+            height: SECTION_INDICATOR_SIZE,
+            width: SECTION_INDICATOR_SIZE,
             flexShrink: 0,
-            borderRadius: 9999,
+            borderRadius: designTokenVar("radius.pill", "999px"),
             bgcolor: "emerald.600",
           }}
         />
@@ -233,7 +270,7 @@ function LinkGridItem({
       rel="noopener noreferrer"
       disableRipple
       sx={{
-        minHeight: 72,
+        minHeight: GRID_ITEM_MIN_HEIGHT,
         width: "100%",
         flexDirection: "column",
         alignItems: "flex-start",
@@ -244,16 +281,16 @@ function LinkGridItem({
         bgcolor: "common.white",
         p: GRID_ITEM_PADDING,
         textAlign: "left",
-        boxShadow: "0 1px 2px rgba(15, 23, 42, 0.06)",
+        boxShadow: GRID_ITEM_SHADOW,
         color: "inherit",
         transition: `background-color ${INTERACTION_TRANSITION_DURATION} ${INTERACTION_TRANSITION_EASING}, transform ${INTERACTION_TRANSITION_DURATION} ${INTERACTION_TRANSITION_EASING}, border-color ${INTERACTION_TRANSITION_DURATION} ${INTERACTION_TRANSITION_EASING}`,
         "&:hover": {
           bgcolor: GRID_HOVER_BACKGROUND,
-          borderColor: "rgba(20, 76, 44, 0.28)",
+          borderColor: GRID_ITEM_HOVER_BORDER_COLOR,
           transform: "translateY(-1px)",
         },
         "&:focus-visible": {
-          outline: "2px solid rgba(15, 168, 94, 0.45)",
+          outline: ACTION_BUTTON_FOCUS_OUTLINE,
           outlineOffset: 2,
         },
       }}
@@ -262,8 +299,8 @@ function LinkGridItem({
         component="span"
         sx={{
           display: "inline-flex",
-          height: 26,
-          width: 26,
+          height: GRID_ICON_SIZE,
+          width: GRID_ICON_SIZE,
           alignItems: "center",
           justifyContent: "center",
           borderRadius: 1,
@@ -380,17 +417,16 @@ const ExternalLinks = ({
           sx={{
             position: "absolute",
             right: 0,
-            top: "calc(100% + 12px)",
-            zIndex: 50,
-            width: `min(calc(100vw - 16px), ${POPPER_WIDTH})`,
+            top: `calc(100% + ${POPPER_TOP_OFFSET})`,
+            zIndex: POPPER_Z_INDEX,
+            width: `min(calc(100vw - ${POPPER_PADDING}), ${POPPER_WIDTH})`,
             minWidth: POPPER_MIN_WIDTH,
             maxWidth: POPPER_WIDTH,
             overflow: "hidden",
-            border: "1px solid rgba(15, 23, 42, 0.18)",
+            border: POPPER_BORDER,
             borderRadius: POPPER_RADIUS,
             background: `linear-gradient(180deg, ${POPPER_SURFACE_ALT} 0%, ${POPPER_SURFACE} 100%)`,
-            boxShadow:
-              "0 28px 56px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.9) inset",
+            boxShadow: POPPER_SHADOW,
             boxSizing: "border-box",
           }}
         >

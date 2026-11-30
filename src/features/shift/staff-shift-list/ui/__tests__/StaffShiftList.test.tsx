@@ -316,7 +316,9 @@ describe("StaffShiftList", () => {
     const workButton = within(currentRow).getByRole("button", { name: "出勤" });
     const offButton = within(currentRow).getByRole("button", { name: "休み" });
 
-    expect(workButton).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => {
+      expect(workButton).toHaveAttribute("aria-pressed", "true");
+    });
 
     await user.click(offButton);
 

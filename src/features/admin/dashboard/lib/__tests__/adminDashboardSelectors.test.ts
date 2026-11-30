@@ -524,7 +524,7 @@ describe("buildStaffWorkStatusChartData", () => {
     expect(paidHolidayDataset?.data).toEqual([8]);
   });
 
-  it("残業時間データセットの data が -overtimeHours であること（グラフ反転用）", () => {
+  it("残業時間データセットの data が overtimeHours であること", () => {
     const summary = [
       {
         label: "山田 太郎",
@@ -535,7 +535,7 @@ describe("buildStaffWorkStatusChartData", () => {
     ];
     const result = buildStaffWorkStatusChartData(summary);
     const overtimeDataset = result.datasets.find((d) => d.label === "残業時間");
-    expect(overtimeDataset?.data).toEqual([-1]);
+    expect(overtimeDataset?.data).toEqual([1]);
   });
 
   it("空の summary の場合、labels が空配列であること", () => {
@@ -562,7 +562,7 @@ describe("buildStaffWorkStatusChartData", () => {
 // buildStaffWorkStatusChartOptions
 // ---------------------------------------------------------------------------
 describe("buildStaffWorkStatusChartOptions", () => {
-  it("suggestedMax が maxWorkHours より大きくなること", () => {
+  it("yBeginAtZero が true の場合 suggestedMax が undefined になること", () => {
     const summary = [
       {
         label: "山田 太郎",
@@ -574,10 +574,10 @@ describe("buildStaffWorkStatusChartOptions", () => {
     const options = buildStaffWorkStatusChartOptions(summary);
     const suggestedMax = (options.scales?.y as { suggestedMax?: number })
       ?.suggestedMax;
-    expect(suggestedMax).toBeGreaterThan(10);
+    expect(suggestedMax).toBeUndefined();
   });
 
-  it("残業がない場合 suggestedMin が 0 であること", () => {
+  it("yBeginAtZero が true の場合 suggestedMin が undefined になること", () => {
     const summary = [
       {
         label: "山田 太郎",
@@ -589,10 +589,10 @@ describe("buildStaffWorkStatusChartOptions", () => {
     const options = buildStaffWorkStatusChartOptions(summary);
     const suggestedMin = (options.scales?.y as { suggestedMin?: number })
       ?.suggestedMin;
-    expect(suggestedMin).toBe(0);
+    expect(suggestedMin).toBeUndefined();
   });
 
-  it("残業がある場合 suggestedMin が負の値になること", () => {
+  it("yBeginAtZero が true の場合残業があっても suggestedMin が undefined になること", () => {
     const summary = [
       {
         label: "山田 太郎",
@@ -604,14 +604,14 @@ describe("buildStaffWorkStatusChartOptions", () => {
     const options = buildStaffWorkStatusChartOptions(summary);
     const suggestedMin = (options.scales?.y as { suggestedMin?: number })
       ?.suggestedMin;
-    expect(suggestedMin).toBeLessThan(0);
+    expect(suggestedMin).toBeUndefined();
   });
 
-  it("summary が空の場合 suggestedMax が最小でも 1 であること", () => {
+  it("summary が空の場合 suggestedMax が undefined になること", () => {
     const options = buildStaffWorkStatusChartOptions([]);
     const suggestedMax = (options.scales?.y as { suggestedMax?: number })
       ?.suggestedMax;
-    expect(suggestedMax).toBeGreaterThanOrEqual(1);
+    expect(suggestedMax).toBeUndefined();
   });
 
   it("responsive が true であること", () => {

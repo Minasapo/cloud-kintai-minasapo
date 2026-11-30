@@ -18,6 +18,8 @@ const isLineHeightPath = (path: string[]) => path.includes("lineHeight");
 const isFontWeightPath = (path: string[]) => path.includes("fontWeight");
 const isDurationPath = (path: string[]) =>
   path[0] === "motion" && path[1] === "duration";
+const isZIndexPath = (path: string[]) =>
+  path[0] === "zIndex" || /zIndex/i.test(path[path.length - 1] ?? "");
 const isTransitionKey = (key: string | undefined) =>
   Boolean(key && /duration|transition|ms/i.test(key));
 const isOpacityKey = (key: string | undefined) =>
@@ -31,6 +33,7 @@ const formatNumericValue = (path: string[], value: number) => {
   if (
     isLineHeightPath(path) ||
     isFontWeightPath(path) ||
+    isZIndexPath(path) ||
     isOpacityKey(lastKey)
   ) {
     return `${value}`;

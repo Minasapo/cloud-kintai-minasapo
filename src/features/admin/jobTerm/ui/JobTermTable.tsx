@@ -1,8 +1,9 @@
 import { AttendanceDate } from "@entities/attendance/lib/AttendanceDate";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import { CloseDate } from "@shared/api/graphql/types";
 import { AppButton } from "@shared/ui/button";
 import dayjs from "dayjs";
-import { PenLine, Trash2 } from "lucide-react";
 import { memo, useMemo } from "react";
 
 type JobTermTableProps = {
@@ -63,7 +64,7 @@ function JobTermTableComponent({ rows, onEdit, onDelete }: JobTermTableProps) {
                         tone="secondary"
                         size="sm"
                         onClick={() => onEdit(row)}
-                        startIcon={<PenLine className="h-4 w-4" />}
+                        startIcon={<EditOutlinedIcon fontSize="small" />}
                         className="min-w-0"
                       >
                         編集
@@ -73,7 +74,7 @@ function JobTermTableComponent({ rows, onEdit, onDelete }: JobTermTableProps) {
                         tone="danger"
                         size="sm"
                         onClick={() => onDelete(row)}
-                        startIcon={<Trash2 className="h-4 w-4" />}
+                        startIcon={<DeleteOutlineIcon fontSize="small" />}
                         className="min-w-0"
                       >
                         削除

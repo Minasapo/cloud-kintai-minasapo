@@ -1,4 +1,4 @@
-import AttendanceEditor from "@features/attendance/edit/ui/AttendanceEditor";
+import { AttendanceEditor } from "@features/attendance/edit";
 import { PageContent } from "@shared/ui/layout";
 import { useSearchParams } from "react-router-dom";
 

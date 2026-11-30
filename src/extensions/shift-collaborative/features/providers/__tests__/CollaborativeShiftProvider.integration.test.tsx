@@ -1,5 +1,7 @@
+import { createTestStore } from "@shared/test-utils/renderWithProviders";
 import { renderHook } from "@testing-library/react";
 import React from "react";
+import { Provider } from "react-redux";
 
 import { useCollaborativeShift } from "../../context/CollaborativeShiftContext";
 import { CollaborativeShiftProvider } from "../CollaborativeShiftProvider";
@@ -103,10 +105,13 @@ describe("CollaborativeShiftProvider Integration", () => {
   };
 
   it("renders without crashing", () => {
+    const store = createTestStore();
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <CollaborativeShiftProvider {...defaultProps}>
-        {children}
-      </CollaborativeShiftProvider>
+      <Provider store={store}>
+        <CollaborativeShiftProvider {...defaultProps}>
+          {children}
+        </CollaborativeShiftProvider>
+      </Provider>
     );
 
     const { result } = renderHook(() => useCollaborativeShift(), {
@@ -118,10 +123,13 @@ describe("CollaborativeShiftProvider Integration", () => {
   });
 
   it("provides correct initial state", () => {
+    const store = createTestStore();
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <CollaborativeShiftProvider {...defaultProps}>
-        {children}
-      </CollaborativeShiftProvider>
+      <Provider store={store}>
+        <CollaborativeShiftProvider {...defaultProps}>
+          {children}
+        </CollaborativeShiftProvider>
+      </Provider>
     );
 
     const { result } = renderHook(() => useCollaborativeShift(), {
@@ -135,10 +143,13 @@ describe("CollaborativeShiftProvider Integration", () => {
   });
 
   it("provides shift operation handlers", () => {
+    const store = createTestStore();
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <CollaborativeShiftProvider {...defaultProps}>
-        {children}
-      </CollaborativeShiftProvider>
+      <Provider store={store}>
+        <CollaborativeShiftProvider {...defaultProps}>
+          {children}
+        </CollaborativeShiftProvider>
+      </Provider>
     );
 
     const { result } = renderHook(() => useCollaborativeShift(), {
@@ -154,10 +165,13 @@ describe("CollaborativeShiftProvider Integration", () => {
   });
 
   it("provides comment operation handlers", () => {
+    const store = createTestStore();
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <CollaborativeShiftProvider {...defaultProps}>
-        {children}
-      </CollaborativeShiftProvider>
+      <Provider store={store}>
+        <CollaborativeShiftProvider {...defaultProps}>
+          {children}
+        </CollaborativeShiftProvider>
+      </Provider>
     );
 
     const { result } = renderHook(() => useCollaborativeShift(), {
@@ -172,10 +186,13 @@ describe("CollaborativeShiftProvider Integration", () => {
   });
 
   it("provides edit lock handlers", () => {
+    const store = createTestStore();
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <CollaborativeShiftProvider {...defaultProps}>
-        {children}
-      </CollaborativeShiftProvider>
+      <Provider store={store}>
+        <CollaborativeShiftProvider {...defaultProps}>
+          {children}
+        </CollaborativeShiftProvider>
+      </Provider>
     );
 
     const { result } = renderHook(() => useCollaborativeShift(), {
@@ -188,10 +205,13 @@ describe("CollaborativeShiftProvider Integration", () => {
   });
 
   it("provides history retrieval handlers", () => {
+    const store = createTestStore();
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <CollaborativeShiftProvider {...defaultProps}>
-        {children}
-      </CollaborativeShiftProvider>
+      <Provider store={store}>
+        <CollaborativeShiftProvider {...defaultProps}>
+          {children}
+        </CollaborativeShiftProvider>
+      </Provider>
     );
 
     const { result } = renderHook(() => useCollaborativeShift(), {
@@ -204,10 +224,13 @@ describe("CollaborativeShiftProvider Integration", () => {
   });
 
   it("provides sync control handlers", () => {
+    const store = createTestStore();
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <CollaborativeShiftProvider {...defaultProps}>
-        {children}
-      </CollaborativeShiftProvider>
+      <Provider store={store}>
+        <CollaborativeShiftProvider {...defaultProps}>
+          {children}
+        </CollaborativeShiftProvider>
+      </Provider>
     );
 
     const { result } = renderHook(() => useCollaborativeShift(), {
@@ -219,10 +242,13 @@ describe("CollaborativeShiftProvider Integration", () => {
   });
 
   it("maintains batch update state", () => {
+    const store = createTestStore();
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <CollaborativeShiftProvider {...defaultProps}>
-        {children}
-      </CollaborativeShiftProvider>
+      <Provider store={store}>
+        <CollaborativeShiftProvider {...defaultProps}>
+          {children}
+        </CollaborativeShiftProvider>
+      </Provider>
     );
 
     const { result } = renderHook(() => useCollaborativeShift(), {

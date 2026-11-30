@@ -20,7 +20,7 @@ description: 開発開始前の確認から初回セットアップ、最初の�
 
 ## 1. 開発開始前に確認すること
 
-- Node.js 22 以上、npm 10 以上を使う
+- Node.js 24 系 LTS（`.nvmrc` に準拠）、npm 10 以上を使う
 - Amplify 環境へアクセスできることを確認する
 - `.env.example` をもとに `.env.local` を作成できる状態にする
 - E2E を使う場合は Playwright 用の認証情報も準備する
@@ -39,7 +39,7 @@ npx playwright install --with-deps
 npm run test:e2e:setup
 ```
 
-続いて Amplify 設定を取得し、`.env.local` を準備します。`src/aws-exports.js` は Git 管理対象外なので、初回セットアップ時に `amplify pull` が必要です。
+続いて Amplify 設定を生成し、`.env.local` を準備します。Amplify Gen 2 の設定（`.amplify/gen2-frontend/`）は Git 管理対象外なので、初回セットアップ時に `node scripts/generate-frontend-amplify-config.mjs` で生成します。
 
 Amplify の準備手順は次を参照してください。
 

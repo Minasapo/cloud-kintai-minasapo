@@ -3,9 +3,9 @@ import { useStaffs } from "@entities/staff/model/useStaffs/useStaffs";
 import useWorkflows from "@entities/workflow/model/useWorkflows";
 import {
   DynamicWorkflowFormProvider,
-} from "@features/workflow/application-form/model/DynamicWorkflowFormContext";
-import DynamicWorkflowTypeFields from "@features/workflow/application-form/ui/DynamicWorkflowTypeFields";
-import { useWorkflowEditLoaderState } from "@features/workflow/hooks/useWorkflowEditLoaderState";
+  DynamicWorkflowTypeFields,
+} from "@features/workflow/application-form";
+import { useWorkflowEditLoaderState } from "@features/workflow/hooks";
 import { WorkflowStatus } from "@shared/api/graphql/types";
 import { useAppNotification } from "@shared/lib/useAppNotification";
 import {

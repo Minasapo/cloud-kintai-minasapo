@@ -1,36 +1,23 @@
-import useAppConfig from "@entities/app-config/model/useAppConfig";
-import { render, screen } from "@testing-library/react";
+import { renderWithProviders } from "@shared/test-utils";
+import { screen } from "@testing-library/react";
 import dayjs from "dayjs";
 
 import { RestTimeMessage } from "../RestTimeMessage";
 
-jest.mock("@entities/app-config/model/useAppConfig", () => ({
-  __esModule: true,
-  default: jest.fn(),
-  DEFAULT_CONFIG: {
-    lunchRestStartTime: "12:00",
-    lunchRestEndTime: "13:00",
-  },
-}));
-
 describe("RestTimeMessage", () => {
-  const mockUseAppConfig = useAppConfig as jest.MockedFunction<
-    typeof useAppConfig
-  >;
-
-  beforeEach(() => {
+  afterEach(() => {
     jest.clearAllMocks();
   });
 
   it("AppConfig で設定された昼休憩時間を表示する", () => {
-    mockUseAppConfig.mockReturnValue({
-      getLunchRestStartTime: () =>
-        dayjs().hour(11).minute(30).second(0).millisecond(0),
-      getLunchRestEndTime: () =>
-        dayjs().hour(12).minute(45).second(0).millisecond(0),
-    } as unknown as ReturnType<typeof useAppConfig>);
-
-    render(<RestTimeMessage />);
+    renderWithProviders(<RestTimeMessage />, {
+      appConfigContext: {
+        getLunchRestStartTime: () =>
+          dayjs().hour(11).minute(30).second(0).millisecond(0),
+        getLunchRestEndTime: () =>
+          dayjs().hour(12).minute(45).second(0).millisecond(0),
+      },
+    });
 
     expect(screen.getByTestId("rest-time-message-autostamp")).toHaveTextContent(
       "退勤打刻時に11:30〜12:45の昼休憩が自動追加されます。",
@@ -41,14 +28,7 @@ describe("RestTimeMessage", () => {
   });
 
   it("昼休憩がデフォルト設定の場合でも文言を表示する", () => {
-    mockUseAppConfig.mockReturnValue({
-      getLunchRestStartTime: () =>
-        dayjs().hour(12).minute(0).second(0).millisecond(0),
-      getLunchRestEndTime: () =>
-        dayjs().hour(13).minute(0).second(0).millisecond(0),
-    } as unknown as ReturnType<typeof useAppConfig>);
-
-    render(<RestTimeMessage />);
+    renderWithProviders(<RestTimeMessage />);
 
     expect(screen.getByTestId("rest-time-message-autostamp")).toHaveTextContent(
       "退勤打刻時に12:00〜13:00の昼休憩が自動追加されます。",
@@ -56,12 +36,12 @@ describe("RestTimeMessage", () => {
   });
 
   it("昼休憩時刻が不正な場合はデフォルト値で表示する", () => {
-    mockUseAppConfig.mockReturnValue({
-      getLunchRestStartTime: () => dayjs(""),
-      getLunchRestEndTime: () => dayjs(""),
-    } as unknown as ReturnType<typeof useAppConfig>);
-
-    render(<RestTimeMessage />);
+    renderWithProviders(<RestTimeMessage />, {
+      appConfigContext: {
+        getLunchRestStartTime: () => dayjs(""),
+        getLunchRestEndTime: () => dayjs(""),
+      },
+    });
 
     expect(screen.getByTestId("rest-time-message-autostamp")).toHaveTextContent(
       "退勤打刻時に12:00〜13:00の昼休憩が自動追加されます。",

@@ -1,6 +1,5 @@
 import { useAppDispatchV2 } from "@app/hooks";
 import {
-  type UpdateEventCalendarPayload,
   useBulkCreateEventCalendarsMutation,
   useCreateEventCalendarMutation,
   useDeleteEventCalendarMutation,
@@ -13,10 +12,6 @@ import EventCalendarDelete from "@features/admin/holidayCalendar/ui/components/E
 import EventDateTableCell from "@features/admin/holidayCalendar/ui/components/EventDateTableCell";
 import EventNameTableCell from "@features/admin/holidayCalendar/ui/components/EventNameTableCell";
 import HolidayCalendarListScaffold from "@features/admin/holidayCalendar/ui/components/HolidayCalendarListScaffold";
-import {
-  buildVersionOrUpdatedAtCondition,
-  getNextVersion,
-} from "@shared/api/graphql/concurrency";
 import { EventCalendar } from "@shared/api/graphql/types";
 import { createLogger } from "@shared/lib/logger";
 import { pushNotification } from "@shared/lib/store/notificationSlice";
@@ -27,10 +22,14 @@ import * as MESSAGE_CODE from "@/errors";
 
 import { AddEventCalendar } from "./AddEventCalendar";
 import { CSVFilePicker } from "./CSVFilePicker";
+import {
+  buildEventCalendarUpdatePayload,
+  eventCalendarConfig,
+} from "./eventCalendarConfig";
 import EventCalendarCopy from "./EventCalendarCopy";
 import EventCalendarEdit from "./EventCalendarEdit";
 
-const logger = createLogger("EventCalendarList");
+const logger = createLogger(eventCalendarConfig.loggerName);
 
 export default function EventCalendarList() {
   const dispatch = useAppDispatchV2();
@@ -59,16 +58,9 @@ export default function EventCalendarList() {
 
   const updateEventCalendar = useCallback(
     async (input: EventCalendar) =>
-      updateEventCalendarMutation({
-        input: {
-          id: input.id,
-          eventDate: input.eventDate,
-          name: input.name,
-          description: input.description ?? undefined,
-          version: getNextVersion(input.version),
-        },
-        condition: buildVersionOrUpdatedAtCondition(input.version, input.updatedAt),
-      } satisfies UpdateEventCalendarPayload).unwrap(),
+      updateEventCalendarMutation(
+        buildEventCalendarUpdatePayload(input),
+      ).unwrap(),
     [updateEventCalendarMutation],
   );
 
@@ -110,9 +102,9 @@ export default function EventCalendarList() {
     handleChangeRowsPerPage,
     clearFilters,
   } = useHolidayCalendarList<EventCalendar>(eventCalendars, {
-    initialRowsPerPage: 20,
-    yearRange: 7,
-    yearOffset: 5,
+    initialRowsPerPage: eventCalendarConfig.initialRowsPerPage,
+    yearRange: eventCalendarConfig.yearRange,
+    yearOffset: eventCalendarConfig.yearOffset,
   });
 
   if (calendarLoading) {
@@ -150,9 +142,9 @@ export default function EventCalendarList() {
       onClearFilters={clearFilters}
       onPageChange={handleChangePage}
       onRowsPerPageChange={handleChangeRowsPerPage}
-      nameFilterLabel="イベント名で検索"
-      filterIdPrefix="event"
-      actionRowAlignItems="center"
+      nameFilterLabel={eventCalendarConfig.nameFilterLabel}
+      filterIdPrefix={eventCalendarConfig.filterIdPrefix}
+      actionRowAlignItems={eventCalendarConfig.actionRowAlignItems}
       getRowKey={(eventCalendar, index) => eventCalendar.id ?? index}
       renderActionButtons={(eventCalendar) => (
         <>

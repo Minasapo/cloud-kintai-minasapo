@@ -1,5 +1,5 @@
 import { AttendanceEditInputs } from "@features/attendance/edit/model/common";
-import { AppButton, AppSplitButton } from "@shared/ui/button";
+import { AppSplitButton } from "@shared/ui/button";
 import dayjs from "dayjs";
 import { useEffect } from "react";
 import type { UseFormSetValue } from "react-hook-form";
@@ -37,13 +37,8 @@ export default function QuickInputButtonsMobile({
     readOnly,
   });
   const {
-    open,
     selectedKey,
     setSelectedKey,
-    confirmLabel,
-    askConfirm,
-    applySelectedAction,
-    close,
   } = useQuickInputSelection(actions);
 
   useEffect(() => {
@@ -73,10 +68,7 @@ export default function QuickInputButtonsMobile({
           onSelectedKeyChange={setSelectedKey}
           onPrimaryClick={() => {
             if (!selectedAction) return;
-            askConfirm(
-              `定型入力: 「${selectedAction.label}」を適用します。よろしいですか？`,
-              selectedAction.action,
-            );
+            selectedAction.action();
           }}
           disabled={!!readOnly}
           variant="outline"
@@ -84,34 +76,6 @@ export default function QuickInputButtonsMobile({
           size="sm"
         />
       </div>
-      {open ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/30 px-4">
-          <div className="w-full max-w-sm rounded-[14px] border border-emerald-200 bg-white p-5 shadow-[0_24px_60px_-32px_rgba(15,23,42,0.45)]">
-            <div className="text-base font-semibold text-slate-950">確認</div>
-            <p className="mt-3 text-sm leading-6 text-slate-600">
-              {confirmLabel}
-            </p>
-            <div className="mt-5 flex justify-end gap-2">
-              <AppButton
-                onClick={close}
-                variant="outline"
-                tone="neutral"
-                size="sm"
-              >
-                キャンセル
-              </AppButton>
-              <AppButton
-                onClick={applySelectedAction}
-                variant="solid"
-                tone="primary"
-                size="sm"
-              >
-                適用
-              </AppButton>
-            </div>
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }

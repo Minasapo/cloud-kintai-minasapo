@@ -2,7 +2,8 @@ import { render, screen } from "@testing-library/react";
 
 import Page from "./Page";
 
-const getRoot = (container: HTMLElement) => container.firstElementChild as HTMLDivElement;
+const getRoot = (container: HTMLElement) =>
+  container.firstElementChild as HTMLDivElement;
 
 describe("Page", () => {
   it("defaults to the content width preset", () => {
@@ -14,7 +15,9 @@ describe("Page", () => {
 
     const root = getRoot(container);
 
-    expect(root.style.maxWidth).toBe("var(--ds-component-page-widths-content, 1180px)");
+    expect(root.style.maxWidth).toBe(
+      "var(--ds-component-page-widths-content, 1280px)",
+    );
     expect(root.style.marginInline).toBe("auto");
     expect(screen.getByText("body")).toBeInTheDocument();
   });

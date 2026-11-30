@@ -1,6 +1,6 @@
-import AttendanceSettingsDialog from "@features/admin-config-attendance/AttendanceSettingsDialog";
-import AttendanceDailyList from "@features/attendance/daily-list/ui/AttendanceDailyList";
-import DownloadForm from "@features/attendance/download-form/ui/DownloadForm";
+import { AttendanceSettingsDialog } from "@features/admin-config-attendance";
+import { AttendanceDailyList } from "@features/attendance/daily-list";
+import { DownloadForm } from "@features/attendance/download-form";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import { Stack } from "@mui/material";

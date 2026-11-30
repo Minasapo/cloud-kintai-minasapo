@@ -1,13 +1,12 @@
 import { AttendanceEditContext } from "@features/attendance/edit/model/AttendanceEditProvider";
 import { LunchRestTimeNotSetWarning } from "@features/attendance/edit/ui/LunchRestTimeNotSetWarning";
+import AddIcon from "@mui/icons-material/Add";
+import { AppButton } from "@shared/ui/button";
 import dayjs from "dayjs";
 import { useContext, useEffect, useState } from "react";
 
 import NoRestTimeMessage from "./NoRestTimeMessage";
-import {
-  calcTotalRestTime,
-  RestTimeInput,
-} from "./RestTimeInput";
+import { calcTotalRestTime, RestTimeInput } from "./RestTimeInput";
 
 export default function RestTimeItem() {
   const { restFields, restAppend, changeRequests, watch, workDate, isOnBreak } =
@@ -90,8 +89,8 @@ export default function RestTimeItem() {
         {restFields.map((rest, index) => (
           <RestTimeInput key={index} rest={rest} index={index} />
         ))}
-        <div>
-          <button
+        <div className="pb-2">
+          <AppButton
             type="button"
             aria-label="休憩時間を追加"
             data-testid="add-rest-time"
@@ -102,13 +101,13 @@ export default function RestTimeItem() {
                 endTime: null,
               })
             }
-            className="inline-flex items-center gap-1.5 rounded-[14px] border border-emerald-500/30 bg-emerald-50 px-3.5 py-2 text-sm font-semibold text-emerald-700 transition hover:border-emerald-500/45 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+            variant="outline"
+            tone="primary"
+            size="md"
+            startIcon={<AddIcon />}
           >
-            <span aria-hidden="true" className="text-lg leading-none">
-              +
-            </span>
-            <span>追加</span>
-          </button>
+            追加
+          </AppButton>
         </div>
       </div>
     </div>

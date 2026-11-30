@@ -18,9 +18,9 @@ import { useMemo, useState } from "react";
 
 const HEX_PREFIX = "#";
 const COLOR_PRESETS = [
-  "0FA85E",
-  "006C5B",
-  "0B6D53",
+  "44C3D2",
+  "43D1B0",
+  "4396D1",
   "1EAA6A",
   "3C7EDB",
   "D7443E",
@@ -139,9 +139,9 @@ const DesignTokenPreviewPage = () => {
         minHeight: "100%",
         py: 6,
         px: { xs: 2, md: 6 },
-        background: `radial-gradient(circle at 20% 20%, rgba(15,168,94,0.15), transparent 45%),
-          radial-gradient(circle at 80% 0%, rgba(42,206,219,0.18), transparent 35%),
-          rgb(247 250 248)`,
+        background: `radial-gradient(circle at 20% 20%, color-mix(in srgb, ${tokens.color.brand.primary.base} 15%, transparent), transparent 45%),
+          radial-gradient(circle at 80% 0%, color-mix(in srgb, ${tokens.color.brand.secondary.base} 18%, transparent), transparent 35%),
+          ${tokens.color.neutral[50]}`,
       }}
     >
       <Stack spacing={4} maxWidth={960} mx="auto">

@@ -5,7 +5,8 @@ import {
 } from "@entities/staff/lib/staffRoleMapping";
 import { createLogger } from "@shared/lib/logger";
 import { fetchAuthSession } from "aws-amplify/auth";
-import { useEffect, useState } from "react";
+import { Hub } from "aws-amplify/utils";
+import { useCallback, useEffect, useState } from "react";
 
 const logger = createLogger("CognitoUser");
 
@@ -27,7 +28,11 @@ export function mapTokenCognitoGroupsToRoles(groups: readonly string[]): StaffRo
 }
 
 export default function useCognitoUser() {
-  const { user, authStatus } = useAuthenticator();
+  const { user, authStatus } = useAuthenticator((context) => [
+    context.user?.userId,
+    context.authStatus,
+  ]);
+  const userId = user?.userId;
   const [loading, setLoading] = useState(true);
   const [cognitoUser, setCognitoUser] = useState<
     CognitoUser | null | undefined
@@ -37,15 +42,19 @@ export default function useCognitoUser() {
     if (authStatus === "configuring") return;
 
     let isMounted = true;
+    let resolving = false;
 
-    const resolveCognitoUser = async () => {
-      setLoading(true);
+    const resolveCognitoUser = async (background = false) => {
+      if (resolving) return;
+      resolving = true;
+      if (!background) setLoading(true);
 
-      if (authStatus !== "authenticated" || !user) {
+      if (authStatus !== "authenticated") {
         if (isMounted) {
           setCognitoUser(null);
           setLoading(false);
         }
+        resolving = false;
         return;
       }
 
@@ -79,7 +88,7 @@ export default function useCognitoUser() {
         const mappedRoles = mapTokenCognitoGroupsToRoles(userGroups);
 
         if (isMounted) {
-          setCognitoUser({
+          const nextUser: CognitoUser = {
             id: sub,
             givenName:
               typeof payload.given_name === "string" ? payload.given_name : "",
@@ -91,7 +100,20 @@ export default function useCognitoUser() {
             owner,
             roles: mappedRoles,
             emailVerified,
-          });
+          };
+          setCognitoUser((previous) =>
+            previous &&
+            previous.id === nextUser.id &&
+            previous.givenName === nextUser.givenName &&
+            previous.familyName === nextUser.familyName &&
+            previous.mailAddress === nextUser.mailAddress &&
+            previous.owner === nextUser.owner &&
+            previous.emailVerified === nextUser.emailVerified &&
+            previous.roles.length === nextUser.roles.length &&
+            previous.roles.every((role, index) => role === nextUser.roles[index])
+              ? previous
+              : nextUser,
+          );
           setLoading(false);
         }
       } catch (error) {
@@ -100,23 +122,31 @@ export default function useCognitoUser() {
           setCognitoUser(null);
           setLoading(false);
         }
+      } finally {
+        resolving = false;
       }
     };
 
     void resolveCognitoUser();
+    const unsubscribe = Hub.listen("auth", ({ payload }) => {
+      if (payload.event === "tokenRefresh") {
+        void resolveCognitoUser(true);
+      }
+    });
 
     return () => {
       isMounted = false;
+      unsubscribe();
     };
-  }, [user, authStatus]);
+  }, [userId, authStatus]);
 
-  const isCognitoUserRole = (role: StaffRole) => {
+  const isCognitoUserRole = useCallback((role: StaffRole) => {
     if (!cognitoUser) {
       return false;
     }
 
     return cognitoUser.roles.includes(role);
-  };
+  }, [cognitoUser]);
 
   return { loading, cognitoUser, isCognitoUserRole };
 }

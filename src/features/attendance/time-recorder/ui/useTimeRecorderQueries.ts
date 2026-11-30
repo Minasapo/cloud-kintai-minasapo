@@ -28,7 +28,11 @@ export function useTimeRecorderQueries({
     isLoading: calendarLoading,
     error: calendarsError,
   } = useCalendars();
-  const { closeDates, loading: closeDatesLoading } = useCloseDates();
+  const {
+    closeDates,
+    loading: closeDatesLoading,
+    error: closeDatesError,
+  } = useCloseDates();
   const attendanceErrorToday = useMemo(
     () => dayjs(currentWorkDate).startOf("day"),
     [currentWorkDate],
@@ -68,6 +72,7 @@ export function useTimeRecorderQueries({
   const {
     data: attendancesData,
     isLoading: isAttendancesInitialLoading,
+    isFetching: isAttendancesFetching,
     isUninitialized: isAttendancesUninitialized,
     error: attendancesError,
     refetch: refetchAttendances,
@@ -88,7 +93,9 @@ export function useTimeRecorderQueries({
   const attendancesLoading =
     closeDatesLoading ||
     (shouldFetchAttendanceErrors &&
-      (isAttendancesInitialLoading || isAttendancesUninitialized));
+      (isAttendancesInitialLoading ||
+        isAttendancesFetching ||
+        isAttendancesUninitialized));
   return {
     shouldFetchAttendance,
     shouldFetchAttendanceErrors,
@@ -104,6 +111,7 @@ export function useTimeRecorderQueries({
     companyHolidayCalendars,
     calendarLoading,
     calendarsError,
+    closeDatesError,
     attendanceErrorToday,
   };
 }

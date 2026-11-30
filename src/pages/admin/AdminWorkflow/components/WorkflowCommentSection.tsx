@@ -1,6 +1,8 @@
 import type { StaffType } from "@entities/staff/model/useStaffs/useStaffs";
-import { submitWorkflowComment } from "@features/workflow/comment-thread/model/submitWorkflowComment";
-import { WorkflowCommentThreadView as WorkflowCommentThread } from "@features/workflow/comment-thread/ui/WorkflowCommentThread";
+import {
+  submitWorkflowComment,
+  WorkflowCommentThreadView as WorkflowCommentThread,
+} from "@features/workflow/comment-thread";
 import {
   GetWorkflowQuery,
   WorkflowComment,

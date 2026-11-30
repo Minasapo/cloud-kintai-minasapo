@@ -4,9 +4,6 @@ import userEvent from "@testing-library/user-event";
 import QuickInputButtonsMobile from "../QuickInputButtonsMobile";
 
 const mockSetSelectedKey = jest.fn();
-const mockAskConfirm = jest.fn();
-const mockApplySelectedAction = jest.fn();
-const mockClose = jest.fn();
 
 const actionFn1 = jest.fn();
 const actionFn2 = jest.fn();
@@ -30,13 +27,8 @@ jest.mock("../../model/useQuickInputActions", () => ({
 
 jest.mock("../../model/useQuickInputSelection", () => ({
   useQuickInputSelection: () => ({
-    open: false,
     selectedKey: null,
     setSelectedKey: mockSetSelectedKey,
-    confirmLabel: null,
-    askConfirm: mockAskConfirm,
-    applySelectedAction: mockApplySelectedAction,
-    close: mockClose,
   }),
 }));
 
@@ -58,7 +50,7 @@ describe("QuickInputButtonsMobile", () => {
     expect(mockSetSelectedKey).toHaveBeenCalledWith("normal");
   });
 
-  it("主ボタン押下で選択中アクションの確認を開く", async () => {
+  it("主ボタン押下で選択中アクションを即時適用する", async () => {
     const user = userEvent.setup();
 
     render(
@@ -72,9 +64,6 @@ describe("QuickInputButtonsMobile", () => {
 
     await user.click(screen.getByRole("button", { name: "通常勤務" }));
 
-    expect(mockAskConfirm).toHaveBeenCalledWith(
-      "定型入力: 「通常勤務」を適用します。よろしいですか？",
-      actionFn1,
-    );
+    expect(actionFn1).toHaveBeenCalledTimes(1);
   });
 });

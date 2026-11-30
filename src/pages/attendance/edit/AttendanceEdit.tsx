@@ -1,10 +1,13 @@
 import "./styles.scss";
 
 import { collectAttendanceErrorMessages } from "@entities/attendance/validation/collectErrorMessages";
-import type { AttendanceEditContextProps } from "@features/attendance/edit/model/AttendanceEditProvider";
-import AttendanceEditProvider from "@features/attendance/edit/model/AttendanceEditProvider";
-import { AttendanceEditInputs } from "@features/attendance/edit/model/common";
-import { AttendanceEditForm } from "@features/attendance/edit/ui/AttendanceEditForm";
+import { useCalendars } from "@entities/calendar/model/useCalendars";
+import {
+  type AttendanceEditContextProps,
+  AttendanceEditForm,
+  AttendanceEditInputs,
+  AttendanceEditProvider,
+} from "@features/attendance/edit";
 import { useAppNotification } from "@shared/lib/useAppNotification";
 import { PageContent } from "@shared/ui/layout";
 import dayjs from "dayjs";
@@ -20,6 +23,7 @@ import { useSubmitAttendanceEdit } from "./useSubmitAttendanceEdit";
 
 export default function AttendanceEdit() {
   const { notify } = useAppNotification();
+  const { holidayCalendars, companyHolidayCalendars } = useCalendars();
 
   const {
     cognitoUser,
@@ -153,13 +157,16 @@ export default function AttendanceEdit() {
   return (
     <AttendanceEditProvider value={attendanceEditContextValue}>
       <PageContent
-        width="content"
+        width="wide"
         data-testid="attendance-edit-root"
         className="attendance-edit-root"
       >
         {dialog}
         <AttendanceEditErrorAlert messages={errorMessages} />
-        <AttendanceEditForm />
+        <AttendanceEditForm
+          holidayCalendars={holidayCalendars}
+          companyHolidayCalendars={companyHolidayCalendars}
+        />
       </PageContent>
     </AttendanceEditProvider>
   );

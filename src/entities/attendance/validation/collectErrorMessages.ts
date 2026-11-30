@@ -1,8 +1,7 @@
-import { AttendanceEditInputs } from "@features/attendance/edit/model/common";
-import type { FieldErrors } from "react-hook-form";
+import type { FieldErrors, FieldValues } from "react-hook-form";
 
 export const collectAttendanceErrorMessages = (
-  fieldErrors: FieldErrors<AttendanceEditInputs>
+  fieldErrors: FieldErrors<FieldValues>,
 ) => {
   const messages = new Set<string>();
 

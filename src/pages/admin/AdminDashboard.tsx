@@ -1,9 +1,11 @@
-import { useAdminCurrentWorkingStaffCard } from "@features/admin/dashboard/model/useAdminCurrentWorkingStaffCard";
-import { useAdminDailyReportStatusCard } from "@features/admin/dashboard/model/useAdminDailyReportStatusCard";
-import { useAdminStaffWorkStatusChart } from "@features/admin/dashboard/model/useAdminStaffWorkStatusChart";
-import { CurrentWorkingStaffCard } from "@features/admin/dashboard/ui/CurrentWorkingStaffCard";
-import { DailyReportStatusCard } from "@features/admin/dashboard/ui/DailyReportStatusCard";
-import { StaffWorkStatusChartCard } from "@features/admin/dashboard/ui/StaffWorkStatusChartCard";
+import {
+  CurrentWorkingStaffCard,
+  DailyReportStatusCard,
+  StaffWorkStatusChartCard,
+  useAdminCurrentWorkingStaffCard,
+  useAdminDailyReportStatusCard,
+  useAdminStaffWorkStatusChart,
+} from "@features/admin/dashboard";
 import { designTokenVar } from "@shared/designSystem";
 import { PageSection } from "@shared/ui/layout";
 import { memo } from "react";

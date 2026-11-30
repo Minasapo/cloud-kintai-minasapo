@@ -1,4 +1,5 @@
 import useAppConfig from "@entities/app-config/model/useAppConfig";
+import { formatTimeHm } from "@shared/lib/time";
 import dayjs from "dayjs";
 import { useMemo } from "react";
 
@@ -96,14 +97,14 @@ export function useQuickInputActions({
     getAmPmHolidayEnabled,
   } = useAppConfig();
 
-  const defaultStart = getStartTime().format("HH:mm");
-  const defaultEnd = getEndTime().format("HH:mm");
-  const defaultLunchStart = getLunchRestStartTime().format("HH:mm");
-  const defaultLunchEnd = getLunchRestEndTime().format("HH:mm");
-  const defaultAmStart = getAmHolidayStartTime().format("HH:mm");
-  const defaultAmEnd = getAmHolidayEndTime().format("HH:mm");
-  const defaultPmStart = getPmHolidayStartTime().format("HH:mm");
-  const defaultPmEnd = getPmHolidayEndTime().format("HH:mm");
+  const defaultStart = formatTimeHm(getStartTime());
+  const defaultEnd = formatTimeHm(getEndTime());
+  const defaultLunchStart = formatTimeHm(getLunchRestStartTime());
+  const defaultLunchEnd = formatTimeHm(getLunchRestEndTime());
+  const defaultAmStart = formatTimeHm(getAmHolidayStartTime());
+  const defaultAmEnd = formatTimeHm(getAmHolidayEndTime());
+  const defaultPmStart = formatTimeHm(getPmHolidayStartTime());
+  const defaultPmEnd = formatTimeHm(getPmHolidayEndTime());
 
   return useMemo(() => {
     const actions: QuickInputAction[] = [];
