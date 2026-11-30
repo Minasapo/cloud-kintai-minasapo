@@ -14,13 +14,14 @@ import {
   HourlyPaidHolidayTimeInput,
 } from "@shared/api/graphql/types";
 import { Logger } from "@shared/lib/logger";
-import { AttendanceEditMailSender } from "@shared/lib/mail/AttendanceEditMailSender";
 import { pushNotification } from "@shared/lib/store/notificationSlice";
 import { Dayjs } from "dayjs";
 import { useCallback } from "react";
 import { useDispatch } from "react-redux";
 
 import * as MESSAGE_CODE from "@/errors";
+
+import { AttendanceEditMailSender } from "../lib/AttendanceEditMailSender";
 
 function buildHourlyPaidHolidayTimes(
   data: HourlyPaidHolidayTimeInputs[] | undefined,
@@ -59,7 +60,6 @@ type UseAttendanceSubmitProps = {
   attendance: Attendance | null;
   staff: StaffType | null | undefined;
   currentUserId?: string | null;
-  enabledSendMail: boolean;
   handleUpdateAttendance: (
     input: UpdateAttendanceMutationArg,
   ) => Promise<Attendance | null | undefined>;
@@ -82,7 +82,6 @@ export function useAttendanceSubmit({
   attendance,
   staff,
   currentUserId,
-  enabledSendMail,
   handleUpdateAttendance,
   handleCreateAttendance,
   targetStaffId,
@@ -98,8 +97,8 @@ export function useAttendanceSubmit({
 }: UseAttendanceSubmitProps) {
   const dispatch = useDispatch();
 
-  const onSubmit = useCallback(
-    async (data: AttendanceEditInputs) => {
+  const submitAttendance = useCallback(
+    async (data: AttendanceEditInputs, sendStaffNotification = true) => {
       clearSubmitError();
 
       if (overtimeError) {
@@ -164,7 +163,7 @@ export function useAttendanceSubmit({
           try {
             const isEditingOtherStaff =
               !!staff && !!currentUserId && staff.cognitoUserId !== currentUserId;
-            if (isEditingOtherStaff && res && enabledSendMail) {
+            if (isEditingOtherStaff && res && sendStaffNotification) {
               await new AttendanceEditMailSender(staff, res).changeRequest();
             }
           } catch (mailError) {
@@ -251,7 +250,7 @@ export function useAttendanceSubmit({
           return;
         }
 
-        if (enabledSendMail) {
+        if (sendStaffNotification) {
           try {
             const isEditingOtherStaff =
               !!currentUserId && staff.cognitoUserId !== currentUserId;
@@ -289,7 +288,6 @@ export function useAttendanceSubmit({
       attendanceListPath,
       currentUserId,
       dispatch,
-      enabledSendMail,
       getEndTime,
       getStartTime,
       handleCreateAttendance,
@@ -305,7 +303,17 @@ export function useAttendanceSubmit({
     ],
   );
 
+  const onSubmit = useCallback(
+    (data: AttendanceEditInputs) => submitAttendance(data, true),
+    [submitAttendance],
+  );
+  const onSubmitWithoutNotification = useCallback(
+    (data: AttendanceEditInputs) => submitAttendance(data, false),
+    [submitAttendance],
+  );
+
   return {
     onSubmit,
+    onSubmitWithoutNotification,
   };
 }

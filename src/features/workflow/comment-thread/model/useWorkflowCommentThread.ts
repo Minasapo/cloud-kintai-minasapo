@@ -6,6 +6,7 @@ import type {
   WorkflowCommentInput,
 } from "@shared/api/graphql/types";
 import { createLogger } from "@shared/lib/logger";
+import { resolveErrorMessage } from "@shared/lib/notification/useErrorNotifier";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { WorkflowCommentMessage } from "../types";
@@ -60,7 +61,10 @@ const useWorkflowCommentThread = ({
     return staffs.find((s) => s.cognitoUserId === cognitoUser.id);
   }, [cognitoUser, staffs]);
 
-  const formatSender = useCallback(formatWorkflowCommentSender, []);
+  const formatSender = useCallback(
+    (sender?: string) => formatWorkflowCommentSender(sender),
+    [],
+  );
 
   const mapCommentsToMessages = useCallback(
     (comments?: Array<WorkflowComment | null> | null) =>
@@ -126,7 +130,9 @@ const useWorkflowCommentThread = ({
         notifySuccess("コメントを送信しました");
       } catch (error) {
         logger.error("Failed to submit workflow comment", error);
-        const message = error instanceof Error ? error.message : String(error);
+        const message = resolveErrorMessage(error, {
+          stringifyUnknownObject: true,
+        });
         notifyError(message);
         setMessages((prev) =>
           prev.filter((msg) => msg.id !== optimisticMsg.id),

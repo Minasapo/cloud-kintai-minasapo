@@ -10,12 +10,12 @@ import RegisterSummaryAttendanceErrorCountCard from "./RegisterSummaryAttendance
 import RegisterSummaryWorkStatusChartCard from "./RegisterSummaryWorkStatusChartCard";
 
 type RegisterAttendanceSummaryCardProps = {
-  attendanceErrorCount?: number;
+  attendanceErrorCount?: number | null;
   attendanceErrorListPath?: string;
 };
 
 export default function RegisterAttendanceSummaryCard({
-  attendanceErrorCount = 0,
+  attendanceErrorCount = null,
   attendanceErrorListPath,
 }: RegisterAttendanceSummaryCardProps) {
   const { filteredAttendances, effectiveDateRange, isLoading, hasError } =
@@ -32,7 +32,8 @@ export default function RegisterAttendanceSummaryCard({
   const workStatusDataCount = filteredAttendances.filter(
     (attendance) => attendance.startTime && attendance.endTime,
   ).length;
-  const hasAttendanceError = attendanceErrorCount > 0;
+  const hasAttendanceError =
+    attendanceErrorCount !== null && attendanceErrorCount > 0;
 
   return (
     <section

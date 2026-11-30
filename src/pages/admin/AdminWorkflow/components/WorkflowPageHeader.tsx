@@ -1,4 +1,4 @@
-import SettingsIcon from "@features/admin/layout/ui/SettingsIcon";
+import { SettingsIcon } from "@features/admin/layout";
 import { AppButton } from "@shared/ui/button";
 
 type WorkflowPageHeaderProps = {

@@ -6,10 +6,6 @@ import {
   Alert,
   Box,
   Chip,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Table,
   TableBody,
   TableCell,
@@ -22,6 +18,7 @@ import {
   Typography,
 } from "@mui/material";
 import { AppButton } from "@shared/ui/button";
+import AppDialog from "@shared/ui/feedback/AppDialog";
 import ConfirmDialog from "@shared/ui/feedback/ConfirmDialog";
 import dayjs from "dayjs";
 
@@ -184,71 +181,70 @@ export function DuplicateAttendanceManager({
         </TableContainer>
       </Box>
 
-      <Dialog
+      <AppDialog
         open={confirmOpen}
         onClose={handleCloseConfirm}
         maxWidth="md"
         fullWidth
-      >
-        <DialogTitle>
-          重複データ確認 - {confirmTargetName || confirmTargetStaffId}
-        </DialogTitle>
-        <DialogContent dividers>
-          {confirmLoading ? (
-            <Typography>読み込み中...</Typography>
-          ) : confirmRecords.length === 0 ? (
-            <Typography color="text.secondary">
-              該当の重複データを取得できませんでした。
-            </Typography>
-          ) : (
-            <>
-              <Box sx={dialogHeaderSx}>
-                <Typography variant="body2" color="text.secondary">
-                  選択モードを切り替えて、レコード単位または項目単位で採用候補をマークできます。
-                </Typography>
-                <ToggleButtonGroup
-                  size="small"
-                  exclusive
-                  value={selectionMode}
-                  onChange={handleChangeSelectionMode}
-                >
-                  <ToggleButton value="record">レコード単位</ToggleButton>
-                  <ToggleButton value="field">項目単位</ToggleButton>
-                </ToggleButtonGroup>
-              </Box>
-
-              <DuplicateComparisonTable
-                confirmRecords={confirmRecords}
-                confirmFieldRows={confirmFieldRows}
-                selectionMode={selectionMode}
-                selectedRecordIndex={selectedRecordIndex}
-                fieldSelections={fieldSelections}
-                onSelectRecord={handleSelectRecord}
-                onSelectField={handleSelectField}
-                renderInlineDiff={renderInlineDiff}
-              />
-            </>
-          )}
-        </DialogContent>
-        <DialogActions>
-          {selectionMode === "record" && selectedRecordIndex !== null && (
+        title={`重複データ確認 - ${confirmTargetName || confirmTargetStaffId}`}
+        contentDividers
+        actions={
+          <>
+            {selectionMode === "record" && selectedRecordIndex !== null && (
+              <AppButton
+                variant="outline"
+                tone="danger"
+                onClick={handleRequestDeleteDuplicates}
+              >
+                選択したデータを残す
+              </AppButton>
+            )}
             <AppButton
-              variant="outline"
-              tone="danger"
-              onClick={handleRequestDeleteDuplicates}
+              variant="ghost"
+              tone="neutral"
+              onClick={handleCloseConfirm}
             >
-              選択したデータを残す
+              閉じる
             </AppButton>
-          )}
-          <AppButton
-            variant="ghost"
-            tone="neutral"
-            onClick={handleCloseConfirm}
-          >
-            閉じる
-          </AppButton>
-        </DialogActions>
-      </Dialog>
+          </>
+        }
+      >
+        {confirmLoading ? (
+          <Typography>読み込み中...</Typography>
+        ) : confirmRecords.length === 0 ? (
+          <Typography color="text.secondary">
+            該当の重複データを取得できませんでした。
+          </Typography>
+        ) : (
+          <>
+            <Box sx={dialogHeaderSx}>
+              <Typography variant="body2" color="text.secondary">
+                選択モードを切り替えて、レコード単位または項目単位で採用候補をマークできます。
+              </Typography>
+              <ToggleButtonGroup
+                size="small"
+                exclusive
+                value={selectionMode}
+                onChange={handleChangeSelectionMode}
+              >
+                <ToggleButton value="record">レコード単位</ToggleButton>
+                <ToggleButton value="field">項目単位</ToggleButton>
+              </ToggleButtonGroup>
+            </Box>
+
+            <DuplicateComparisonTable
+              confirmRecords={confirmRecords}
+              confirmFieldRows={confirmFieldRows}
+              selectionMode={selectionMode}
+              selectedRecordIndex={selectedRecordIndex}
+              fieldSelections={fieldSelections}
+              onSelectRecord={handleSelectRecord}
+              onSelectField={handleSelectField}
+              renderInlineDiff={renderInlineDiff}
+            />
+          </>
+        )}
+      </AppDialog>
 
       <ConfirmDialog
         open={deleteConfirmOpen}

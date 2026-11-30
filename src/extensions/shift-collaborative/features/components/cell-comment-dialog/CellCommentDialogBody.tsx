@@ -4,13 +4,13 @@ import {
   Avatar,
   Box,
   Chip,
-  DialogContent,
   Divider,
   List,
   ListItem,
   ListItemSecondaryAction,
   ListItemText,
-  Paper,  Tooltip,
+  Paper,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { AppButton } from "@shared/ui/button";
@@ -472,52 +472,50 @@ export const CellCommentDialogBody: React.FC<CellCommentDialogBodyProps> = ({
   onDeleteComment,
   onDeleteReply,
 }) => (
-  <DialogContent dividers>
-    <Box sx={{ mb: 3 }}>
-      {comments.length > 0 ? (
-        <List sx={{ maxHeight: 400, overflow: "auto", mb: 2 }}>
-          {comments.map((comment, commentIndex) => (
-            <CommentItem
-              key={`${comment.id}-${comment.createdAt}-${commentIndex}`}
-              comment={comment}
-              currentUserId={currentUserId}
-              editingCommentId={editingCommentId}
-              editingContent={editingContent}
-              replyingToCommentId={replyingToCommentId}
-              replyContent={replyContent}
-              replyMentions={replyMentions}
-              userNames={userNames}
-              availableUsers={availableUsers}
-              onEditingContentChange={onSetEditingContent}
-              onStartEdit={onStartEdit}
-              onSaveEdit={onSaveEdit}
-              onCancelEdit={onCancelEdit}
-              onStartReply={onStartReply}
-              onSaveReply={onSaveReply}
-              onCancelReply={onCancelReply}
-              onReplyContentChange={onSetReplyContent}
-              onReplyMentionsChange={onSetReplyMentions}
-              onDeleteComment={onDeleteComment}
-              onDeleteReply={onDeleteReply}
-            />
-          ))}
-        </List>
-      ) : (
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          コメントはまだありません
-        </Typography>
-      )}
+  <Box sx={{ mb: 3 }}>
+    {comments.length > 0 ? (
+      <List sx={{ maxHeight: 400, overflow: "auto", mb: 2 }}>
+        {comments.map((comment, commentIndex) => (
+          <CommentItem
+            key={`${comment.id}-${comment.createdAt}-${commentIndex}`}
+            comment={comment}
+            currentUserId={currentUserId}
+            editingCommentId={editingCommentId}
+            editingContent={editingContent}
+            replyingToCommentId={replyingToCommentId}
+            replyContent={replyContent}
+            replyMentions={replyMentions}
+            userNames={userNames}
+            availableUsers={availableUsers}
+            onEditingContentChange={onSetEditingContent}
+            onStartEdit={onStartEdit}
+            onSaveEdit={onSaveEdit}
+            onCancelEdit={onCancelEdit}
+            onStartReply={onStartReply}
+            onSaveReply={onSaveReply}
+            onCancelReply={onCancelReply}
+            onReplyContentChange={onSetReplyContent}
+            onReplyMentionsChange={onSetReplyMentions}
+            onDeleteComment={onDeleteComment}
+            onDeleteReply={onDeleteReply}
+          />
+        ))}
+      </List>
+    ) : (
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        コメントはまだありません
+      </Typography>
+    )}
 
-      <Divider sx={{ my: 2 }} />
+    <Divider sx={{ my: 2 }} />
 
-      <NewCommentForm
-        content={newCommentContent}
-        mentions={selectedMentions}
-        userNames={userNames}
-        availableUsers={availableUsers}
-        onContentChange={onSetNewCommentContent}
-        onMentionsChange={onSetSelectedMentions}
-      />
-    </Box>
-  </DialogContent>
+    <NewCommentForm
+      content={newCommentContent}
+      mentions={selectedMentions}
+      userNames={userNames}
+      availableUsers={availableUsers}
+      onContentChange={onSetNewCommentContent}
+      onMentionsChange={onSetSelectedMentions}
+    />
+  </Box>
 );

@@ -27,5 +27,10 @@ export default async function fetchStaff(
     (item): item is NonNullable<typeof item> => item !== null,
   );
 
-  return normalizeAttendanceManagementEnabled(staffs[0]);
+  const staff = staffs[0];
+  if (!staff) {
+    throw new Error("スタッフが登録されていません。管理者に確認してください。");
+  }
+
+  return normalizeAttendanceManagementEnabled(staff);
 }

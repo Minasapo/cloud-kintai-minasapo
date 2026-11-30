@@ -1,6 +1,6 @@
+import CloseIcon from "@mui/icons-material/Close";
 import AppButton from "@shared/ui/button/AppButton";
 import { useDialogFocusManagement } from "@shared/ui/feedback/useDialogFocusManagement";
-import { X } from "lucide-react";
 import { useRef } from "react";
 
 import { ShiftState } from "../../lib/generateMockShifts";
@@ -81,7 +81,7 @@ export default function ShiftBulkEditDialog({
             disabled={isSaving}
             className="rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors disabled:opacity-50"
           >
-            <X className="h-5 w-5" />
+            <CloseIcon className="h-5 w-5" />
           </button>
         </div>
 
@@ -89,7 +89,8 @@ export default function ShiftBulkEditDialog({
         <div className="px-6 py-6">
           <div className="mb-6 space-y-1 rounded-lg bg-gray-50 p-4">
             <div className="text-sm text-gray-600">
-              選択スタッフ: <span className="font-bold">{selectedStaffCount}</span> 名
+              選択スタッフ:{" "}
+              <span className="font-bold">{selectedStaffCount}</span> 名
             </div>
             <div className="text-sm text-gray-600">
               選択日付: <span className="font-bold">{selectedDayCount}</span> 日

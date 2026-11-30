@@ -7,6 +7,7 @@ import {
   WorkflowStatus,
 } from "@shared/api/graphql/types";
 import { createLogger } from "@shared/lib/logger";
+import { resolveErrorMessage } from "@shared/lib/notification/useErrorNotifier";
 import dayjs from "dayjs";
 
 import {
@@ -133,7 +134,7 @@ async function performApprove({
         ? new Date().toISOString()
         : workflow.finalDecisionTimestamp,
       nextApprovalStepIndex: isFinal
-        ? undefined
+        ? null
         : resolvePendingApprovalStepIndex(steps, undefined),
       comments: [
         ...mapCommentsToInputs(workflow.comments),
@@ -273,7 +274,9 @@ async function performApprove({
     });
     return true;
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = resolveErrorMessage(err, {
+      stringifyUnknownObject: true,
+    });
     logger.error("Workflow approval failed:", message);
     notifyError(message);
     return false;
@@ -399,7 +402,9 @@ async function performReject({
     });
     return true;
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = resolveErrorMessage(err, {
+      stringifyUnknownObject: true,
+    });
     logger.error("Workflow rejection failed:", message);
     notifyError(message);
     return false;

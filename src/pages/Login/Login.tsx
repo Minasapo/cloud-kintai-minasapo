@@ -8,7 +8,7 @@ import { signIn } from "aws-amplify/auth";
 import { useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import logo from "./logo_large.png";
+import logo from "@/images/logo.svg";
 
 const logger = createLogger("Login");
 
@@ -108,9 +108,9 @@ export default function Login() {
   );
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 pt-0 sm:pt-10">
+    <div className="flex min-h-screen w-full flex-col items-center justify-start gap-4 bg-white pt-0 sm:pt-10">
       <div className="hidden sm:block">
-        <img src={logo} height={200} alt="GARAKU" />
+        <img src={logo} height={200} alt="クラウド勤怠のロゴ" />
       </div>
       <Authenticator hideSignUp services={services}>
         {({ signOut }) => {

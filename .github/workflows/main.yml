@@ -17,7 +17,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: "npm"
       - name: Cache node_modules
         uses: actions/cache@v3
@@ -30,6 +30,12 @@ jobs:
       - name: Install dependencies
         if: steps.cache-node-modules.outputs.cache-hit != 'true'
         run: npm ci --prefer-offline
+      - name: Check backend types
+        run: npm run typecheck:backend
+      - name: Run backend migration regression tests
+        run: npm run test:backend
+      - name: Audit production dependencies
+        run: npm run audit:prod
       - name: Run ESLint
         run: npm run lint
 
@@ -44,7 +50,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: "npm"
       - name: Cache node_modules
         uses: actions/cache@v3

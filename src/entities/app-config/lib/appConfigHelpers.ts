@@ -2,7 +2,11 @@ import { getWorkflowCategoryOrder } from "@entities/workflow/lib/workflowLabels"
 import {
   type AppConfig,
 } from "@shared/api/graphql/types";
-import { resolveThemeColor } from "@shared/config/theme";
+import {
+  DEFAULT_THEME_COLOR,
+  LEGACY_DEFAULT_THEME_COLOR,
+  resolveThemeColor,
+} from "@shared/config/theme";
 import {
   getDesignTokens,
 } from "@shared/designSystem";
@@ -84,10 +88,15 @@ export function computeThemeTokens(
   const candidate = brandPrimaryOverride ?? themeColor ?? "default"; // DEFAULT_CONFIG.themeColor の代わりに文字列
   if (!brandPrimaryOverride && !hasRemoteThemeColor) return DEFAULT_THEME_TOKENS;
   const resolved = resolveThemeColor(candidate || undefined);
-  if (!brandPrimaryOverride && resolved === DEFAULT_THEME_TOKENS.color.brand.primary.base) {
+  const effectiveThemeColor =
+    resolved === LEGACY_DEFAULT_THEME_COLOR ? DEFAULT_THEME_COLOR : resolved;
+  if (
+    !brandPrimaryOverride &&
+    effectiveThemeColor === DEFAULT_THEME_TOKENS.color.brand.primary.base
+  ) {
     return DEFAULT_THEME_TOKENS;
   }
-  return getDesignTokens({ brandPrimary: resolved });
+  return getDesignTokens({ brandPrimary: effectiveThemeColor });
 }
 
 /**
@@ -95,7 +104,10 @@ export function computeThemeTokens(
  */
 export function computeThemeColor(themeColor: string | null | undefined, fallbackColor: string): string {
   const candidate = themeColor ?? fallbackColor;
-  return resolveThemeColor(candidate || undefined);
+  const resolved = resolveThemeColor(candidate || undefined);
+  return resolved === LEGACY_DEFAULT_THEME_COLOR
+    ? DEFAULT_THEME_COLOR
+    : resolved;
 }
 
 /**

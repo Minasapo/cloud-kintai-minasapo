@@ -1,7 +1,7 @@
 import "react-day-picker/dist/style.css";
 
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import dayjs, { type Dayjs } from "dayjs";
-import { CalendarDays } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { ja } from "react-day-picker/locale";
@@ -167,7 +167,7 @@ export default function DateField({
           onClick={() => setOpen((current) => !current)}
           className="absolute inset-y-1 right-1 inline-flex w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:text-slate-300"
         >
-          <CalendarDays className="h-4 w-4" />
+          <CalendarMonthOutlinedIcon className="h-4 w-4" />
         </button>
 
         {open ? (

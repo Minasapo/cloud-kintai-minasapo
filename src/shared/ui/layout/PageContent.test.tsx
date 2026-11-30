@@ -12,7 +12,9 @@ describe("PageContent", () => {
 
     const root = container.firstElementChild as HTMLDivElement;
 
-    expect(root.style.maxWidth).toBe("var(--ds-component-page-widths-content, 1180px)");
+    expect(root.style.maxWidth).toBe(
+      "var(--ds-component-page-widths-content, 1280px)",
+    );
     expect(root.style.marginInline).toBe("auto");
     expect(root.style.getPropertyValue("--page-content-padding-x-xs")).toBe(
       "var(--ds-component-page-padding-x-xs, 16px)",
@@ -42,8 +44,14 @@ describe("PageContent", () => {
     );
 
     const root = container.firstElementChild as HTMLDivElement;
-    expect(root.style.maxWidth).toBe("var(--ds-component-page-widths-form, 1024px)");
-    expect(root.style.getPropertyValue("--page-content-padding-x-xs")).toBe("0px");
-    expect(root.style.getPropertyValue("--page-content-padding-x-md")).toBe("0px");
+    expect(root.style.maxWidth).toBe(
+      "var(--ds-component-page-widths-form, 1024px)",
+    );
+    expect(root.style.getPropertyValue("--page-content-padding-x-xs")).toBe(
+      "0px",
+    );
+    expect(root.style.getPropertyValue("--page-content-padding-x-md")).toBe(
+      "0px",
+    );
   });
 });

@@ -84,7 +84,8 @@ export const useCollaborativeShiftData = ({
   ]);
 
   // 保留中の変更を追跡
-  const pendingChangesRef = useRef<PendingChangesMap>(new Map());
+  const [pendingChanges] = useState<PendingChangesMap>(() => new Map());
+  const pendingChangesRef = useRef<PendingChangesMap>(pendingChanges);
   const shiftRequestsRef = useRef<Map<string, ShiftRequestData>>(new Map());
 
   // staffIds参照を安定化（毎回新しい配列参照による不要なrefetchを防ぐ）
@@ -244,7 +245,7 @@ export const useCollaborativeShiftData = ({
 
   return {
     shiftDataMap,
-    pendingChanges: pendingChangesRef.current,
+    pendingChanges,
     isLoading,
     isBatchUpdating,
     error,

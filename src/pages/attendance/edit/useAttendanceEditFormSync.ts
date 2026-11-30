@@ -2,7 +2,7 @@ import { resolveConfigTimeOnDate } from "@entities/attendance/lib/resolveConfigT
 import {
   AttendanceEditInputs,
   HourlyPaidHolidayTimeInputs,
-} from "@features/attendance/edit/model/common";
+} from "@features/attendance/edit";
 import { Attendance } from "@shared/api/graphql/types";
 import { parseTimeToISOOrNull } from "@shared/lib/time/timeConverter";
 import dayjs from "dayjs";

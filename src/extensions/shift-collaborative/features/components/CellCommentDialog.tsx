@@ -1,5 +1,5 @@
-import { Dialog, DialogActions, DialogTitle } from "@mui/material";
 import { AppButton } from "@shared/ui/button";
+import AppDialog from "@shared/ui/feedback/AppDialog";
 import React from "react";
 
 import { useCellCommentDialogState } from "../hooks/useCellCommentDialogState";
@@ -81,11 +81,29 @@ export const CellCommentDialog: React.FC<CellCommentDialogProps> = ({
   });
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>
-        {staffName} - {date}日のコメント
-      </DialogTitle>
-
+    <AppDialog
+      open={open}
+      onClose={onClose}
+      maxWidth="sm"
+      fullWidth
+      title={`${staffName} - ${date}日のコメント`}
+      contentDividers
+      actionsSx={{ p: 2 }}
+      actions={
+        <>
+          <AppButton variant="outline" tone="neutral" onClick={onClose}>
+            キャンセル
+          </AppButton>
+          <AppButton
+            variant="solid"
+            onClick={handleAddComment}
+            disabled={!newCommentContent.trim()}
+          >
+            コメント追加
+          </AppButton>
+        </>
+      }
+    >
       <CellCommentDialogBody
         comments={comments}
         currentUserId={currentUserId}
@@ -112,19 +130,6 @@ export const CellCommentDialog: React.FC<CellCommentDialogProps> = ({
         onDeleteComment={onDeleteComment}
         onDeleteReply={onDeleteReply}
       />
-
-      <DialogActions sx={{ p: 2 }}>
-        <AppButton variant="outline" tone="neutral" onClick={onClose}>
-          キャンセル
-        </AppButton>
-        <AppButton
-          variant="solid"
-          onClick={handleAddComment}
-          disabled={!newCommentContent.trim()}
-        >
-          コメント追加
-        </AppButton>
-      </DialogActions>
-    </Dialog>
+    </AppDialog>
   );
 };

@@ -1,9 +1,15 @@
 import { AppConfigDataManager } from "../AppConfigDataManager";
 
 const mockGraphql = jest.fn();
+const mockGetConfiguredGraphQLAuthMode: jest.Mock<"apiKey" | "userPool", []> =
+  jest.fn(() => "apiKey");
 
 jest.mock("@shared/api/amplify/graphqlClient", () => ({
   graphqlClient: { graphql: (...args: unknown[]) => mockGraphql(...args) },
+}));
+
+jest.mock("@shared/api/amplify/configAdapter", () => ({
+  getConfiguredGraphQLAuthMode: () => mockGetConfiguredGraphQLAuthMode(),
 }));
 
 jest.mock("@shared/api/graphql/documents/mutations", () => ({
@@ -28,6 +34,7 @@ describe("AppConfigDataManager", () => {
   beforeEach(() => {
     manager = new AppConfigDataManager();
     mockGraphql.mockReset();
+    mockGetConfiguredGraphQLAuthMode.mockReturnValue("apiKey");
   });
 
   describe("fetch", () => {
@@ -37,6 +44,22 @@ describe("AppConfigDataManager", () => {
       });
       const result = await manager.fetch();
       expect(result).toEqual(MOCK_CONFIG);
+      expect(mockGraphql).toHaveBeenCalledWith(
+        expect.objectContaining({ authMode: "apiKey" }),
+      );
+    });
+
+    it("Gen2 のデフォルト User Pool 認証を使う", async () => {
+      mockGetConfiguredGraphQLAuthMode.mockReturnValue("userPool");
+      mockGraphql.mockResolvedValue({
+        data: { listAppConfigs: { items: [MOCK_CONFIG] } },
+      });
+
+      await manager.fetch();
+
+      expect(mockGraphql).toHaveBeenCalledWith(
+        expect.objectContaining({ authMode: "userPool" }),
+      );
     });
 
     it("0件の場合は null を返す", async () => {
@@ -82,11 +105,15 @@ describe("AppConfigDataManager", () => {
 
   describe("create", () => {
     it("正常系: 新しい AppConfig を返す", async () => {
+      mockGetConfiguredGraphQLAuthMode.mockReturnValue("userPool");
       const created = { ...MOCK_CONFIG, id: "new-config" };
       mockGraphql.mockResolvedValue({ data: { createAppConfig: created } });
 
       const result = await manager.create({ name: "default" });
       expect(result).toEqual(created);
+      expect(mockGraphql).toHaveBeenCalledWith(
+        expect.objectContaining({ authMode: "userPool" }),
+      );
     });
 
     it("errors がある場合はエラー", async () => {
@@ -104,6 +131,7 @@ describe("AppConfigDataManager", () => {
 
   describe("update", () => {
     it("正常系: 更新された AppConfig を返す", async () => {
+      mockGetConfiguredGraphQLAuthMode.mockReturnValue("userPool");
       const updated = { ...MOCK_CONFIG, version: 2 };
       // fetch を先に返す、次に update を返す
       mockGraphql
@@ -112,6 +140,14 @@ describe("AppConfigDataManager", () => {
 
       const result = await manager.update({ name: "default" });
       expect(result).toEqual(updated);
+      expect(mockGraphql).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({ authMode: "userPool" }),
+      );
+      expect(mockGraphql).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({ authMode: "userPool" }),
+      );
     });
 
     it("version が次の値でリクエストされる", async () => {

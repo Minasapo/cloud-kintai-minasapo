@@ -4,6 +4,7 @@ import {
   useGetAppConfigQuery,
   useUpdateAppConfigMutation,
 } from "@entities/app-config/api/appConfigApi";
+import { getConfiguredGraphQLAuthMode } from "@shared/api/amplify/configAdapter";
 import {
   buildVersionOrUpdatedAtCondition,
   getNextVersion,
@@ -77,13 +78,18 @@ export const DEFAULT_CONFIG: DefaultAppConfig = {
   shiftDefaultMode: "normal",
 };
 
-const useAppConfig = () => {
+const useAppConfig = ({ isAuthenticated = false }: { isAuthenticated?: boolean } = {}) => {
+  const authMode = getConfiguredGraphQLAuthMode();
+  const shouldSkipConfigQuery = authMode !== "apiKey" && !isAuthenticated;
   const {
     data: fetchedConfig,
     isLoading,
     isFetching,
     refetch,
-  } = useGetAppConfigQuery({ name: "default" });
+  } = useGetAppConfigQuery(
+    { name: "default" },
+    { skip: shouldSkipConfigQuery },
+  );
   const [createAppConfig, { isLoading: isCreating }] =
     useCreateAppConfigMutation();
   const [updateAppConfig, { isLoading: isUpdating }] =

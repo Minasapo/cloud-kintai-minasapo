@@ -401,6 +401,70 @@ describe("useAdminAttendanceChangeRequests", () => {
     expect(result.current.canBulkApprove).toBe(false);
   });
 
+  // ── quick view single actions ─────────────────────────────────────
+
+  it("handleApproveQuickView: クイックビューの対象を個別承認できること", async () => {
+    const attendance = createAttendanceWithPendingRequest("att-1");
+    const updatedAttendance = createMockAttendance({ id: "att-1" });
+    mockHandleApproveChangeRequest.mockResolvedValue(updatedAttendance);
+
+    const params = createDefaultParams({ pendingAttendances: [attendance] });
+    const { result } = renderHook(() =>
+      useAdminAttendanceChangeRequests(params),
+    );
+
+    act(() => {
+      result.current.handleOpenQuickView(attendance);
+    });
+
+    await act(async () => {
+      await result.current.handleApproveQuickView();
+    });
+
+    expect(mockHandleApproveChangeRequest).toHaveBeenCalledWith(
+      attendance,
+      expect.any(Function),
+      undefined,
+    );
+    expect(mockDispatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        payload: expect.objectContaining({ tone: "success" }),
+      }),
+    );
+    expect(result.current.quickViewOpen).toBe(false);
+  });
+
+  it("handleRejectQuickView: クイックビューの対象を個別却下できること", async () => {
+    const attendance = createAttendanceWithPendingRequest("att-1");
+    const updatedAttendance = createMockAttendance({ id: "att-1" });
+    mockHandleRejectChangeRequest.mockResolvedValue(updatedAttendance);
+
+    const params = createDefaultParams({ pendingAttendances: [attendance] });
+    const { result } = renderHook(() =>
+      useAdminAttendanceChangeRequests(params),
+    );
+
+    act(() => {
+      result.current.handleOpenQuickView(attendance);
+    });
+
+    await act(async () => {
+      await result.current.handleRejectQuickView();
+    });
+
+    expect(mockHandleRejectChangeRequest).toHaveBeenCalledWith(
+      attendance,
+      expect.any(Function),
+      undefined,
+    );
+    expect(mockDispatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        payload: expect.objectContaining({ tone: "success" }),
+      }),
+    );
+    expect(result.current.quickViewOpen).toBe(false);
+  });
+
   // ── handleBulkApprove ──────────────────────────────────────────────
 
   it("handleBulkApprove: 選択なしの場合、何もしないこと", async () => {

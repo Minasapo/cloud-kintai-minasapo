@@ -2,6 +2,33 @@ import dayjs, { type Dayjs } from "dayjs";
 
 import { formatISOToTimeOrEmpty } from "./timeConverter";
 
+export const DATE_FORMAT = {
+  ISO_DATE: "YYYY-MM-DD",
+  ISO_MONTH: "YYYY-MM",
+  TIME_HM: "HH:mm",
+  DISPLAY_DATE: "YYYY/MM/DD",
+  DISPLAY_DATETIME: "YYYY/MM/DD HH:mm",
+  JP_MONTH: "YYYY年M月",
+  JP_MONTH_PADDED: "YYYY年MM月",
+  MD_SHORT: "M/D",
+} as const;
+
+export function formatIsoDate(value: Dayjs) {
+  return value.format(DATE_FORMAT.ISO_DATE);
+}
+
+export function formatMonthKey(value: Dayjs) {
+  return value.format(DATE_FORMAT.ISO_MONTH);
+}
+
+export function formatTimeHm(value: Dayjs) {
+  return value.format(DATE_FORMAT.TIME_HM);
+}
+
+export function formatJpMonth(value: Dayjs, padded = false) {
+  return value.format(padded ? DATE_FORMAT.JP_MONTH_PADDED : DATE_FORMAT.JP_MONTH);
+}
+
 export function formatDateSlash(d?: string | null) {
   if (!d) return "";
   return d.replace(/-/g, "/");
@@ -19,7 +46,7 @@ export function formatDateTimeReadable(
   if (!value) return emptyValueFallback;
   const parsed = dayjs(value);
   if (!parsed.isValid()) return value;
-  return parsed.format("YYYY/MM/DD HH:mm");
+  return parsed.format(DATE_FORMAT.DISPLAY_DATETIME);
 }
 
 type FormatISOTimeRangeOptions = {
@@ -80,14 +107,14 @@ export function formatRelativeDateTime(value?: string | null, now?: Dayjs) {
   }
   if (dayDiff >= 7) {
     if (current.year() === parsed.year()) {
-      return parsed.format("M/D");
+      return parsed.format(DATE_FORMAT.MD_SHORT);
     }
-    return parsed.format("YYYY/MM/DD");
+    return parsed.format(DATE_FORMAT.DISPLAY_DATE);
   }
 
   const elapsedHours = current.diff(parsed, "hour");
   if (elapsedHours < 24) {
     return `${elapsedHours}時間前`;
   }
-  return parsed.format("YYYY/MM/DD");
+  return parsed.format(DATE_FORMAT.DISPLAY_DATE);
 }

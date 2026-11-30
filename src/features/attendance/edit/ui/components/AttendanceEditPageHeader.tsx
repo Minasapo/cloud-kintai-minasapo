@@ -1,3 +1,4 @@
+import { designTokenVar } from "@shared/designSystem";
 import { PageTitle } from "@shared/ui/typography";
 
 import AttendanceEditBackNavigation from "../AttendanceEditBackNavigation";
@@ -9,8 +10,38 @@ type AttendanceEditPageHeaderProps = {
   variant?: "desktop" | "mobile";
 };
 
-const HEADER_GRADIENT =
-  "linear-gradient(135deg, rgba(247, 252, 248, 0.98) 0%, rgba(236, 253, 245, 0.92) 58%, rgba(255, 255, 255, 0.98) 100%)";
+const HEADER_BACKGROUND = designTokenVar(
+  "component.attendanceEditor.header.background",
+  "linear-gradient(135deg, rgba(248, 250, 249, 0.98) 0%, rgba(233, 248, 250, 0.92) 58%, rgba(255, 255, 255, 0.98) 100%)",
+);
+const HEADER_BORDER = designTokenVar(
+  "component.attendanceEditor.header.borderColor",
+  "rgba(68, 195, 210, 0.15)",
+);
+const HEADER_TEXT = designTokenVar(
+  "component.attendanceEditor.header.textColor",
+  "#1E2A25",
+);
+const HEADER_DESCRIPTION = designTokenVar(
+  "component.attendanceEditor.header.descriptionColor",
+  "#7D9288",
+);
+const HEADER_DESKTOP_RADIUS = designTokenVar(
+  "component.attendanceEditor.header.desktopRadius",
+  "16px",
+);
+const HEADER_MOBILE_RADIUS = designTokenVar(
+  "component.attendanceEditor.header.mobileRadius",
+  "14px",
+);
+const HEADER_DESKTOP_SHADOW = designTokenVar(
+  "component.attendanceEditor.header.desktopShadow",
+  "0 28px 60px -42px rgba(15,23,42,0.35)",
+);
+const HEADER_MOBILE_SHADOW = designTokenVar(
+  "component.attendanceEditor.header.mobileShadow",
+  "0 24px 54px -40px rgba(15,23,42,0.35)",
+);
 
 export function AttendanceEditPageHeader({
   title = "勤怠編集",
@@ -24,18 +55,24 @@ export function AttendanceEditPageHeader({
     <div
       data-testid="attendance-header"
       className={[
-        "border border-emerald-500/15 text-slate-900",
+        "border",
         isDesktop
-          ? "rounded-2xl p-4 shadow-[0_28px_60px_-42px_rgba(15,23,42,0.35)] md:p-5"
-          : "rounded-[14px] p-[10px] shadow-[0_24px_54px_-40px_rgba(15,23,42,0.35)]",
+          ? "p-4 md:p-5"
+          : "p-[10px]",
       ].join(" ")}
-      style={{ background: HEADER_GRADIENT }}
+      style={{
+        borderColor: HEADER_BORDER,
+        background: HEADER_BACKGROUND,
+        borderRadius: isDesktop ? HEADER_DESKTOP_RADIUS : HEADER_MOBILE_RADIUS,
+        boxShadow: isDesktop ? HEADER_DESKTOP_SHADOW : HEADER_MOBILE_SHADOW,
+        color: HEADER_TEXT,
+      }}
     >
       <div className="flex flex-col gap-1.5">
         {showBackNavigation ? <AttendanceEditBackNavigation /> : null}
         <PageTitle
           className={[
-            "m-0 font-bold leading-[1.15] tracking-[-0.02em] text-slate-950",
+            "m-0 font-bold leading-[1.15] tracking-[-0.02em]",
             isDesktop
               ? "text-[1.85rem] md:text-[2.2rem]"
               : "text-[1.9rem]",
@@ -46,11 +83,12 @@ export function AttendanceEditPageHeader({
         {description ? (
           <p
             className={[
-              "m-0 leading-loose text-slate-500",
+              "m-0 leading-loose",
               isDesktop
                 ? "max-w-[760px] text-[0.93rem]"
                 : "text-[0.88rem]",
             ].join(" ")}
+            style={{ color: HEADER_DESCRIPTION }}
           >
             {description}
           </p>

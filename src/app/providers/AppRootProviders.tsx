@@ -10,6 +10,8 @@ import { Provider } from "react-redux";
 
 import { AppConfigProvider } from "./app-config/AppConfigProvider";
 import { AppRuntimeProvider } from "./AppRuntimeProvider";
+import { SessionAccessBoundary } from "./session/SessionAccessBoundary";
+import { SessionEmailVerificationBoundary } from "./session/SessionEmailVerificationBoundary";
 import { SessionProvider } from "./session/SessionProvider";
 
 const extensionProviders = collectExtensionProviders(extensionManifests);
@@ -32,13 +34,17 @@ export default function AppRootProviders({ children }: AppRootProvidersProps) {
     <Provider store={store}>
       <Authenticator.Provider>
         <SessionProvider>
-          <AppConfigProvider>
-            <AppRuntimeProvider>
-              <SplitViewProvider>
-                {composeExtensionProviders(children)}
-              </SplitViewProvider>
-            </AppRuntimeProvider>
-          </AppConfigProvider>
+          <SessionEmailVerificationBoundary>
+            <SessionAccessBoundary>
+              <AppConfigProvider>
+                <AppRuntimeProvider>
+                  <SplitViewProvider>
+                    {composeExtensionProviders(children)}
+                  </SplitViewProvider>
+                </AppRuntimeProvider>
+              </AppConfigProvider>
+            </SessionAccessBoundary>
+          </SessionEmailVerificationBoundary>
         </SessionProvider>
       </Authenticator.Provider>
     </Provider>

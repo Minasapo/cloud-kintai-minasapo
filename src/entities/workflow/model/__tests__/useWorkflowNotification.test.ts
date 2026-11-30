@@ -1,12 +1,12 @@
 import { AuthContext } from "@app/providers/auth/AuthContext";
 import { StaffRole } from "@entities/staff/model/useStaffs/useStaffs";
-// ── helpers ──────────────────────────────────────────────────────────────────
-import { isAssignedAsApprover } from "@features/workflow/notification/lib/workflowNotificationUtils";
 import { WorkflowCategory } from "@shared/api/graphql/types";
 import { act, renderHook } from "@testing-library/react";
 import React from "react";
 
 import { useWorkflowNotification } from "../useWorkflowNotification";
+// ── helpers ──────────────────────────────────────────────────────────────────
+import { isAssignedAsApprover } from "../workflowNotificationUtils";
 
 // ── mock declarations ────────────────────────────────────────────────────────
 
@@ -42,7 +42,7 @@ jest.mock("@shared/lib/logger", () => ({
 }));
 
 jest.mock(
-  "@features/workflow/notification/lib/workflowNotificationUtils",
+  "../workflowNotificationUtils",
   () => ({
     getCategoryLabel: jest.fn(() => "有給休暇申請"),
     getStaffName: jest.fn(() => "山田 太郎"),

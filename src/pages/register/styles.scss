@@ -4,7 +4,12 @@
   height: 100%;
   flex-direction: column;
   overflow-x: hidden;
-  background: linear-gradient(180deg, #f8fafc 0%, #ecfdf5 52%, #f8fafc 100%);
+  background: linear-gradient(
+    180deg,
+    var(--ds-color-neutral-50, #F8FAF9) 0%,
+    var(--ds-color-brand-primary-surface, #E8F9FB) 52%,
+    var(--ds-color-neutral-50, #F8FAF9) 100%
+  );
   padding: 0.75rem 0;
 }
 
@@ -17,7 +22,11 @@
   height: 16rem;
   background: radial-gradient(
     circle at top,
-    rgba(15, 168, 94, 0.18),
+    color-mix(
+      in srgb,
+      var(--ds-color-brand-primary-base, #44C3D2) 18%,
+      transparent
+    ),
     transparent 60%
   );
 }

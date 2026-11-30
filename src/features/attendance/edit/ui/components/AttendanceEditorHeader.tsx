@@ -47,7 +47,7 @@ export function AttendanceEditorHeader({
         <div>
           <div className="mt-1">
             <InlineAlert tone="info">
-              <div>この画面は表示専用です（編集はできません）</div>
+              <div>現在ユーザーからの入力を制限しています</div>
               {currentHistoryCreatedAt && (
                 <div className="mt-0.5 text-sm">
                   履歴作成日時:{" "}

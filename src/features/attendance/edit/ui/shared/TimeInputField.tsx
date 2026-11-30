@@ -1,9 +1,74 @@
-import React from "react";
+import { designTokenVar } from "@shared/designSystem";
+import React, { type CSSProperties } from "react";
 
-export interface SelectableTime {
-  time: string;
-  enabled: boolean;
-}
+const TIME_INPUT_RADIUS = designTokenVar(
+  "component.attendanceEditor.timeInput.radius",
+  "12px",
+);
+const TIME_INPUT_SURFACE = designTokenVar(
+  "component.attendanceEditor.timeInput.surface",
+  "#FFFFFF",
+);
+const TIME_INPUT_BORDER = designTokenVar(
+  "component.attendanceEditor.timeInput.borderColor",
+  "#A0B1A7",
+);
+const TIME_INPUT_TEXT = designTokenVar(
+  "component.attendanceEditor.timeInput.textColor",
+  "#1E2A25",
+);
+const TIME_INPUT_PLACEHOLDER = designTokenVar(
+  "component.attendanceEditor.timeInput.placeholderColor",
+  "#A0B1A7",
+);
+const TIME_INPUT_DISABLED_SURFACE = designTokenVar(
+  "component.attendanceEditor.timeInput.disabledSurface",
+  "#EDF1EF",
+);
+const TIME_INPUT_DISABLED_BORDER = designTokenVar(
+  "component.attendanceEditor.timeInput.disabledBorderColor",
+  "#A0B1A7",
+);
+const TIME_INPUT_DISABLED_TEXT = designTokenVar(
+  "component.attendanceEditor.timeInput.disabledTextColor",
+  "#7D9288",
+);
+const TIME_INPUT_FOCUS_BORDER = designTokenVar(
+  "component.attendanceEditor.timeInput.focusBorderColor",
+  "#44C3D2",
+);
+const TIME_INPUT_FOCUS_RING = designTokenVar(
+  "component.attendanceEditor.timeInput.focusRingColor",
+  "#E9F8FA",
+);
+const TIME_INPUT_HIGHLIGHT_BORDER = designTokenVar(
+  "component.attendanceEditor.timeInput.highlightBorderColor",
+  "#33929E",
+);
+const TIME_INPUT_HIGHLIGHT_RING = designTokenVar(
+  "component.attendanceEditor.timeInput.highlightRingColor",
+  "#E9F8FA",
+);
+const TIME_INPUT_INSET_SHADOW = designTokenVar(
+  "component.attendanceEditor.timeInput.insetShadow",
+  "inset 0 1px 0 rgba(255,255,255,0.72)",
+);
+
+const timeInputVars: CSSProperties & Record<`--${string}`, string> = {
+  "--attendance-time-input-radius": TIME_INPUT_RADIUS,
+  "--attendance-time-input-surface": TIME_INPUT_SURFACE,
+  "--attendance-time-input-border": TIME_INPUT_BORDER,
+  "--attendance-time-input-text": TIME_INPUT_TEXT,
+  "--attendance-time-input-placeholder": TIME_INPUT_PLACEHOLDER,
+  "--attendance-time-input-disabled-surface": TIME_INPUT_DISABLED_SURFACE,
+  "--attendance-time-input-disabled-border": TIME_INPUT_DISABLED_BORDER,
+  "--attendance-time-input-disabled-text": TIME_INPUT_DISABLED_TEXT,
+  "--attendance-time-input-focus-border": TIME_INPUT_FOCUS_BORDER,
+  "--attendance-time-input-focus-ring": TIME_INPUT_FOCUS_RING,
+  "--attendance-time-input-highlight-border": TIME_INPUT_HIGHLIGHT_BORDER,
+  "--attendance-time-input-highlight-ring": TIME_INPUT_HIGHLIGHT_RING,
+  "--attendance-time-input-inset-shadow": TIME_INPUT_INSET_SHADOW,
+};
 
 export interface TimeInputFieldProps {
   /** 表示値 "HH:mm" or "" */
@@ -13,17 +78,11 @@ export interface TimeInputFieldProps {
   readOnly?: boolean;
   highlight?: boolean;
   placeholder?: string;
-  selectableTimes: SelectableTime[];
-  isOptionsOpen: boolean;
-  ariaLabel?: string;
   dataTestId?: string;
   onFocus: () => void;
   onBlur: () => void;
   /** テキスト入力変化時 (ドラフト文字列) */
   onChange: (draft: string) => void;
-  /** ドロップダウンから時刻を選択した時 */
-  onSelectTime: (time: string) => void;
-  onDropdownToggle: () => void;
 }
 
 export default function TimeInputField({
@@ -33,31 +92,24 @@ export default function TimeInputField({
   readOnly = false,
   highlight = false,
   placeholder = "--:--",
-  selectableTimes,
-  isOptionsOpen,
-  ariaLabel,
   dataTestId,
   onFocus,
   onBlur,
   onChange,
-  onSelectTime,
-  onDropdownToggle,
 }: TimeInputFieldProps) {
-  const enabledTimes = selectableTimes.filter((t) => t.enabled);
-  const hasOptions = enabledTimes.length > 0;
   const isDisabledOrReadOnly = !!readOnly || disabled;
 
   return (
-    <div className="relative flex flex-col gap-1">
+    <div className="relative flex flex-col gap-1" style={timeInputVars}>
       {/* ── Input container ── */}
       <div
         className={[
-          "relative flex h-10 w-full min-w-0 max-w-full items-center rounded-[12px] border border-solid border-slate-500 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] transition",
+          "relative flex h-10 w-full min-w-0 max-w-full items-center rounded-[var(--attendance-time-input-radius)] border border-solid border-[var(--attendance-time-input-border)] bg-[var(--attendance-time-input-surface)] shadow-[var(--attendance-time-input-inset-shadow)] transition",
           isDisabledOrReadOnly
-            ? "border-slate-400 bg-slate-100 text-slate-500 shadow-none"
-            : "focus-within:border-emerald-500/70 focus-within:ring-2 focus-within:ring-emerald-100",
+            ? "border-[var(--attendance-time-input-disabled-border)] bg-[var(--attendance-time-input-disabled-surface)] text-[color:var(--attendance-time-input-disabled-text)] shadow-none"
+            : "focus-within:border-[var(--attendance-time-input-focus-border)] focus-within:ring-2 focus-within:ring-[var(--attendance-time-input-focus-ring)]",
           highlight && !isDisabledOrReadOnly
-            ? "animate-pulse border-emerald-400 ring-2 ring-emerald-100"
+            ? "animate-pulse border-[var(--attendance-time-input-highlight-border)] ring-2 ring-[var(--attendance-time-input-highlight-ring)]"
             : "",
         ]
           .filter(Boolean)
@@ -74,80 +126,9 @@ export default function TimeInputField({
           onFocus={onFocus}
           onBlur={onBlur}
           onChange={(e) => onChange(e.target.value)}
-          className="box-border h-full w-full min-w-0 flex-1 border-0 bg-transparent pl-4 pr-8 text-sm text-slate-900 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed disabled:text-slate-500"
+          className="box-border h-full w-full min-w-0 flex-1 border-0 bg-transparent pl-4 pr-8 text-sm text-[color:var(--attendance-time-input-text)] outline-none placeholder:text-[color:var(--attendance-time-input-placeholder)] disabled:cursor-not-allowed disabled:text-[color:var(--attendance-time-input-disabled-text)]"
         />
-
-        {/* Chevron button – rotates when open */}
-        <button
-          type="button"
-          aria-label={ariaLabel ?? "時刻の候補を表示"}
-          disabled={isDisabledOrReadOnly || !hasOptions}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            onDropdownToggle();
-          }}
-          className={[
-            "absolute inset-y-0 right-0 flex w-10 appearance-none items-center justify-center border-0 bg-transparent p-0 shadow-none outline-none transition-colors duration-150",
-            "focus:outline-none focus:ring-0",
-            isDisabledOrReadOnly || !hasOptions
-              ? "cursor-not-allowed text-slate-300"
-              : "text-slate-600 hover:text-emerald-600",
-            isOptionsOpen ? "rotate-180" : "rotate-0",
-          ].join(" ")}
-        >
-          <svg
-            viewBox="0 0 20 20"
-            fill="none"
-            aria-hidden="true"
-            className="h-4 w-4"
-          >
-            <path
-              d="M6 8l4 4 4-4"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
       </div>
-
-      {/* ── Dropdown panel ── */}
-      {isOptionsOpen && hasOptions && (
-        <div className="absolute left-0 top-[calc(100%+6px)] z-20 min-w-full rounded-[12px] border border-solid border-slate-300 bg-white p-1.5 shadow-[0_12px_28px_-18px_rgba(15,23,42,0.4)]">
-          {enabledTimes.map((entry) => {
-            const isActive = entry.time === value;
-            return (
-              <button
-                key={entry.time}
-                type="button"
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  onSelectTime(entry.time);
-                }}
-                className={[
-                  "mb-0.5 flex w-full items-center justify-between gap-2 rounded-[8px] border border-solid border-transparent px-3 py-2 text-left text-sm font-medium transition-colors last:mb-0",
-                  isActive
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                    : "text-slate-900 hover:border-emerald-100 hover:bg-emerald-50 hover:text-emerald-700",
-                ].join(" ")}
-              >
-                <span>{entry.time}</span>
-                {isActive && (
-                  <svg
-                    viewBox="0 0 16 16"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    className="h-3.5 w-3.5 shrink-0"
-                  >
-                    <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 0 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0z" />
-                  </svg>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }

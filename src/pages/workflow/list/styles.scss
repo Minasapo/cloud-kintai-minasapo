@@ -186,10 +186,10 @@
 
 .workflow-desktop-filter-shell {
   @apply p-1.5;
-  border-radius: 8px;
-  border: 1px solid rgba(16, 185, 129, 0.15);
-  background: linear-gradient(180deg, rgba(252, 255, 253, 0.98) 0%, rgba(244, 252, 247, 0.94) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  border-radius: var(--ds-component-workflow-list-filter-shell-radius);
+  border: 1px solid var(--ds-component-workflow-list-filter-shell-border-color);
+  background: var(--ds-component-workflow-list-filter-shell-background);
+  box-shadow: var(--ds-component-workflow-list-filter-shell-inset-shadow);
 }
 
 .workflow-desktop-filter-table {
@@ -231,23 +231,23 @@
 
 .workflow-mobile-card-button {
   @apply w-full border-0 bg-transparent p-0 text-left;
-  border-radius: 10px;
+  border-radius: var(--ds-component-workflow-list-mobile-card-radius);
 }
 
 .workflow-mobile-card {
   @apply flex flex-col border bg-white transition;
   padding: 14px 16px;
-  border-radius: 10px;
-  border-color: transparent;
-  border-left: 3px solid transparent;
-  box-shadow: 0 18px 38px -30px rgba(15, 23, 42, 0.22);
+  border-radius: var(--ds-component-workflow-list-mobile-card-radius);
+  border-color: var(--ds-component-workflow-list-mobile-card-border-color);
+  border-left: var(--ds-component-workflow-list-mobile-card-accent-width) solid var(--ds-component-workflow-list-mobile-card-border-color);
+  box-shadow: var(--ds-component-workflow-list-mobile-card-shadow);
   gap: 10px;
 }
 
 .workflow-mobile-card:hover {
-  border-color: rgba(167, 243, 208, 0.9);
-  border-left-color: rgba(16, 185, 129, 0.55);
-  background: rgba(236, 253, 245, 0.35);
+  border-color: var(--ds-component-workflow-list-mobile-card-hover-border-color);
+  border-left-color: var(--ds-component-workflow-list-mobile-card-hover-accent-color);
+  background: var(--ds-component-workflow-list-mobile-card-hover-background);
 }
 
 .workflow-mobile-card--cancelled {
@@ -267,7 +267,7 @@
 }
 
 .workflow-mobile-card__divider {
-  @apply border-t border-slate-100;
+  border-top: 1px solid var(--ds-component-workflow-list-mobile-card-divider-color);
   margin: 0 -2px;
 }
 
@@ -289,18 +289,18 @@
 
 .workflow-desktop-results-shell {
   @apply mt-1 overflow-hidden;
-  border-radius: 10px;
-  border: 1px solid rgba(16, 185, 129, 0.15);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(247, 253, 249, 0.94) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  border-radius: var(--ds-component-workflow-list-result-table-radius);
+  border: 1px solid var(--ds-component-workflow-list-result-table-border-color);
+  background: var(--ds-component-workflow-list-result-table-background);
+  box-shadow: var(--ds-component-workflow-list-result-table-inset-shadow);
 }
 
 .workflow-desktop-results-head {
   @apply w-full border-b text-[0.74rem] font-bold uppercase tracking-[0.06em] text-slate-400;
   table-layout: fixed;
   border-collapse: collapse;
-  border-color: rgba(226, 232, 240, 0.8);
-  background: linear-gradient(180deg, rgba(240, 253, 244, 0.72) 0%, rgba(248, 250, 252, 0.58) 100%);
+  border-color: var(--ds-component-workflow-list-result-table-header-border-color);
+  background: var(--ds-component-workflow-list-result-table-header-background);
 }
 
 .workflow-desktop-results-head th {
@@ -313,7 +313,7 @@
 
 .workflow-desktop-row {
   @apply border-b text-left transition last:border-b-0 text-slate-900 bg-white;
-  border-color: rgba(226, 232, 240, 0.6);
+  border-color: var(--ds-component-workflow-list-result-table-row-border-color);
   border-left: 3px solid transparent;
 }
 
@@ -323,8 +323,8 @@
 }
 
 .workflow-desktop-row:hover {
-  background: rgba(236, 253, 245, 0.5);
-  border-left-color: rgba(16, 185, 129, 0.5);
+  background: var(--ds-component-workflow-list-result-table-row-hover-background);
+  border-left-color: var(--ds-component-workflow-list-result-table-row-hover-border-color);
 }
 
 .workflow-desktop-row--cancelled {

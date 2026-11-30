@@ -1,3 +1,4 @@
+import { useSession } from "@app/providers/session/useSession";
 import { AppConfigContext } from "@entities/app-config/model/AppConfigContext";
 import useAppConfig from "@entities/app-config/model/useAppConfig";
 import type { ReactNode } from "react";
@@ -8,8 +9,9 @@ type AppConfigProviderProps = {
 };
 
 export function AppConfigProvider({ children }: AppConfigProviderProps) {
+  const { isAuthenticated } = useSession();
   const { config, derived, loading, isConfigLoading, fetchConfig, saveConfig } =
-    useAppConfig();
+    useAppConfig({ isAuthenticated });
 
   const value = useMemo(
     () => ({

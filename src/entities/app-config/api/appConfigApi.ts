@@ -1,5 +1,6 @@
 import { logOperationEvent } from "@entities/operation-log/model/canonicalOperationLog";
 import { createApi } from "@reduxjs/toolkit/query/react";
+import { getConfiguredGraphQLAuthMode } from "@shared/api/amplify/configAdapter";
 import {
   createAppConfig,
   updateAppConfig,
@@ -37,7 +38,7 @@ export const appConfigApi = createApi({
           variables: {
             filter: { name: { eq: name } },
           },
-          authMode: "apiKey",
+          authMode: getConfiguredGraphQLAuthMode(),
         });
 
         if (result.error) {
@@ -65,7 +66,7 @@ export const appConfigApi = createApi({
         const result = await baseQuery({
           document: createAppConfig,
           variables: { input },
-          authMode: "apiKey",
+          authMode: getConfiguredGraphQLAuthMode(),
         });
 
         if (result.error) {
@@ -101,7 +102,7 @@ export const appConfigApi = createApi({
           variables: {
             filter: { name: { eq: input.name ?? "default" } },
           },
-          authMode: "apiKey",
+          authMode: getConfiguredGraphQLAuthMode(),
         });
 
         if (currentResult.error) {
@@ -118,7 +119,7 @@ export const appConfigApi = createApi({
             input,
             condition: condition ?? undefined,
           },
-          authMode: "apiKey",
+          authMode: getConfiguredGraphQLAuthMode(),
         });
 
         if (result.error) {

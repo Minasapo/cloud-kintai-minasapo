@@ -26,6 +26,7 @@ type AttendanceEditDataContextProps = {
 
 type AttendanceEditUiContextProps = {
   onSubmit: (data: AttendanceEditInputs) => Promise<void>;
+  onSubmitWithoutNotification?: (data: AttendanceEditInputs) => Promise<void>;
   isDirty: boolean;
   isValid: boolean;
   isSubmitting: boolean;
@@ -75,7 +76,10 @@ export type AttendanceEditContextProps = AttendanceEditDataContextProps &
     data?: AttendanceEditDataContextProps;
     ui?: AttendanceEditUiContextProps;
     form?: AttendanceEditFormContextProps;
-    actions?: Pick<AttendanceEditUiContextProps, "onSubmit">;
+    actions?: Pick<
+      AttendanceEditUiContextProps,
+      "onSubmit" | "onSubmitWithoutNotification"
+    >;
   };
 
 const defaultDataContextValue: AttendanceEditDataContextProps = {
@@ -86,6 +90,7 @@ const defaultDataContextValue: AttendanceEditDataContextProps = {
 
 const defaultUiContextValue: AttendanceEditUiContextProps = {
   onSubmit: async () => {},
+  onSubmitWithoutNotification: async () => {},
   isDirty: false,
   isValid: false,
   isSubmitting: false,
@@ -142,6 +147,7 @@ export const defaultAttendanceEditContextValue: AttendanceEditContextProps = {
   form: defaultFormContextValue,
   actions: {
     onSubmit: defaultUiContextValue.onSubmit,
+    onSubmitWithoutNotification: defaultUiContextValue.onSubmitWithoutNotification,
   },
 };
 
@@ -159,6 +165,7 @@ export default function AttendanceEditProvider({
   };
   const uiValue: AttendanceEditUiContextProps = {
     onSubmit: value.onSubmit,
+    onSubmitWithoutNotification: value.onSubmitWithoutNotification,
     isDirty: value.isDirty,
     isValid: value.isValid,
     isSubmitting: value.isSubmitting,
@@ -193,6 +200,7 @@ export default function AttendanceEditProvider({
     form: formValue,
     actions: {
       onSubmit: value.onSubmit,
+      onSubmitWithoutNotification: value.onSubmitWithoutNotification,
     },
   };
 

@@ -8,6 +8,7 @@ import {
   TableRow,
 } from "@mui/material";
 import { Attendance, AttendanceChangeRequest } from "@shared/api/graphql/types";
+import { formatTimeHm } from "@shared/lib/time";
 import dayjs from "dayjs";
 import { useMemo } from "react";
 
@@ -223,7 +224,7 @@ function formatTime(value?: string | null) {
   if (!value) return "-";
   const date = dayjs(value);
   if (!date.isValid()) return "-";
-  return date.format("HH:mm");
+  return formatTimeHm(date);
 }
 
 function resolveRestTimes(

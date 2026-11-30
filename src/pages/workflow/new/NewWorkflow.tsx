@@ -4,28 +4,31 @@ import {
   StaffType,
   useStaffs,
 } from "@entities/staff/model/useStaffs/useStaffs";
+import { generateApprovalSteps } from "@entities/workflow/lib/generateApprovalSteps";
 import {
-  CATEGORY_LABELS,
+  buildCategoryOptions,
+  CLOCK_CORRECTION_CHECK_OUT_LABEL,
+  CLOCK_CORRECTION_LABEL,
   getEnabledWorkflowCategories,
 } from "@entities/workflow/lib/workflowLabels";
 import useWorkflows from "@entities/workflow/model/useWorkflows";
-import { DynamicWorkflowFormProvider } from "@features/workflow/application-form/model/DynamicWorkflowFormContext";
 import {
   buildDynamicCreateWorkflowInput,
+  DynamicWorkflowFormProvider,
+  DynamicWorkflowTypeFields,
+  useDynamicWorkflowForm,
   validateDynamicWorkflowForm,
-} from "@features/workflow/application-form/model/dynamicWorkflowFormModel";
-import { useDynamicWorkflowForm } from "@features/workflow/application-form/model/useDynamicWorkflowForm";
-import DynamicWorkflowTypeFields from "@features/workflow/application-form/ui/DynamicWorkflowTypeFields";
-import { sendWorkflowSubmissionNotification } from "@features/workflow/notifications/sendWorkflowSubmissionNotification";
+} from "@features/workflow/application-form";
+import { sendWorkflowSubmissionNotification } from "@features/workflow/notifications";
 import {
   ApprovalStatus,
-  ApprovalStepInput,
   ApproverMultipleMode,
   ApproverSettingMode,
   WorkflowCategory,
 } from "@shared/api/graphql/types";
 import { designTokenVar } from "@shared/designSystem";
 import { createLogger } from "@shared/lib/logger";
+import { useErrorNotifier } from "@shared/lib/notification/useErrorNotifier";
 import { parseTimeToISO } from "@shared/lib/time";
 import { useAppNotification } from "@shared/lib/useAppNotification";
 import { AppBackButton, AppButton } from "@shared/ui/button";
@@ -47,10 +50,6 @@ import React, { useContext, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import styles from "./NewWorkflow.module.scss";
-
-// ワークフロー種別ラベル定数（YAML 由来の値と合わせる）
-const CLOCK_CORRECTION_LABEL = "打刻修正(出勤忘れ)";
-const CLOCK_CORRECTION_CHECK_OUT_LABEL = "打刻修正(退勤忘れ)";
 
 const SUBMIT_BUTTON_SX = {
   borderRadius: "999px",
@@ -88,113 +87,6 @@ const getTodayAsISO = (): string => {
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
 };
-
-const generateApprovalSteps = (
-  staff: StaffType,
-  staffs: StaffType[],
-): {
-  approvalSteps: ApprovalStepInput[];
-  assignedApproverStaffIds: string[];
-} => {
-  const approvalSteps: ApprovalStepInput[] = [];
-  const assignedApproverStaffIds: string[] = [];
-
-  if (staff?.approverSetting === ApproverSettingMode.SINGLE) {
-    const target = staff.approverSingle;
-    if (target) {
-      const mapped = staffs.find(
-        (s) => s.cognitoUserId === target || s.id === target,
-      );
-      const approverId = mapped ? mapped.id : target;
-      approvalSteps.push({
-        id: `s-0-${Date.now()}`,
-        approverStaffId: approverId,
-        decisionStatus: ApprovalStatus.PENDING,
-        approverComment: null,
-        decisionTimestamp: null,
-        stepOrder: 0,
-      });
-      assignedApproverStaffIds.push(approverId);
-    }
-  } else if (staff?.approverSetting === ApproverSettingMode.MULTIPLE) {
-    const multiple = staff.approverMultiple || [];
-    multiple.forEach((aid, idx) => {
-      if (!aid) return;
-      const mapped = staffs.find(
-        (s) => s.cognitoUserId === aid || s.id === aid,
-      );
-      const approverId = mapped ? mapped.id : aid;
-      approvalSteps.push({
-        id: `s-${idx}-${Date.now()}`,
-        approverStaffId: approverId,
-        decisionStatus: ApprovalStatus.PENDING,
-        approverComment: null,
-        decisionTimestamp: null,
-        stepOrder: idx,
-      });
-      assignedApproverStaffIds.push(approverId);
-    });
-  } else if (staff?.approverSetting === ApproverSettingMode.ADMINS) {
-    approvalSteps.push({
-      id: `s-admin-${Date.now()}`,
-      approverStaffId: "ADMINS",
-      decisionStatus: ApprovalStatus.PENDING,
-      approverComment: null,
-      decisionTimestamp: null,
-      stepOrder: 0,
-    });
-    assignedApproverStaffIds.push("ADMINS");
-  }
-
-  return { approvalSteps, assignedApproverStaffIds };
-};
-
-const extractErrorMessage = (err: unknown): string => {
-  if (err instanceof Error) return err.message;
-  if (typeof err === "string") return err;
-  if (typeof err === "object" && err !== null) {
-    if ("data" in err && typeof err.data === "object" && err.data !== null) {
-      const data = err.data as Record<string, unknown>;
-      if ("message" in data && typeof data.message === "string") {
-        return data.message;
-      }
-      if (
-        "errors" in data &&
-        Array.isArray(data.errors) &&
-        data.errors.length > 0
-      ) {
-        const firstError = data.errors[0];
-        if (
-          typeof firstError === "object" &&
-          firstError !== null &&
-          "message" in firstError
-        ) {
-          return String(firstError.message);
-        }
-      }
-    }
-    if ("message" in err && typeof err.message === "string") return err.message;
-    if ("error" in err && typeof err.error === "string") return err.error;
-  }
-  return "ワークフローの作成に失敗しました。";
-};
-
-const buildCategoryOptions = (
-  options: ReturnType<typeof getEnabledWorkflowCategories>,
-) =>
-  options.flatMap((item) => {
-    if (item.category === WorkflowCategory.CLOCK_CORRECTION) {
-      return [
-        { value: CLOCK_CORRECTION_LABEL, label: CLOCK_CORRECTION_LABEL },
-        {
-          value: CLOCK_CORRECTION_CHECK_OUT_LABEL,
-          label: CLOCK_CORRECTION_CHECK_OUT_LABEL,
-        },
-      ];
-    }
-    const label = CATEGORY_LABELS[item.category] ?? item.label;
-    return [{ value: label, label }];
-  });
 
 const FormRow = ({
   label,
@@ -314,6 +206,7 @@ export default function NewWorkflow() {
   const { staffs } = useStaffs({ isAuthenticated });
   const { create: createWorkflow } = useWorkflows({ isAuthenticated });
   const { notify } = useAppNotification();
+  const { notifyError } = useErrorNotifier({ logger });
   const { config, getStartTime, getEndTime, getAbsentEnabled } = useAppConfig();
 
   const [draftMode, setDraftMode] = useState(false);
@@ -446,12 +339,10 @@ export default function NewWorkflow() {
       });
       runWithoutGuard(() => navigate("/workflow", { replace: true }));
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      logger.error("Workflow creation failed:", message);
-      notify({
+      notifyError(err, {
         title: "エラー",
-        description: extractErrorMessage(err),
-        tone: "error",
+        fallbackMessage: "ワークフローの作成に失敗しました。",
+        logMessage: "Workflow creation failed:",
       });
     } finally {
       setIsSaving(false);

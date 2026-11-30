@@ -1,10 +1,5 @@
 import { AuthContext } from "@app/providers/auth/AuthContext";
 import { useStaffs } from "@entities/staff/model/useStaffs/useStaffs";
-import {
-  getCategoryLabel,
-  getStaffName,
-  isAssignedAsApprover,
-} from "@features/workflow/notification/lib/workflowNotificationUtils";
 import { graphqlClient } from "@shared/api/amplify/graphqlClient";
 import { onCreateWorkflow } from "@shared/api/graphql/documents/subscriptions";
 import {
@@ -13,6 +8,12 @@ import {
 import { createLogger } from "@shared/lib/logger";
 import { useAppNotification } from "@shared/lib/useAppNotification";
 import { useCallback, useContext, useEffect, useMemo } from "react";
+
+import {
+  getCategoryLabel,
+  getStaffName,
+  isAssignedAsApprover,
+} from "./workflowNotificationUtils";
 
 const logger = createLogger("useWorkflowNotification");
 

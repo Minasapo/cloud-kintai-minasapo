@@ -7,7 +7,6 @@ import GroupContainer from "@shared/ui/group-container/GroupContainer";
 import { Dayjs } from "dayjs";
 import { UseFieldArrayReplace } from "react-hook-form";
 
-import EditAttendanceHistoryList from "../EditAttendanceHistoryList/EditAttendanceHistoryList";
 import QuickInputButtons from "../QuickInputButtons";
 
 type AttendanceEditorEditActionsProps = {
@@ -35,22 +34,16 @@ export function AttendanceEditorEditActions({
   }
 
   return (
-    <>
-      <div className="flex gap-1">
-        <EditAttendanceHistoryList />
-      </div>
-
-      <GroupContainer hideAccent hideBorder>
-        <QuickInputButtons
-          setValue={setValue}
-          restReplace={restReplace}
-          hourlyPaidHolidayTimeReplace={hourlyPaidHolidayTimeReplace}
-          workDate={workDate}
-          visibleMode="admin"
-          getValues={getValues}
-          readOnly={readOnly}
-        />
-      </GroupContainer>
-    </>
+    <GroupContainer hideAccent hideBorder>
+      <QuickInputButtons
+        setValue={setValue}
+        restReplace={restReplace}
+        hourlyPaidHolidayTimeReplace={hourlyPaidHolidayTimeReplace}
+        workDate={workDate}
+        visibleMode="admin"
+        getValues={getValues}
+        readOnly={readOnly}
+      />
+    </GroupContainer>
   );
 }

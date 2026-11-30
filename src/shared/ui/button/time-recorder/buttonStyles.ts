@@ -36,15 +36,15 @@ const ACTION_BUTTON_DISABLED_MUTED = designTokenVar(
 
 const PRIMARY_BASE = designTokenVar(
   "color.brand.primary.base",
-  "rgb(15 168 94)",
+  "#44C3D2",
 );
 const PRIMARY_SURFACE = designTokenVar(
   "component.timeRecorder.actionCard.primarySurface",
-  "rgb(236 253 243)",
+  "#E9F8FA",
 );
 const PRIMARY_DEEP = designTokenVar(
   "component.timeRecorder.actionCard.primaryDeep",
-  "rgb(4 120 87)",
+  "#33929E",
 );
 const DANGER_BASE = designTokenVar(
   "color.feedback.danger.base",
@@ -98,12 +98,12 @@ export const TIME_RECORDER_BUTTON_PALETTES = {
     border: PRIMARY_BASE,
     text: PRIMARY_DEEP,
     mutedText: PRIMARY_BASE,
-    iconBackground: "rgba(15,168,94,0.08)",
+    iconBackground: "rgba(68,195,210,0.08)",
     iconText: PRIMARY_BASE,
-    hoverBackground: `linear-gradient(160deg, ${PRIMARY_SURFACE} 0%, rgb(247 255 251) 100%)`,
-    hoverBorder: "rgb(16 185 129)",
+    hoverBackground: `linear-gradient(160deg, ${PRIMARY_SURFACE} 0%, #FFFFFF 100%)`,
+    hoverBorder: PRIMARY_BASE,
     hoverText: PRIMARY_DEEP,
-    glow: "rgba(16, 185, 129, 0.18)",
+    glow: "rgba(68, 195, 210, 0.18)",
   },
   clockOut: {
     background: `linear-gradient(160deg, ${DANGER_SURFACE} 0%, rgb(255 255 255) 100%)`,
@@ -134,12 +134,12 @@ export const TIME_RECORDER_BUTTON_PALETTES = {
     border: PRIMARY_BASE,
     text: PRIMARY_DEEP,
     mutedText: PRIMARY_BASE,
-    iconBackground: "rgba(15,168,94,0.08)",
+    iconBackground: "rgba(68,195,210,0.08)",
     iconText: PRIMARY_BASE,
-    hoverBackground: `linear-gradient(160deg, ${PRIMARY_SURFACE} 0%, rgb(247 255 251) 100%)`,
-    hoverBorder: "rgb(16 185 129)",
+    hoverBackground: `linear-gradient(160deg, ${PRIMARY_SURFACE} 0%, #FFFFFF 100%)`,
+    hoverBorder: PRIMARY_BASE,
     hoverText: PRIMARY_DEEP,
-    glow: "rgba(16, 185, 129, 0.18)",
+    glow: "rgba(68, 195, 210, 0.18)",
   },
   subtleDanger: {
     background: `linear-gradient(160deg, ${DANGER_SURFACE} 0%, rgb(255 255 255) 100%)`,

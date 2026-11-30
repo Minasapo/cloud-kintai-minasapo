@@ -120,8 +120,8 @@ describe("useAttendanceRecord", () => {
   describe("スタッフ取得（targetStaffId が指定されたとき）", () => {
     it("fetchStaff が targetStaffId で呼ばれる", async () => {
       const params = createMockAttendanceRecordParams({
-      targetStaffId: "staff-001",
-    });
+        targetStaffId: "staff-001",
+      });
 
       renderHook(() => useAttendanceRecord(params));
 
@@ -132,8 +132,8 @@ describe("useAttendanceRecord", () => {
 
     it("fetchStaff 成功時に staff がセットされる", async () => {
       const params = createMockAttendanceRecordParams({
-      targetStaffId: "staff-001",
-    });
+        targetStaffId: "staff-001",
+      });
 
       const { result } = renderHook(() => useAttendanceRecord(params));
 
@@ -158,6 +158,58 @@ describe("useAttendanceRecord", () => {
         expect(mockDispatch).toHaveBeenCalled();
       });
     });
+
+    it("スタッフ切替中に古い取得結果が新しいスタッフを上書きしない", async () => {
+      let resolveFirst!: (value: typeof mockFetchedStaff) => void;
+      let resolveSecond!: (value: typeof mockFetchedStaff) => void;
+      fetchStaffMock
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              resolveFirst = resolve;
+            }),
+        )
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              resolveSecond = resolve;
+            }),
+        );
+
+      const params = createMockAttendanceRecordParams();
+      const { result, rerender } = renderHook(
+        ({ targetStaffId }) =>
+          useAttendanceRecord({ ...params, targetStaffId }),
+        { initialProps: { targetStaffId: "staff-001" } },
+      );
+
+      await waitFor(() =>
+        expect(fetchStaffMock).toHaveBeenCalledWith("staff-001"),
+      );
+      rerender({ targetStaffId: "staff-002" });
+      await waitFor(() =>
+        expect(fetchStaffMock).toHaveBeenCalledWith("staff-002"),
+      );
+
+      await act(async () => {
+        resolveSecond({
+          ...mockFetchedStaff,
+          id: "staff-002",
+          cognitoUserId: "cognito-002",
+        });
+      });
+      await waitFor(() => expect(result.current.staff?.id).toBe("staff-002"));
+
+      await act(async () => {
+        resolveFirst({
+          ...mockFetchedStaff,
+          id: "staff-001",
+          cognitoUserId: "cognito-001",
+        });
+      });
+
+      expect(result.current.staff?.id).toBe("staff-002");
+    });
   });
 
   // ----------------------------------------------------------------
@@ -166,9 +218,9 @@ describe("useAttendanceRecord", () => {
   describe("勤怠データ取得（staff + targetWorkDate が揃ったとき）", () => {
     it("triggerGetAttendance が staff.cognitoUserId と targetWorkDate で呼ばれる", async () => {
       const params = createMockAttendanceRecordParams({
-      targetStaffId: "staff-001",
-      targetWorkDate: "2024-01-15",
-    });
+        targetStaffId: "staff-001",
+        targetWorkDate: "2024-01-15",
+      });
 
       renderHook(() => useAttendanceRecord(params));
 
@@ -193,13 +245,13 @@ describe("useAttendanceRecord", () => {
       });
 
       const params = createMockAttendanceRecordParams({
-      targetStaffId: "staff-001",
-      targetWorkDate: "2024-01-15",
-      setValue: mockSetValue,
-      reset: mockReset,
-      restReplace: mockRestReplace,
-      hourlyPaidHolidayTimeReplace: mockHourlyPaidHolidayTimeReplace,
-    });
+        targetStaffId: "staff-001",
+        targetWorkDate: "2024-01-15",
+        setValue: mockSetValue,
+        reset: mockReset,
+        restReplace: mockRestReplace,
+        hourlyPaidHolidayTimeReplace: mockHourlyPaidHolidayTimeReplace,
+      });
 
       renderHook(() => useAttendanceRecord(params));
 
@@ -212,7 +264,10 @@ describe("useAttendanceRecord", () => {
           }),
         );
       });
-      expect(mockSetValue).not.toHaveBeenCalledWith("workDate", expect.anything());
+      expect(mockSetValue).not.toHaveBeenCalledWith(
+        "workDate",
+        expect.anything(),
+      );
     });
 
     it("triggerGetAttendance 失敗時に dispatch が呼ばれる", async () => {
@@ -221,9 +276,9 @@ describe("useAttendanceRecord", () => {
       });
 
       const params = createMockAttendanceRecordParams({
-      targetStaffId: "staff-001",
-      targetWorkDate: "2024-01-15",
-    });
+        targetStaffId: "staff-001",
+        targetWorkDate: "2024-01-15",
+      });
 
       renderHook(() => useAttendanceRecord(params));
 
@@ -241,8 +296,8 @@ describe("useAttendanceRecord", () => {
       // attendance が null → sortedHistories = []
       const mockSetValue = jest.fn();
       const params = createMockAttendanceRecordParams({
-      setValue: mockSetValue,
-    });
+        setValue: mockSetValue,
+      });
 
       const { result } = renderHook(() => useAttendanceRecord(params));
 
@@ -272,10 +327,10 @@ describe("useAttendanceRecord", () => {
       const mockHourlyPaidHolidayTimeReplace = jest.fn();
 
       const params = createMockAttendanceRecordParams({
-      setValue: mockSetValue,
-      restReplace: mockRestReplace,
-      hourlyPaidHolidayTimeReplace: mockHourlyPaidHolidayTimeReplace,
-    });
+        setValue: mockSetValue,
+        restReplace: mockRestReplace,
+        hourlyPaidHolidayTimeReplace: mockHourlyPaidHolidayTimeReplace,
+      });
 
       const { result } = renderHook(() => useAttendanceRecord(params));
 
@@ -291,8 +346,14 @@ describe("useAttendanceRecord", () => {
         result.current.applyHistory(0);
       });
 
-      expect(mockSetValue).toHaveBeenCalledWith("startTime", historyEntry.startTime);
-      expect(mockSetValue).toHaveBeenCalledWith("endTime", historyEntry.endTime);
+      expect(mockSetValue).toHaveBeenCalledWith(
+        "startTime",
+        historyEntry.startTime,
+      );
+      expect(mockSetValue).toHaveBeenCalledWith(
+        "endTime",
+        historyEntry.endTime,
+      );
       expect(mockSetValue).toHaveBeenCalledWith("goDirectlyFlag", true);
       expect(mockSetValue).toHaveBeenCalledWith("returnDirectlyFlag", false);
       expect(mockSetValue).toHaveBeenCalledWith("remarks", "テスト備考");
@@ -308,11 +369,62 @@ describe("useAttendanceRecord", () => {
       mockAttendanceQueryData = undefined;
     });
 
+    it("履歴のnull値をフォームの既定値へ正規化する", () => {
+      mockAttendanceQueryData = {
+        id: "att-null-history",
+        workDate: "2024-01-15",
+        startTime: null,
+        endTime: null,
+        histories: [
+          {
+            ...historyEntry,
+            startTime: null,
+            endTime: null,
+            goDirectlyFlag: null,
+            returnDirectlyFlag: null,
+            paidHolidayFlag: null,
+            specialHolidayFlag: null,
+            remarks: null,
+            substituteHolidayDate: null,
+            rests: [null],
+            hourlyPaidHolidayTimes: [null],
+          },
+        ],
+        rests: [],
+        hourlyPaidHolidayTimes: [],
+        changeRequests: [],
+      };
+
+      const mockSetValue = jest.fn();
+      const mockRestReplace = jest.fn();
+      const mockHourlyPaidHolidayTimeReplace = jest.fn();
+      const params = createMockAttendanceRecordParams({
+        setValue: mockSetValue,
+        restReplace: mockRestReplace,
+        hourlyPaidHolidayTimeReplace: mockHourlyPaidHolidayTimeReplace,
+      });
+
+      const { result } = renderHook(() => useAttendanceRecord(params));
+
+      act(() => {
+        result.current.applyHistory(0);
+      });
+
+      expect(mockSetValue).toHaveBeenCalledWith("startTime", "");
+      expect(mockSetValue).toHaveBeenCalledWith("endTime", "");
+      expect(mockSetValue).toHaveBeenCalledWith("goDirectlyFlag", false);
+      expect(mockSetValue).toHaveBeenCalledWith("remarks", "");
+      expect(mockRestReplace).toHaveBeenCalledWith([]);
+      expect(mockHourlyPaidHolidayTimeReplace).toHaveBeenCalledWith([]);
+
+      mockAttendanceQueryData = undefined;
+    });
+
     it("存在しないインデックスを指定しても applyHistory は何もしない", () => {
       const mockSetValue = jest.fn();
       const params = createMockAttendanceRecordParams({
-      setValue: mockSetValue,
-    });
+        setValue: mockSetValue,
+      });
 
       const { result } = renderHook(() => useAttendanceRecord(params));
 
@@ -382,7 +494,10 @@ describe("useAttendanceRecord", () => {
       await waitFor(() => {
         expect(result.current.historyIndex).toBe(0);
       });
-      expect(mockSetValue).toHaveBeenCalledWith("startTime", newerHistory.startTime);
+      expect(mockSetValue).toHaveBeenCalledWith(
+        "startTime",
+        newerHistory.startTime,
+      );
 
       mockAttendanceQueryData = undefined;
     });
@@ -394,8 +509,8 @@ describe("useAttendanceRecord", () => {
   describe("refetchAttendance", () => {
     it("staff がないとき refetchAttendance は triggerGetAttendance を呼ばない", async () => {
       const params = createMockAttendanceRecordParams({
-      targetWorkDate: "2024-01-15",
-    });
+        targetWorkDate: "2024-01-15",
+      });
 
       const { result } = renderHook(() => useAttendanceRecord(params));
 
@@ -413,9 +528,9 @@ describe("useAttendanceRecord", () => {
 
     it("staff と targetWorkDate が揃っているとき refetchAttendance が triggerGetAttendance を呼ぶ", async () => {
       const params = createMockAttendanceRecordParams({
-      targetStaffId: "staff-001",
-      targetWorkDate: "2024-01-15",
-    });
+        targetStaffId: "staff-001",
+        targetWorkDate: "2024-01-15",
+      });
 
       const { result } = renderHook(() => useAttendanceRecord(params));
 
@@ -499,8 +614,7 @@ describe("useAttendanceRecord", () => {
         changeRequests: [],
       };
 
-      const params = createMockAttendanceRecordParams({
-    });
+      const params = createMockAttendanceRecordParams({});
 
       const { result } = renderHook(() => useAttendanceRecord(params));
 
@@ -529,8 +643,7 @@ describe("useAttendanceRecord", () => {
 
     it("attendanceData が null のとき hasAttendanceFetched = true", () => {
       mockAttendanceQueryData = null;
-      const params = createMockAttendanceRecordParams({
-    });
+      const params = createMockAttendanceRecordParams({});
       const { result } = renderHook(() => useAttendanceRecord(params));
       expect(result.current.hasAttendanceFetched).toBe(true);
       mockAttendanceQueryData = undefined;

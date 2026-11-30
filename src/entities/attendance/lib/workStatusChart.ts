@@ -46,7 +46,7 @@ export const buildWorkStatusChartDatasets = ({
   restHours,
   includeRestDataset = false,
   stack = WORK_STATUS_CHART_STACK,
-  invertOvertime = true,
+  invertOvertime = false,
   borderWidth = 1,
 }: {
   regularHours: number[];
@@ -67,22 +67,6 @@ export const buildWorkStatusChartDatasets = ({
       borderWidth,
       stack,
     },
-    {
-      label: WORK_STATUS_DATASET_META.paidHoliday.label,
-      data: paidHolidayHours,
-      backgroundColor: WORK_STATUS_DATASET_META.paidHoliday.backgroundColor,
-      borderColor: WORK_STATUS_DATASET_META.paidHoliday.borderColor,
-      borderWidth,
-      stack,
-    },
-    {
-      label: WORK_STATUS_DATASET_META.overtime.label,
-      data: overtimeHours.map((value) => (invertOvertime ? -value : value)),
-      backgroundColor: WORK_STATUS_DATASET_META.overtime.backgroundColor,
-      borderColor: WORK_STATUS_DATASET_META.overtime.borderColor,
-      borderWidth,
-      stack,
-    },
   ];
 
   if (includeRestDataset) {
@@ -95,6 +79,24 @@ export const buildWorkStatusChartDatasets = ({
       stack,
     });
   }
+
+  datasets.push({
+    label: WORK_STATUS_DATASET_META.overtime.label,
+    data: overtimeHours.map((value) => (invertOvertime ? -value : value)),
+    backgroundColor: WORK_STATUS_DATASET_META.overtime.backgroundColor,
+    borderColor: WORK_STATUS_DATASET_META.overtime.borderColor,
+    borderWidth,
+    stack,
+  });
+
+  datasets.push({
+    label: WORK_STATUS_DATASET_META.paidHoliday.label,
+    data: paidHolidayHours,
+    backgroundColor: WORK_STATUS_DATASET_META.paidHoliday.backgroundColor,
+    borderColor: WORK_STATUS_DATASET_META.paidHoliday.borderColor,
+    borderWidth,
+    stack,
+  });
 
   return datasets;
 };
@@ -109,7 +111,7 @@ export const buildWorkStatusStackedBarOptions = ({
   legendBoxHeight = 12,
   tickColor = "rgb(100 116 139)",
   yGridColor = "rgba(148,163,184,0.22)",
-  yBeginAtZero = false,
+  yBeginAtZero = true,
   appendHourUnitOnYAxisTicks = true,
   useWorkStatusTooltipLabel = true,
 }: {

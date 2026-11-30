@@ -1,10 +1,10 @@
 import { AppConfigContext } from "@entities/app-config/model/AppConfigContext";
-import AdminSettingsLayout from "@features/admin/layout/ui/AdminSettingsLayout";
-import SettingsIcon from "@features/admin/layout/ui/SettingsIcon";
 import {
+  AdminSettingsLayout,
   SettingsButton,
+  SettingsIcon,
   SettingsTextField,
-} from "@features/admin/layout/ui/SettingsPrimitives";
+} from "@features/admin/layout";
 import {
   CreateAppConfigInput,
   UpdateAppConfigInput,
@@ -22,6 +22,8 @@ const logger = createLogger("AdminTheme");
 
 const HEX_PREFIX = "#";
 const basePalette = [
+  "43d1b0",
+  "4396d1",
   "1976d2",
   "1e88e5",
   "2196f3",

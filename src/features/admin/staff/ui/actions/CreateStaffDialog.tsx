@@ -1,85 +1,37 @@
-import { useAppDispatchV2 } from "@app/hooks";
 import { AuthContext } from "@app/providers/auth/AuthContext";
 import { AppConfigContext } from "@entities/app-config/model/AppConfigContext";
-import WORK_TYPE_OPTIONS, {
-  isShiftWorkType,
-} from "@entities/staff/lib/workTypeOptions";
-import addUserToGroup from "@entities/staff/model/cognito/addUserToGroup";
-import createCognitoUser from "@entities/staff/model/cognito/createCognitoUser";
-import { CognitoUser } from "@entities/staff/model/useCognitoUser";
-import fetchStaffs from "@entities/staff/model/useStaffs/fetchStaffs";
 import { StaffType } from "@entities/staff/model/useStaffs/useStaffs";
-import { handleSyncCognitoUser } from "@features/admin/staff/model/handleSyncCognitoUser";
 import {
-  buildCreateStaffUpdatePayload,
+  CreateStaffInputs,
+  createStaffSchema,
+} from "@features/admin/staff/model/createStaffSchema";
+import {
   CREATE_STAFF_DEFAULT_VALUES,
-  CreateStaffFormValues,
-  ROLE_OPTIONS,
   toShiftGroupOptions,
 } from "@features/admin/staff/model/staffForm";
-import { ApproverSettingTableRows } from "@features/admin/staff/ui/shared/ApproverSettingTableRows";
+import { useCreateStaffSubmit } from "@features/admin/staff/model/useCreateStaffSubmit";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Autocomplete,
-  Checkbox,
-  FormControlLabel,
-  Radio,
-  RadioGroup,
-} from "@mui/material";
-import { DatePicker } from "@mui/x-date-pickers";
-import {
-  ApproverMultipleMode,
-  ApproverSettingMode,
   CreateStaffInput,
   UpdateStaffInput,
 } from "@shared/api/graphql/types";
-import { pushNotification } from "@shared/lib/store/notificationSlice";
 import { AppButton } from "@shared/ui/button";
+import { AppDialog } from "@shared/ui/feedback";
 import { useDialogCloseGuard } from "@shared/ui/feedback/useDialogCloseGuard";
-import { AppTextField } from "@shared/ui/form";
 import { AppTabs } from "@shared/ui/tabs";
 import { SectionTitle } from "@shared/ui/typography";
-import dayjs from "dayjs";
 import { useContext, useMemo, useState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
+
 import {
-  type Control,
-  Controller,
-  useForm,
-  type UseFormRegister,
-  type UseFormSetValue,
-  type UseFormWatch,
-} from "react-hook-form";
-import { z } from "zod";
+  AdminStaffFormHero,
+  AdminStaffFormSurface,
+} from "../components/AdminStaffFormSurface";
+import { DeveloperSettingsTabContent } from "./create-staff/DeveloperSettingsTabContent";
+import { GeneralCreateStaffTabContent } from "./create-staff/GeneralCreateStaffTabContent";
+import { OwnerSettingsTabContent } from "./create-staff/OwnerSettingsTabContent";
+import { WorkflowSettingsTabContent } from "./create-staff/WorkflowSettingsTabContent";
 
-import * as MESSAGE_CODE from "@/errors";
-
-const createStaffSchema = z.object({
-  familyName: z.string().min(1, "姓を入力してください"),
-  givenName: z.string().min(1, "名を入力してください"),
-  mailAddress: z.string().email("有効なメールアドレスを入力してください"),
-  role: z.string().min(1, "ロールを選択してください"),
-  owner: z.boolean(),
-  sortKey: z.string().nullable().optional(),
-  usageStartDate: z.string().nullable().optional(),
-  workType: z.string().nullable().optional(),
-  shiftGroup: z.string().nullable().optional(),
-  attendanceManagementEnabled: z.boolean().optional(),
-  approverSetting: z.nativeEnum(ApproverSettingMode).nullable().optional(),
-  approverSingle: z.string().nullable().optional(),
-  approverMultiple: z.array(z.string()).nullable().optional(),
-  approverMultipleMode: z
-    .nativeEnum(ApproverMultipleMode)
-    .nullable()
-    .optional(),
-  developer: z.boolean().optional(),
-});
-
-type Inputs = CreateStaffFormValues & z.infer<typeof createStaffSchema>;
-const LABEL_CELL_CLASS =
-  "w-[220px] min-w-[180px] border-b border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-900";
-const VALUE_CELL_CLASS = "border-b border-slate-200 px-4 py-3 align-middle";
-const DATE_PICKER_POPUP_Z_INDEX = 1500;
-const AUTOCOMPLETE_POPUP_Z_INDEX = 1500;
 export default function CreateStaffDialog({
   staffs,
   refreshStaff,
@@ -91,25 +43,21 @@ export default function CreateStaffDialog({
   createStaff: (input: CreateStaffInput) => Promise<void>;
   updateStaff: (input: UpdateStaffInput) => Promise<void>;
 }) {
-  const dispatch = useAppDispatchV2();
   const { getShiftGroups } = useContext(AppConfigContext);
   const { cognitoUser } = useContext(AuthContext);
   const canEditOwnerOnly = Boolean(cognitoUser?.owner);
   const [open, setOpen] = useState(false);
   const [tabIndex, setTabIndex] = useState(0);
-  const {
-    register,
-    control,
-    watch,
-    handleSubmit,
-    reset,
-    setValue,
-    formState: { isDirty, isValid, isSubmitting },
-  } = useForm<Inputs>({
+  const methods = useForm<CreateStaffInputs>({
     mode: "onChange",
     defaultValues: CREATE_STAFF_DEFAULT_VALUES,
     resolver: zodResolver(createStaffSchema),
   });
+  const {
+    handleSubmit,
+    reset,
+    formState: { isDirty, isValid, isSubmitting },
+  } = methods;
   const { dialog, requestClose, closeWithoutGuard } = useDialogCloseGuard({
     isDirty,
     isBusy: isSubmitting,
@@ -128,87 +76,15 @@ export default function CreateStaffDialog({
     setTabIndex(0);
     setOpen(true);
   };
-  const onSubmit = async (data: Inputs) => {
-    const { familyName, givenName, mailAddress, role } = data;
-    if (!familyName || !givenName || !mailAddress || !role) {
-      throw new Error("Invalid data");
-    }
-    try {
-      await createCognitoUser(mailAddress, familyName, givenName);
-    } catch {
-      dispatch(
-        pushNotification({
-          tone: "error",
-          message: MESSAGE_CODE.E10002,
-        }),
-      );
-      return;
-    }
-    try {
-      await addUserToGroup(mailAddress, role);
-    } catch {
-      dispatch(
-        pushNotification({
-          tone: "error",
-          message: MESSAGE_CODE.E10002,
-        }),
-      );
-      return;
-    }
-    try {
-      await handleSyncCognitoUser(
-        staffs,
-        refreshStaff,
-        createStaff,
-        updateStaff,
-      );
-    } catch {
-      dispatch(
-        pushNotification({
-          tone: "error",
-          message: MESSAGE_CODE.E10001,
-        }),
-      );
-      return;
-    }
-    try {
-      const latestStaffs = await fetchStaffs();
-      const targetStaff = latestStaffs.find(
-        (staff) =>
-          (staff.mailAddress ?? "").toLowerCase() === mailAddress.toLowerCase(),
-      );
-      if (!targetStaff) {
-        dispatch(
-          pushNotification({
-            tone: "error",
-            message: "作成したスタッフが見つかりません",
-          }),
-        );
-        return;
-      }
-      const updatePayload: UpdateStaffInput = buildCreateStaffUpdatePayload({
-        id: targetStaff.id,
-        data,
-        canEditDeveloper: Boolean(cognitoUser?.owner),
-      });
-      await updateStaff(updatePayload);
-      await refreshStaff();
-      dispatch(
-        pushNotification({
-          tone: "success",
-          message: MESSAGE_CODE.S10002,
-        }),
-      );
-      closeWithoutGuard();
-    } catch {
-      dispatch(
-        pushNotification({
-          tone: "error",
-          message: MESSAGE_CODE.E05002,
-        }),
-      );
-    }
-  };
+  const onSubmit = useCreateStaffSubmit({
+    staffs,
+    refreshStaff,
+    createStaff,
+    updateStaff,
+    canEditDeveloper: canEditOwnerOnly,
+    onSuccess: closeWithoutGuard,
+  });
+
   return (
     <>
       <AppButton
@@ -234,531 +110,106 @@ export default function CreateStaffDialog({
       </AppButton>
 
       {dialog}
-      {open ? (
-        <div
-          className="fixed inset-0 z-[1400] flex items-center justify-center bg-slate-900/35 p-4"
-          onClick={requestClose}
+      <FormProvider {...methods}>
+        <AppDialog
+          open={open}
+          onClose={requestClose}
+          maxWidth="xl"
+          sx={{ zIndex: 1400 }}
+          PaperSx={{
+            height: "min(78vh, 880px)",
+            maxWidth: "64rem",
+            borderRadius: "1rem",
+            bgcolor: "rgb(248 250 252)",
+            p: { xs: 1.5, sm: 2 },
+          }}
+          contentSx={{
+            p: 0,
+            display: "flex",
+            flexDirection: "column",
+            gap: 1.25,
+            minHeight: 0,
+            flex: 1,
+            overflow: "hidden",
+          }}
+          actionsSx={{ px: 0, pb: 0.5, pt: 0.5 }}
+          actions={
+            <>
+              <AppButton
+                type="button"
+                variant="ghost"
+                tone="neutral"
+                onClick={requestClose}
+              >
+                キャンセル
+              </AppButton>
+              <AppButton
+                type="button"
+                variant="solid"
+                disabled={!isDirty || !isValid || isSubmitting}
+                loading={isSubmitting}
+                onClick={handleSubmit(onSubmit)}
+              >
+                登録
+              </AppButton>
+            </>
+          }
         >
-          <div
-            className="flex h-[min(78vh,880px)] w-full max-w-5xl flex-col rounded-2xl bg-slate-50 p-3 shadow-2xl sm:p-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex min-h-0 flex-1 flex-col gap-2.5">
-              <section className="rounded-[18px] border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 px-5 py-4">
-                <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
-                  <div>
-                    <SectionTitle className="text-xl font-extrabold tracking-[0.01em] text-emerald-950">
-                      スタッフ作成
-                    </SectionTitle>
-                    <p className="text-sm text-emerald-800">
-                      登録するスタッフの情報と承認設定を入力してください。
-                    </p>
-                  </div>
-                </div>
-              </section>
-
-              <section className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-emerald-100 bg-white/95">
-                <div className="h-full overflow-y-auto">
-                  <AppTabs
-                    value={tabIndex}
-                    onChange={setTabIndex}
-                    appearance="underline"
-                    panelPadding={0}
-                    tabsProps={{ "aria-label": "スタッフ登録タブ" }}
-                    items={[
-                      {
-                        value: 0,
-                        label: "一般",
-                        content: (
-                          <GeneralCreateStaffTabContent
-                            register={register}
-                            control={control}
-                            watch={watch}
-                            setValue={setValue}
-                            shiftGroupOptions={shiftGroupOptions}
-                          />
-                        ),
-                      },
-                      {
-                        value: 1,
-                        label: "ワークフロー",
-                        content: (
-                          <WorkflowSettingsTabContent
-                            control={control}
-                            watch={watch}
-                            setValue={setValue}
-                            cognitoUser={cognitoUser}
-                            staffs={staffs}
-                          />
-                        ),
-                      },
-                      {
-                        value: 2,
-                        label: "オーナー設定",
-                        disabled: !canEditOwnerOnly,
-                        content: (
-                          <OwnerSettingsTabContent
-                            control={control}
-                            setValue={setValue}
-                          />
-                        ),
-                      },
-                      {
-                        value: 3,
-                        label: "開発者向け",
-                        disabled: !canEditOwnerOnly,
-                        content: (
-                          <DeveloperSettingsTabContent
-                            control={control}
-                            setValue={setValue}
-                          />
-                        ),
-                      },
-                    ]}
-                  />
-                </div>
-              </section>
-
-              <div className="flex justify-end gap-2 pb-1 pt-1">
-                <AppButton
-                  type="button"
-                  variant="ghost"
-                  tone="neutral"
-                  onClick={requestClose}
-                >
-                  キャンセル
-                </AppButton>
-                <AppButton
-                  type="button"
-                  variant="solid"
-                  disabled={!isDirty || !isValid || isSubmitting}
-                  loading={isSubmitting}
-                  onClick={handleSubmit(onSubmit)}
-                >
-                  登録
-                </AppButton>
-              </div>
-            </div>
-          </div>
-        </div>
-      ) : null}
-    </>
-  );
-}
-
-type ShiftGroupOption = { value: string; label: string };
-type FormTableProps = {
-  register: UseFormRegister<Inputs>;
-  control: Control<Inputs>;
-  watch: UseFormWatch<Inputs>;
-  setValue: UseFormSetValue<Inputs>;
-  cognitoUser: CognitoUser | null | undefined;
-  staffs: StaffType[];
-  shiftGroupOptions: ShiftGroupOption[];
-};
-
-function WorkflowSettingsTabContent({
-  control,
-  watch,
-  setValue,
-  cognitoUser,
-  staffs,
-}: Pick<
-  FormTableProps,
-  "control" | "watch" | "setValue" | "cognitoUser" | "staffs"
->) {
-  return (
-    <section className="overflow-x-auto rounded-2xl border border-emerald-100 bg-white/95">
-      <table className="w-full min-w-[860px]">
-        <tbody>
-          <tr>
-            <td className={LABEL_CELL_CLASS}>承認者設定</td>
-            <td className={VALUE_CELL_CLASS}>
-              <Controller
-                name="approverSetting"
-                control={control}
-                render={({ field }) => (
-                  <RadioGroup
-                    row
-                    value={field.value}
-                    onChange={(e) => {
-                      const v = e.target.value as ApproverSettingMode;
-                      setValue("approverSetting", v, {
-                        shouldDirty: true,
-                        shouldValidate: true,
-                      });
-                      field.onChange(v);
-                    }}
-                  >
-                    <FormControlLabel
-                      value={ApproverSettingMode.ADMINS}
-                      control={<Radio />}
-                      label="管理者全員 (デフォルト)"
-                    />
-                    <FormControlLabel
-                      value={ApproverSettingMode.SINGLE}
-                      control={<Radio />}
-                      label="特定の承認者を1名に限定"
-                    />
-                    <FormControlLabel
-                      value={ApproverSettingMode.MULTIPLE}
-                      control={<Radio />}
-                      label="特定の承認者を複数選択"
-                    />
-                  </RadioGroup>
-                )}
-              />
-            </td>
-          </tr>
-          <ApproverSettingTableRows
-            control={control}
-            watch={watch}
-            staffs={staffs}
-            currentCognitoUserId={cognitoUser?.id}
-            labelCellClassName={LABEL_CELL_CLASS}
-            valueCellClassName={VALUE_CELL_CLASS}
+          <AdminStaffFormHero
+            title={
+              <SectionTitle className="text-xl font-extrabold tracking-[0.01em]">
+                スタッフ作成
+              </SectionTitle>
+            }
+            description="登録するスタッフの情報と承認設定を入力してください。"
           />
-        </tbody>
-      </table>
-    </section>
-  );
-}
 
-function OwnerCheckboxRow({
-  control,
-  setValue,
-}: Pick<FormTableProps, "control" | "setValue">) {
-  return (
-    <tr>
-      <td className={LABEL_CELL_CLASS}>オーナー権限</td>
-      <td className={VALUE_CELL_CLASS}>
-        <Controller
-          name="owner"
-          control={control}
-          render={({ field }) => (
-            <Checkbox
-              checked={Boolean(field.value)}
-              onChange={(e) => {
-                setValue("owner", e.target.checked, { shouldDirty: true });
-                field.onChange(e.target.checked);
-              }}
-            />
-          )}
-        />
-      </td>
-    </tr>
-  );
-}
-
-function DeveloperCheckboxRow({
-  control,
-  setValue,
-}: Pick<FormTableProps, "control" | "setValue">) {
-  return (
-    <tr>
-      <td className={LABEL_CELL_CLASS}>開発者フラグ</td>
-      <td className={VALUE_CELL_CLASS}>
-        <Controller
-          name="developer"
-          control={control}
-          render={({ field }) => (
-            <Checkbox
-              checked={Boolean(field.value)}
-              onChange={(e) => {
-                setValue("developer", e.target.checked, { shouldDirty: true });
-                field.onChange(e.target.checked);
-              }}
-            />
-          )}
-        />
-        <p className="text-sm text-slate-500">
-          開発用の機能を表示するための設定です。
-        </p>
-      </td>
-    </tr>
-  );
-}
-
-function GeneralCreateStaffTabContent({
-  register,
-  control,
-  watch,
-  setValue,
-  shiftGroupOptions,
-}: Pick<
-  FormTableProps,
-  "register" | "control" | "watch" | "setValue" | "shiftGroupOptions"
->) {
-  const isShiftSelected = isShiftWorkType(watch("workType"));
-
-  return (
-    <section className="overflow-x-auto rounded-2xl border border-emerald-100 bg-white/95">
-      <table className="w-full min-w-[860px]">
-        <tbody>
-          <tr>
-            <td className={LABEL_CELL_CLASS}>汎用コード</td>
-            <td className={VALUE_CELL_CLASS}>
-              <AppTextField
-                {...register("sortKey")}
-                size="small"
-                sx={{ width: { xs: "100%", sm: 400 } }}
-                placeholder="例：1、2、3...やZZ001、ZZ002...など"
-              />
-            </td>
-          </tr>
-          <tr>
-            <td className={LABEL_CELL_CLASS}>スタッフ名</td>
-            <td className={VALUE_CELL_CLASS}>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <AppTextField
-                  {...register("familyName")}
-                  size="small"
-                  label="姓"
-                  sx={{ width: { xs: "100%", sm: 200 } }}
-                />
-                <AppTextField
-                  {...register("givenName")}
-                  size="small"
-                  label="名"
-                  sx={{ width: { xs: "100%", sm: 200 } }}
-                />
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td className={LABEL_CELL_CLASS}>メールアドレス</td>
-            <td className={VALUE_CELL_CLASS}>
-              <AppTextField
-                {...register("mailAddress")}
-                type="email"
-                size="small"
-                sx={{ width: { xs: "100%", sm: 400 } }}
-              />
-            </td>
-          </tr>
-          <tr>
-            <td className={LABEL_CELL_CLASS}>権限</td>
-            <td className={VALUE_CELL_CLASS}>
-              <Controller
-                name="role"
-                control={control}
-                render={({ field }) => (
-                  <Autocomplete
-                    {...field}
-                    value={
-                      ROLE_OPTIONS.find(
-                        (option) => String(option.value) === field.value,
-                      ) ?? null
-                    }
-                    options={ROLE_OPTIONS}
-                    getOptionLabel={(option) => option.label}
-                    slotProps={{
-                      popper: { sx: { zIndex: AUTOCOMPLETE_POPUP_Z_INDEX } },
-                    }}
-                    renderInput={(params) => (
-                      <AppTextField
-                        {...params}
-                        size="small"
-                        sx={{ width: { xs: "100%", sm: 400 } }}
+          <AdminStaffFormSurface className="min-h-0 flex-1">
+            <div className="h-full overflow-y-auto">
+              <AppTabs
+                value={tabIndex}
+                onChange={setTabIndex}
+                appearance="underline"
+                panelPadding={0}
+                tabsProps={{ "aria-label": "スタッフ登録タブ" }}
+                items={[
+                  {
+                    value: 0,
+                    label: "一般",
+                    content: (
+                      <GeneralCreateStaffTabContent
+                        shiftGroupOptions={shiftGroupOptions}
                       />
-                    )}
-                    onChange={(_, data) => {
-                      if (!data) return;
-                      setValue("role", data.value, {
-                        shouldDirty: true,
-                        shouldValidate: true,
-                      });
-                      field.onChange(data.value);
-                    }}
-                  />
-                )}
-              />
-            </td>
-          </tr>
-          <tr>
-            <td className={LABEL_CELL_CLASS}>利用開始日</td>
-            <td className={VALUE_CELL_CLASS}>
-              <Controller
-                name="usageStartDate"
-                control={control}
-                render={({ field }) => (
-                  <DatePicker
-                    value={field.value ? dayjs(field.value) : null}
-                    onChange={(v) => {
-                      const next = v ? v.format("YYYY-MM-DD") : null;
-                      setValue("usageStartDate", next, {
-                        shouldDirty: true,
-                        shouldValidate: true,
-                      });
-                      field.onChange(next);
-                    }}
-                    format="YYYY/M/D"
-                    slotProps={{
-                      textField: { onBlur: field.onBlur, size: "small" },
-                      popper: { sx: { zIndex: DATE_PICKER_POPUP_Z_INDEX } },
-                      desktopPaper: {
-                        sx: { zIndex: DATE_PICKER_POPUP_Z_INDEX },
-                      },
-                      mobilePaper: {
-                        sx: { zIndex: DATE_PICKER_POPUP_Z_INDEX },
-                      },
-                    }}
-                  />
-                )}
-              />
-            </td>
-          </tr>
-          <tr>
-            <td className={LABEL_CELL_CLASS}>勤怠管理対象</td>
-            <td className={VALUE_CELL_CLASS}>
-              <Controller
-                name="attendanceManagementEnabled"
-                control={control}
-                render={({ field }) => (
-                  <div className="space-y-1">
-                    <Checkbox
-                      checked={field.value ?? true}
-                      onChange={(e) => {
-                        setValue(
-                          "attendanceManagementEnabled",
-                          e.target.checked,
-                          { shouldDirty: true, shouldValidate: true },
-                        );
-                        field.onChange(e.target.checked);
-                      }}
-                    />
-                    <p className="text-xs text-slate-500">
-                      オフにすると勤怠チェックでエラーとして扱われなくなります
-                    </p>
-                  </div>
-                )}
-              />
-            </td>
-          </tr>
-          <tr>
-            <td className={LABEL_CELL_CLASS}>勤務形態</td>
-            <td className={VALUE_CELL_CLASS}>
-              <Controller
-                name="workType"
-                control={control}
-                render={({ field }) => (
-                  <Autocomplete
-                    {...field}
-                    value={
-                      WORK_TYPE_OPTIONS.find(
-                        (option) => option.value === field.value,
-                      ) ?? null
-                    }
-                    options={WORK_TYPE_OPTIONS}
-                    getOptionLabel={(option) => option.label}
-                    slotProps={{
-                      popper: { sx: { zIndex: AUTOCOMPLETE_POPUP_Z_INDEX } },
-                    }}
-                    renderInput={(params) => (
-                      <AppTextField
-                        {...params}
-                        size="small"
-                        sx={{ width: { xs: "100%", sm: 400 } }}
+                    ),
+                  },
+                  {
+                    value: 1,
+                    label: "ワークフロー",
+                    content: (
+                      <WorkflowSettingsTabContent
+                        cognitoUser={cognitoUser}
+                        staffs={staffs}
                       />
-                    )}
-                    onChange={(_, data) => {
-                      if (!data) return;
-                      setValue("workType", data.value, {
-                        shouldDirty: true,
-                        shouldValidate: true,
-                      });
-                      field.onChange(data.value);
-                    }}
-                  />
-                )}
+                    ),
+                  },
+                  {
+                    value: 2,
+                    label: "オーナー設定",
+                    disabled: !canEditOwnerOnly,
+                    content: <OwnerSettingsTabContent />,
+                  },
+                  {
+                    value: 3,
+                    label: "開発者向け",
+                    disabled: !canEditOwnerOnly,
+                    content: <DeveloperSettingsTabContent />,
+                  },
+                ]}
               />
-            </td>
-          </tr>
-          {isShiftSelected && (
-            <tr>
-              <td className={LABEL_CELL_CLASS}>シフトグループ</td>
-              <td className={VALUE_CELL_CLASS}>
-                {shiftGroupOptions.length === 0 ? (
-                  <p className="text-sm text-slate-500">
-                    利用可能なシフトグループがありません。管理画面の「シフト設定」で登録してください。
-                  </p>
-                ) : (
-                  <Controller
-                    name="shiftGroup"
-                    control={control}
-                    render={({ field }) => {
-                      const selectedOption =
-                        shiftGroupOptions.find(
-                          (option) => option.value === field.value,
-                        ) ?? null;
-                      return (
-                        <Autocomplete
-                          value={selectedOption}
-                          options={shiftGroupOptions}
-                          slotProps={{
-                            popper: {
-                              sx: { zIndex: AUTOCOMPLETE_POPUP_Z_INDEX },
-                            },
-                          }}
-                          onChange={(_, newValue) => {
-                            setValue("shiftGroup", newValue?.value ?? null, {
-                              shouldDirty: true,
-                              shouldValidate: true,
-                            });
-                            field.onChange(newValue?.value ?? null);
-                          }}
-                          isOptionEqualToValue={(option, value) =>
-                            option.value === value.value
-                          }
-                          renderInput={(params) => (
-                            <AppTextField
-                              {...params}
-                              size="small"
-                              sx={{ width: { xs: "100%", sm: 400 } }}
-                              placeholder="所属させるシフトグループを選択"
-                              onBlur={field.onBlur}
-                            />
-                          )}
-                        />
-                      );
-                    }}
-                  />
-                )}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </section>
-  );
-}
-
-function OwnerSettingsTabContent({
-  control,
-  setValue,
-}: Pick<FormTableProps, "control" | "setValue">) {
-  return (
-    <section className="overflow-x-auto rounded-2xl border border-emerald-100 bg-white/95">
-      <table className="w-full min-w-[860px]">
-        <tbody>
-          <OwnerCheckboxRow control={control} setValue={setValue} />
-        </tbody>
-      </table>
-    </section>
-  );
-}
-
-function DeveloperSettingsTabContent({
-  control,
-  setValue,
-}: Pick<FormTableProps, "control" | "setValue">) {
-  return (
-    <section className="overflow-x-auto rounded-2xl border border-emerald-100 bg-white/95">
-      <table className="w-full min-w-[860px]">
-        <tbody>
-          <DeveloperCheckboxRow control={control} setValue={setValue} />
-        </tbody>
-      </table>
-    </section>
+            </div>
+          </AdminStaffFormSurface>
+        </AppDialog>
+      </FormProvider>
+    </>
   );
 }

@@ -1,4 +1,4 @@
-import { findAdminSettingsItemByPath } from "@features/admin/layout/model/adminSettingsNavigation";
+import { findAdminSettingsItemByPath } from "@features/admin/layout";
 import { PageTitle } from "@shared/ui/typography";
 import { memo } from "react";
 import { Outlet, useLocation } from "react-router-dom";

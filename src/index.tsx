@@ -10,12 +10,13 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
 
-import config from "./aws-exports";
+import { resolveAmplifyConfiguration } from "@/shared/api/amplify/configAdapter";
+
 import reportWebVitals from "./reportWebVitals";
 import router from "./router";
 import vocabularies from "./vocabularies";
 
-Amplify.configure(config);
+Amplify.configure(resolveAmplifyConfiguration());
 
 I18n.putVocabularies(vocabularies);
 I18n.setLanguage("ja");

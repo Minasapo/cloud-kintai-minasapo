@@ -11,7 +11,7 @@ type RegisterDashboardProps = {
   configId: string | null;
   announcement: TimeRecorderAnnouncement;
   elapsedWorkInfo: TimeRecorderElapsedWorkInfo;
-  attendanceErrorCount: number;
+  attendanceErrorCount: number | null;
 };
 
 export default function RegisterDashboard({
