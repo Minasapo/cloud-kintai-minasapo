@@ -1,6 +1,7 @@
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import CircularProgress from "@mui/material/CircularProgress";
 import AppButton from "@shared/ui/button/AppButton";
 import dayjs, { Dayjs } from "dayjs";
-import { Loader2, Settings } from "lucide-react";
 import React from "react";
 
 type Props = {
@@ -68,7 +69,7 @@ export const ShiftManagementHeader: React.FC<Props> = ({
           <div className="flex flex-wrap items-center gap-2 ml-2 sm:ml-4">
             {isAutoSaving && (
               <Chip
-                icon={<Loader2 className="h-3 w-3 animate-spin" />}
+                icon={<CircularProgress size={12} thickness={5} />}
                 label="保存中..."
               />
             )}
@@ -100,7 +101,7 @@ export const ShiftManagementHeader: React.FC<Props> = ({
             size="sm"
             onClick={onOpenSettings}
             aria-label="シフト設定を開く"
-            startIcon={<Settings className="h-4 w-4" />}
+            startIcon={<SettingsOutlinedIcon fontSize="small" />}
             className="min-w-0"
           >
             <span>設定</span>

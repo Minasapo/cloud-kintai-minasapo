@@ -57,9 +57,12 @@ jest.mock("@shared/lib/store/notificationSlice", () => ({
 }));
 
 jest.mock("@shared/ui/feedback/useDialogCloseGuard", () => ({
-  useDialogCloseGuard: () => ({
+  useDialogCloseGuard: ({ onClose }: { onClose: () => void }) => ({
     dialog: null,
-    requestClose: (...args: unknown[]) => mockRequestClose(...args),
+    requestClose: (...args: unknown[]) => {
+      mockRequestClose(...args);
+      onClose();
+    },
     closeWithoutGuard: (...args: unknown[]) => mockCloseWithoutGuard(...args),
   }),
 }));
@@ -175,9 +178,7 @@ describe("CreateStaffDialog", () => {
       renderComponent();
       await user.click(screen.getByRole("button", { name: /スタッフ登録/ }));
       // The backdrop is the fixed full-screen div (distinct from the dialog panel)
-      const backdrop = document.querySelector(
-        'div[class*="bg-slate-900"]',
-      ) as HTMLElement;
+      const backdrop = document.querySelector(".MuiBackdrop-root") as HTMLElement;
       expect(backdrop).toBeInTheDocument();
       fireEvent.click(backdrop);
       expect(mockRequestClose).toHaveBeenCalled();
@@ -185,7 +186,7 @@ describe("CreateStaffDialog", () => {
 
     it("ダイアログを再び開くとフォームがリセットされる", async () => {
       const user = userEvent.setup();
-      const { container } = renderComponent();
+      renderComponent();
 
       // Open dialog and type
       await user.click(screen.getByRole("button", { name: /スタッフ登録/ }));
@@ -197,7 +198,6 @@ describe("CreateStaffDialog", () => {
       // Reopen by clicking the open button again
       await user.click(screen.getByRole("button", { name: /スタッフ登録/ }));
       expect(screen.getByRole("textbox", { name: "姓" })).toHaveValue("");
-      void container;
     });
   });
 
@@ -341,13 +341,13 @@ describe("CreateStaffDialog", () => {
   describe("フォームバリデーション", () => {
     it("姓をクリアすると isValid が false になり登録ボタンが無効のままになる", async () => {
       const user = userEvent.setup();
-      const { container } = renderComponent();
+      renderComponent();
       await user.click(screen.getByRole("button", { name: /スタッフ登録/ }));
 
       // Fill all required fields so the button becomes enabled
       await user.type(screen.getByRole("textbox", { name: "姓" }), "テスト");
       await user.type(screen.getByRole("textbox", { name: "名" }), "太郎");
-      const emailInput = container.querySelector(
+      const emailInput = document.querySelector(
         'input[name="mailAddress"]',
       ) as HTMLInputElement;
       await user.type(emailInput, "test@example.com");
@@ -364,13 +364,13 @@ describe("CreateStaffDialog", () => {
 
     it("名をクリアすると isValid が false になり登録ボタンが無効のままになる", async () => {
       const user = userEvent.setup();
-      const { container } = renderComponent();
+      renderComponent();
       await user.click(screen.getByRole("button", { name: /スタッフ登録/ }));
 
       // Fill all required fields
       await user.type(screen.getByRole("textbox", { name: "姓" }), "テスト");
       await user.type(screen.getByRole("textbox", { name: "名" }), "太郎");
-      const emailInput = container.querySelector(
+      const emailInput = document.querySelector(
         'input[name="mailAddress"]',
       ) as HTMLInputElement;
       await user.type(emailInput, "test@example.com");
@@ -387,13 +387,13 @@ describe("CreateStaffDialog", () => {
 
     it("無効なメールアドレスでは登録ボタンが無効のままになる", async () => {
       const user = userEvent.setup();
-      const { container } = renderComponent();
+      renderComponent();
       await user.click(screen.getByRole("button", { name: /スタッフ登録/ }));
 
       // Fill name fields (valid) but give an invalid email
       await user.type(screen.getByRole("textbox", { name: "姓" }), "テスト");
       await user.type(screen.getByRole("textbox", { name: "名" }), "太郎");
-      const emailInput = container.querySelector(
+      const emailInput = document.querySelector(
         'input[name="mailAddress"]',
       ) as HTMLInputElement;
       await user.type(emailInput, "not-an-email");
@@ -406,12 +406,12 @@ describe("CreateStaffDialog", () => {
 
     it("必須フィールドを入力すると登録ボタンが有効になる", async () => {
       const user = userEvent.setup();
-      const { container } = renderComponent();
+      renderComponent();
       await user.click(screen.getByRole("button", { name: /スタッフ登録/ }));
 
       await user.type(screen.getByRole("textbox", { name: "姓" }), "テスト");
       await user.type(screen.getByRole("textbox", { name: "名" }), "太郎");
-      const emailInput = container.querySelector(
+      const emailInput = document.querySelector(
         'input[name="mailAddress"]',
       ) as HTMLInputElement;
       await user.type(emailInput, "test@example.com");
@@ -520,18 +520,18 @@ describe("CreateStaffDialog", () => {
   describe("フォーム送信", () => {
     async function openAndFill() {
       const user = userEvent.setup();
-      const { container } = renderComponent();
+      renderComponent();
       await user.click(screen.getByRole("button", { name: /スタッフ登録/ }));
       await user.type(screen.getByRole("textbox", { name: "姓" }), "テスト");
       await user.type(screen.getByRole("textbox", { name: "名" }), "太郎");
-      const emailInput = container.querySelector(
+      const emailInput = document.querySelector(
         'input[name="mailAddress"]',
       ) as HTMLInputElement;
       await user.type(emailInput, "test@example.com");
       await waitFor(() => {
         expect(screen.getByRole("button", { name: "登録" })).not.toBeDisabled();
       });
-      return { user, container };
+      return { user };
     }
 
     it("正常なスタッフ作成フロー: すべての処理が完了し成功通知が表示される", async () => {

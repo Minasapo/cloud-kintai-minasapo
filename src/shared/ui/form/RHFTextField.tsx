@@ -1,9 +1,11 @@
+import { designTokenVar } from "@shared/designSystem";
 import type {
   CSSProperties,
   InputHTMLAttributes,
   ReactNode,
   TextareaHTMLAttributes,
 } from "react";
+import { useId } from "react";
 import type {
   ControllerRenderProps,
   FieldValues,
@@ -40,12 +42,56 @@ type RHFTextFieldProps<TFieldValues extends FieldValues> = {
   >;
 
 const inputBaseClassName =
-  "w-full rounded-md border bg-white text-slate-900 outline-none transition disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500";
+  "w-full rounded-[var(--rhf-input-radius)] border bg-[var(--rhf-input-surface)] text-[color:var(--rhf-input-text)] outline-none transition disabled:cursor-not-allowed disabled:bg-[var(--rhf-disabled-surface)] disabled:text-[color:var(--rhf-disabled-text)]";
 
 const inputSizeClassName = {
   small: "min-h-9 px-3 py-2 text-sm leading-5",
   medium: "min-h-10 px-3 py-2.5 text-base leading-6",
 } as const;
+
+const formControlVars: CSSProperties & Record<`--${string}`, string> = {
+  "--rhf-input-radius": designTokenVar("radius.md", "4px"),
+  "--rhf-input-surface": designTokenVar(
+    "component.formControl.surface",
+    "#FFFFFF",
+  ),
+  "--rhf-input-text": designTokenVar(
+    "component.formControl.textColor",
+    "#1E2A25",
+  ),
+  "--rhf-input-border": designTokenVar(
+    "component.formControl.borderColor",
+    "#C3CFC7",
+  ),
+  "--rhf-input-hover-border": designTokenVar(
+    "component.formControl.hoverBorderColor",
+    "#A0B1A7",
+  ),
+  "--rhf-input-focus-border": designTokenVar(
+    "component.formControl.focusBorderColor",
+    "#44C3D2",
+  ),
+  "--rhf-input-focus-ring": designTokenVar(
+    "component.formControl.focusRingColor",
+    "rgba(68, 195, 210, 0.25)",
+  ),
+  "--rhf-disabled-surface": designTokenVar(
+    "component.formControl.disabledSurface",
+    "#EDF1EF",
+  ),
+  "--rhf-disabled-text": designTokenVar(
+    "component.formControl.disabledTextColor",
+    "#7D9288",
+  ),
+  "--rhf-error-border": designTokenVar(
+    "component.formControl.errorBorderColor",
+    "#D7443E",
+  ),
+  "--rhf-error-ring": designTokenVar(
+    "component.formControl.errorRingColor",
+    "rgba(215, 68, 62, 0.2)",
+  ),
+};
 
 const RHFTextField = <TFieldValues extends FieldValues>({
   name,
@@ -69,6 +115,7 @@ const RHFTextField = <TFieldValues extends FieldValues>({
   type,
   ...rest
 }: RHFTextFieldProps<TFieldValues>) => {
+  const inputId = useId();
   const containerStyle = { ...sx, ...style };
 
   const renderInput = (
@@ -80,8 +127,8 @@ const RHFTextField = <TFieldValues extends FieldValues>({
       inputBaseClassName,
       inputSizeClassName[size],
       hasError
-        ? "border-rose-500 focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
-        : "border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200",
+        ? "border-[var(--rhf-error-border)] focus:border-[var(--rhf-error-border)] focus:ring-2 focus:ring-[var(--rhf-error-ring)]"
+        : "border-[var(--rhf-input-border)] hover:border-[var(--rhf-input-hover-border)] focus:border-[var(--rhf-input-focus-border)] focus:ring-2 focus:ring-[var(--rhf-input-focus-ring)]",
       className,
     ]
       .filter(Boolean)
@@ -92,6 +139,7 @@ const RHFTextField = <TFieldValues extends FieldValues>({
         {multiline ? (
           <textarea
             {...rest}
+            id={inputId}
             name={field.name}
             value={
               (field.value as string | number | readonly string[] | undefined) ??
@@ -109,6 +157,7 @@ const RHFTextField = <TFieldValues extends FieldValues>({
           <input
             {...rest}
             {...inputProps}
+            id={inputId}
             name={field.name}
             value={
               (field.value as string | number | readonly string[] | undefined) ??
@@ -126,7 +175,7 @@ const RHFTextField = <TFieldValues extends FieldValues>({
 
         {(errorMessage ?? helperText) ? (
           <p
-            className={`m-0 text-xs leading-5 ${hasError ? "text-rose-600" : "text-slate-500"}`}
+            className={`m-0 text-xs leading-5 ${hasError ? "text-[color:var(--rhf-error-border)]" : "text-[color:var(--rhf-disabled-text)]"}`}
           >
             {errorMessage ?? helperText}
           </p>
@@ -138,12 +187,15 @@ const RHFTextField = <TFieldValues extends FieldValues>({
   return (
     <div
       className={[fullWidth ? "w-full" : "", "space-y-1"].filter(Boolean).join(" ")}
-      style={containerStyle}
+      style={{ ...formControlVars, ...containerStyle }}
     >
       {label ? (
-        <label className="block text-sm font-medium text-slate-700">
+        <label
+          htmlFor={inputId}
+          className="block text-sm font-medium text-[color:var(--rhf-input-text)]"
+        >
           {label}
-          {required ? <span className="ml-1 text-rose-600">*</span> : null}
+          {required ? <span className="ml-1 text-[color:var(--rhf-error-border)]">*</span> : null}
         </label>
       ) : null}
       <Controller

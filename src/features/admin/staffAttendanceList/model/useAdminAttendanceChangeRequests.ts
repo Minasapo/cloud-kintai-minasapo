@@ -132,6 +132,111 @@ export const useAdminAttendanceChangeRequests = ({
       ),
     );
   }, [pendingAttendances, bulkApproving]);
+  const handleApproveQuickView = useCallback(async () => {
+    if (!quickViewAttendance || !quickViewChangeRequest || !staffForMail) {
+      return;
+    }
+
+    try {
+      const updatedAttendance = await handleApproveChangeRequest(
+        quickViewAttendance,
+        (input: UpdateAttendanceMutationArg) => updateAttendance(input),
+        undefined,
+      );
+
+      try {
+        await new GenericMailSender(staffForMail, updatedAttendance)
+          .approveChangeRequest(undefined)
+          .catch((mailError: unknown) => {
+            const message =
+              mailError instanceof Error
+                ? mailError.message
+                : String(mailError);
+            logger.error("Failed to send approval notification mail:", message);
+          });
+      } catch (mailError) {
+        logger.error("Failed to send approval notification mail:", mailError);
+      }
+
+      dispatch(
+        pushNotification({
+          tone: "success",
+          message: "勤怠情報の変更リクエストを承認しました",
+          description: updatedAttendance.workDate
+            ? `${updatedAttendance.workDate} の勤怠情報の変更リクエストが承認されました`
+            : undefined,
+        }),
+      );
+      handleCloseQuickView();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      logger.error("Quick view approve failed:", message);
+      dispatch(
+        pushNotification({
+          tone: "error",
+          message: MESSAGE_CODE.E04006,
+        }),
+      );
+    }
+  }, [
+    dispatch,
+    handleCloseQuickView,
+    quickViewAttendance,
+    quickViewChangeRequest,
+    staffForMail,
+    updateAttendance,
+  ]);
+  const handleRejectQuickView = useCallback(async () => {
+    if (!quickViewAttendance || !quickViewChangeRequest || !staffForMail) {
+      return;
+    }
+
+    try {
+      const updatedAttendance = await handleRejectChangeRequest(
+        quickViewAttendance,
+        (input: UpdateAttendanceMutationArg) => updateAttendance(input),
+        undefined,
+      );
+
+      try {
+        await new GenericMailSender(staffForMail, updatedAttendance)
+          .rejectChangeRequest(undefined)
+          .catch((mailError: unknown) => {
+            const message =
+              mailError instanceof Error
+                ? mailError.message
+                : String(mailError);
+            logger.error("Failed to send rejection notification mail:", message);
+          });
+      } catch (mailError) {
+        logger.error("Failed to send rejection notification mail:", mailError);
+      }
+
+      dispatch(
+        pushNotification({
+          tone: "success",
+          message: MESSAGE_CODE.S04007,
+        }),
+      );
+      handleCloseQuickView();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      logger.error("Quick view reject failed:", message);
+      dispatch(
+        pushNotification({
+          tone: "error",
+          message: MESSAGE_CODE.E04007,
+        }),
+      );
+    }
+  }, [
+    dispatch,
+    handleCloseQuickView,
+    quickViewAttendance,
+    quickViewChangeRequest,
+    staffForMail,
+    updateAttendance,
+  ]);
   const handleBulkApprove = useCallback(async () => {
     if (
       selectedAttendanceIds.length === 0 ||
@@ -305,6 +410,8 @@ export const useAdminAttendanceChangeRequests = ({
         quickViewOpen,
         handleOpenQuickView,
         handleCloseQuickView,
+        handleApproveQuickView,
+        handleRejectQuickView,
         canOpenPreviousQuickView,
         canOpenNextQuickView,
         handleOpenPreviousQuickView,
@@ -324,6 +431,8 @@ export const useAdminAttendanceChangeRequests = ({
       quickViewOpen,
       handleOpenQuickView,
       handleCloseQuickView,
+      handleApproveQuickView,
+      handleRejectQuickView,
       canOpenPreviousQuickView,
       canOpenNextQuickView,
       handleOpenPreviousQuickView,

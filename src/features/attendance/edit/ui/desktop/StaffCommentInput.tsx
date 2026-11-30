@@ -1,8 +1,9 @@
 import { AppConfigContext } from "@entities/app-config/model/AppConfigContext";
 import { AttendanceEditContext } from "@features/attendance/edit/model/AttendanceEditProvider";
 import { AttendanceEditInputs } from "@features/attendance/edit/model/common";
+import Chip from "@mui/material/Chip";
 import { AppTextField } from "@shared/ui/form";
-import { useContext, useMemo } from "react";
+import { type Ref, useContext, useMemo } from "react";
 import { UseFormRegister, UseFormSetValue } from "react-hook-form";
 
 export default function StaffCommentInput({
@@ -18,8 +19,17 @@ export default function StaffCommentInput({
     () => getReasons().filter((reason) => reason.enabled),
     [getReasons],
   );
-  const { ref: staffCommentInputRef, ...staffCommentRegister } =
-    register("staffComment");
+  const registration = register?.("staffComment");
+  const staffCommentInputRef =
+    registration && "ref" in registration
+      ? (registration.ref as Ref<HTMLInputElement | HTMLTextAreaElement>)
+      : undefined;
+  const staffCommentRegister =
+    registration && typeof registration === "object"
+      ? Object.fromEntries(
+          Object.entries(registration).filter(([key]) => key !== "ref"),
+        )
+      : {};
 
   return (
     <div className="flex flex-col gap-3 md:flex-row md:items-start">
@@ -40,18 +50,22 @@ export default function StaffCommentInput({
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="text-sm text-slate-600">クイック入力：</span>
           {reasons.map((reason, index) => (
-            <button
+            <Chip
               key={index}
               data-testid={`staff-comment-reason-chip-${index}`}
-              type="button"
+              label={reason.reason}
+              size="small"
+              variant="outlined"
+              color="success"
               disabled={changeRequests.length > 0}
-              className="rounded-full border border-emerald-300 bg-white px-3 py-1.5 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"
               onClick={() =>
                 setValue("staffComment", reason.reason, { shouldDirty: true })
               }
-            >
-              {reason.reason}
-            </button>
+              sx={{
+                borderRadius: "9999px",
+                fontWeight: 500,
+              }}
+            />
           ))}
         </div>
       </div>

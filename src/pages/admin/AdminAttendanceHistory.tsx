@@ -1,6 +1,6 @@
 import { useGetAttendanceByStaffAndDateQuery } from "@entities/attendance/api/attendanceApi";
 import { AttendanceDate } from "@entities/attendance/lib/AttendanceDate";
-import AttendanceOperationLogHistory from "@features/attendance/edit/ui/AttendanceOperationLogHistory";
+import { AttendanceOperationLogHistory } from "@features/attendance/edit";
 import { PageContent } from "@shared/ui/layout";
 import { PageTitle } from "@shared/ui/typography";
 import dayjs from "dayjs";

@@ -1,3 +1,5 @@
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
 import type { ReactNode } from "react";
 
 export type InlineAlertProps = {
@@ -9,11 +11,14 @@ export type InlineAlertProps = {
   title?: string;
 };
 
-const toneClassName: Record<InlineAlertProps["tone"], string> = {
-  info: "border-sky-500/15 bg-sky-50/90 text-sky-950",
-  warning: "border-amber-500/20 bg-amber-50/90 text-amber-950",
-  error: "border-rose-500/20 bg-rose-50/90 text-rose-950",
-  success: "border-emerald-500/20 bg-emerald-50/90 text-emerald-950",
+const severityMap: Record<
+  InlineAlertProps["tone"],
+  "info" | "warning" | "error" | "success"
+> = {
+  info: "info",
+  warning: "warning",
+  error: "error",
+  success: "success",
 };
 
 export const InlineAlert = ({
@@ -24,22 +29,20 @@ export const InlineAlert = ({
   onClose,
   title,
 }: InlineAlertProps) => (
-  <div
-    className={`flex items-start gap-3 rounded-[18px] border px-4 py-3 ${toneClassName[tone]} ${className ?? ""}`}
+  <Alert
+    severity={severityMap[tone]}
+    icon={icon}
+    onClose={onClose ? () => onClose() : undefined}
+    closeText={onClose ? "閉じる" : undefined}
+    className={className}
+    sx={{
+      borderRadius: 2,
+      alignItems: "flex-start",
+    }}
   >
-    {icon ? <div className="mt-0.5 shrink-0">{icon}</div> : null}
-    <div className="min-w-0 flex-1 text-sm leading-6">
-      {title ? <div className="font-semibold">{title}</div> : null}
-      <div className={title ? "mt-1" : undefined}>{children}</div>
-    </div>
-    {onClose ? (
-      <button
-        type="button"
-        onClick={onClose}
-        className="shrink-0 rounded-full px-2 py-1 text-xs font-medium text-current/70 transition hover:bg-black/5 hover:text-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/20"
-      >
-        閉じる
-      </button>
+    {title ? (
+      <AlertTitle sx={{ fontWeight: 700, margin: 0 }}>{title}</AlertTitle>
     ) : null}
-  </div>
+    {children}
+  </Alert>
 );

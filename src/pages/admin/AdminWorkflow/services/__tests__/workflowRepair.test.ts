@@ -1,9 +1,11 @@
 import {
   ApprovalStatus,
+  UpdateWorkflowInput,
   WorkflowStatus,
 } from "@shared/api/graphql/types";
 import { createMockWorkflow } from "@shared/test-utils";
 
+import { diagnoseWorkflowData } from "../workflowDataDiagnostics";
 import { buildWorkflowRepairPlan } from "../workflowRepair";
 
 describe("buildWorkflowRepairPlan", () => {
@@ -40,7 +42,7 @@ describe("buildWorkflowRepairPlan", () => {
     expect(plan).not.toBeNull();
     expect(plan?.actionLabel).toBe("データを自動修復");
     expect(plan?.input.status).toBe(WorkflowStatus.REJECTED);
-    expect(plan?.input.nextApprovalStepIndex).toBeUndefined();
+    expect(plan?.input.nextApprovalStepIndex).toBeNull();
     expect(plan?.input.rejectedStaffIds).toEqual(["staff-2"]);
     expect(plan?.input.approvedStaffIds).toEqual(["staff-1"]);
     expect(plan?.input.finalDecisionTimestamp).toBe("2026-06-20T11:00:00.000Z");
@@ -49,6 +51,54 @@ describe("buildWorkflowRepairPlan", () => {
     );
     expect(plan?.repairDetails.length).toBeGreaterThan(0);
   });
+
+  it.each([
+    [WorkflowStatus.APPROVED, ApprovalStatus.APPROVED],
+    [WorkflowStatus.REJECTED, ApprovalStatus.REJECTED],
+  ])(
+    "%sで次ステップ番号だけが残る場合、送信後の修復結果から警告が消えること",
+    (status, decisionStatus) => {
+      const workflow = createMockWorkflow({
+        status,
+        approvedStaffIds:
+          status === WorkflowStatus.APPROVED ? ["staff-1"] : [],
+        rejectedStaffIds:
+          status === WorkflowStatus.REJECTED ? ["staff-1"] : [],
+        nextApprovalStepIndex: 0,
+        finalDecisionTimestamp: "2026-06-20T10:00:00.000Z",
+        approvalSteps: [
+          {
+            __typename: "ApprovalStep",
+            id: "step-1",
+            approverStaffId: "staff-1",
+            decisionStatus,
+            approverComment: null,
+            decisionTimestamp: "2026-06-20T10:00:00.000Z",
+            stepOrder: 0,
+          },
+        ],
+        assignedApproverStaffIds: ["staff-1"],
+      });
+      const plan = buildWorkflowRepairPlan(workflow);
+      if (!plan) {
+        throw new Error("修復プランが生成されませんでした");
+      }
+
+      const serializedInput: UpdateWorkflowInput = JSON.parse(
+        JSON.stringify(plan.input)
+      );
+      expect(serializedInput).toHaveProperty("nextApprovalStepIndex", null);
+      const repairedWorkflow = {
+        ...workflow,
+        nextApprovalStepIndex:
+          serializedInput.nextApprovalStepIndex === undefined
+            ? workflow.nextApprovalStepIndex
+            : serializedInput.nextApprovalStepIndex,
+      };
+      expect(diagnoseWorkflowData(repairedWorkflow).issue).toBe("none");
+      expect(buildWorkflowRepairPlan(repairedWorkflow)).toBeNull();
+    }
+  );
 
   it("missing_both では ADMINS を使って承認チェーンを再構築する", () => {
     const workflow = createMockWorkflow({

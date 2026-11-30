@@ -1,4 +1,4 @@
-import { buildResubmissionApprovalResetInput } from "@features/workflow/lib/workflowResubmission";
+import { buildResubmissionApprovalResetInput } from "@features/workflow/lib";
 import {
   ApprovalStatus,
   GetWorkflowQuery,
@@ -68,7 +68,7 @@ const buildFinalStatusRepairPlan = (workflow: WorkflowData): WorkflowRepairPlan 
       approvedStaffIds,
       rejectedStaffIds,
       finalDecisionTimestamp: deriveLatestDecisionTimestamp(workflow),
-      nextApprovalStepIndex: undefined,
+      nextApprovalStepIndex: null,
       comments: [
         ...mapCommentsToInputs(workflow.comments),
         createSystemComment("データを自動修復しました"),

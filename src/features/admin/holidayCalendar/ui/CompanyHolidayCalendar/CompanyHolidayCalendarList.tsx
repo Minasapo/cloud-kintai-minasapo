@@ -1,7 +1,6 @@
 import { useAppDispatchV2 } from "@app/hooks";
 import { AttendanceDate } from "@entities/attendance/lib/AttendanceDate";
 import {
-  type UpdateCompanyHolidayCalendarPayload,
   useBulkCreateCompanyHolidayCalendarsMutation,
   useCreateCompanyHolidayCalendarMutation,
   useDeleteCompanyHolidayCalendarMutation,
@@ -12,10 +11,6 @@ import { useHolidayCalendarList } from "@features/admin/holidayCalendar/model/us
 import CreatedAtTableCell from "@features/admin/holidayCalendar/ui/components/CreatedAtTableCell";
 import HolidayCalendarListScaffold from "@features/admin/holidayCalendar/ui/components/HolidayCalendarListScaffold";
 import { TableCell } from "@mui/material";
-import {
-  buildVersionOrUpdatedAtCondition,
-  getNextVersion,
-} from "@shared/api/graphql/concurrency";
 import { CompanyHolidayCalendar } from "@shared/api/graphql/types";
 import { createLogger } from "@shared/lib/logger";
 import { CompanyHolidayCalendarMessage } from "@shared/lib/message/CompanyHolidayCalendarMessage";
@@ -31,13 +26,14 @@ import * as MESSAGE_CODE from "@/errors";
 
 import { ExcelFilePicker } from "../HolidayCalendar/ExcelFilePicker";
 import AddCompanyHolidayCalendar from "./AddCompanyHolidayCalendar";
+import {
+  buildCompanyHolidayCalendarUpdatePayload,
+  companyHolidayCalendarConfig,
+} from "./companyHolidayCalendarConfig";
 import CompanyHolidayCalendarCopy from "./CompanyHolidayCalendarCopy";
 import CompanyHolidayCalendarEdit from "./CompanyHolidayCalendarEdit";
 
-const logger = createLogger("CompanyHolidayCalendarList");
-
-const YEAR_RANGE = 5;
-const YEAR_OFFSET = 4;
+const logger = createLogger(companyHolidayCalendarConfig.loggerName);
 
 export default function CompanyHolidayCalendarList() {
   const dispatch = useAppDispatchV2();
@@ -66,15 +62,9 @@ export default function CompanyHolidayCalendarList() {
 
   const updateCompanyHolidayCalendar = useCallback(
     async (input: CompanyHolidayCalendar) =>
-      updateCompanyHolidayCalendarMutation({
-        input: {
-          id: input.id,
-          holidayDate: input.holidayDate,
-          name: input.name,
-          version: getNextVersion(input.version),
-        },
-        condition: buildVersionOrUpdatedAtCondition(input.version, input.updatedAt),
-      } satisfies UpdateCompanyHolidayCalendarPayload).unwrap(),
+      updateCompanyHolidayCalendarMutation(
+        buildCompanyHolidayCalendarUpdatePayload(input),
+      ).unwrap(),
     [updateCompanyHolidayCalendarMutation],
   );
 
@@ -123,9 +113,9 @@ export default function CompanyHolidayCalendarList() {
     handleChangeRowsPerPage,
     clearFilters,
   } = useHolidayCalendarList<CompanyHolidayCalendar>(companyHolidayCalendars, {
-    initialRowsPerPage: 20,
-    yearRange: YEAR_RANGE,
-    yearOffset: YEAR_OFFSET,
+    initialRowsPerPage: companyHolidayCalendarConfig.initialRowsPerPage,
+    yearRange: companyHolidayCalendarConfig.yearRange,
+    yearOffset: companyHolidayCalendarConfig.yearOffset,
   });
 
   const deleteMessage = useMemo(() => {
@@ -214,8 +204,8 @@ export default function CompanyHolidayCalendarList() {
       onClearFilters={clearFilters}
       onPageChange={handleChangePage}
       onRowsPerPageChange={handleChangeRowsPerPage}
-      nameFilterLabel="休日名で検索"
-      filterIdPrefix="company"
+      nameFilterLabel={companyHolidayCalendarConfig.nameFilterLabel}
+      filterIdPrefix={companyHolidayCalendarConfig.filterIdPrefix}
       getRowKey={(holidayCalendar, index) => holidayCalendar.id ?? index}
       renderActionButtons={(holidayCalendar) => (
         <>

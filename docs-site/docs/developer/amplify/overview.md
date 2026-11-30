@@ -10,7 +10,7 @@ description: このリポジトリで Amplify が担う役割と、フロント�
 
 ## このリポジトリで Amplify が担うもの
 
-このリポジトリでは、Amplify をバックエンド構成の土台として利用しています。
+このリポジトリでは、Amplify Gen 2 をバックエンド構成の土台として利用しています。
 
 - `Auth (Cognito)`: ログイン、セッション取得、ユーザー認証
 - `GraphQL API (AppSync)`: 業務データの参照・更新・購読
@@ -19,13 +19,13 @@ description: このリポジトリで Amplify が担う役割と、フロント�
 - `Storage`: ファイル保存先
 - `Hosting`: ビルド済みフロントエンドの配信設定
 
-Amplify のバックエンド定義は `amplify/` 配下にあります。
+Amplify Gen 2 のバックエンド定義は `amplify/backend.ts` と、そこから読み込む `amplify/` 配下の各 `resource.ts` にあります。環境ごとの値はデプロイプロファイル（`amplify/deployments/profiles.mjs`）で管理します。
 
 ## フロントエンドとの主な接点
 
 Amplify は主に次の入口からフロントエンドに接続されています。
 
-- `src/index.tsx`: `Amplify.configure(config)` でアプリ全体を初期化する
+- `src/index.tsx`: `Amplify.configure(config)` でアプリ全体を初期化する（設定は `.amplify/gen2-frontend/` に生成した Gen 2 outputs 由来）
 - `src/pages/Login/Login.tsx`: `Authenticator` と `signIn` で認証 UI とログインを扱う
 - `src/shared/api/amplify/graphqlClient.ts`: AppSync 向け GraphQL クライアントの入口
 - `src/shared/api/amplify/adminQueriesClient.ts`: `AdminQueries` REST API の入口
@@ -57,4 +57,5 @@ Amplify は主に次の入口からフロントエンドに接続されていま
 
 - [セットアップとアクセス](/docs/developer/amplify/setup-and-access)
 - [変更フロー](/docs/developer/amplify/change-workflow)
+- [Gen 1 からの移行](/docs/developer/amplify/gen1-to-gen2-migration)
 - [セットアップ](/docs/developer/getting-started/setup)

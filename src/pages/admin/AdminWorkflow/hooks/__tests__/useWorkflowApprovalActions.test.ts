@@ -182,7 +182,137 @@ describe("useWorkflowApprovalActions", () => {
     expect(notifyError).not.toHaveBeenCalled();
     expect(confirmSpy).not.toHaveBeenCalled();
     expect(succeeded).toBe(true);
+    expect(
+      JSON.parse(JSON.stringify(updateWorkflow.mock.calls[0][0]))
+    ).toMatchObject({
+      status: WorkflowStatus.REJECTED,
+      nextApprovalStepIndex: null,
+    });
   });
+
+  it.each([
+    {
+      label: "単一ステップの最終承認",
+      mode: ApproverMultipleMode.ORDER,
+      decisions: [ApprovalStatus.PENDING],
+      currentIndex: 0,
+      expectedIndex: null,
+      expectedStatus: WorkflowStatus.APPROVED,
+    },
+    {
+      label: "順次承認の最終ステップ",
+      mode: ApproverMultipleMode.ORDER,
+      decisions: [ApprovalStatus.APPROVED, ApprovalStatus.PENDING],
+      currentIndex: 1,
+      expectedIndex: null,
+      expectedStatus: WorkflowStatus.APPROVED,
+    },
+    {
+      label: "いずれか一人の承認で確定",
+      mode: ApproverMultipleMode.ANY,
+      decisions: [ApprovalStatus.PENDING, ApprovalStatus.PENDING],
+      currentIndex: 0,
+      expectedIndex: null,
+      expectedStatus: WorkflowStatus.APPROVED,
+    },
+    {
+      label: "順次承認の途中ステップ",
+      mode: ApproverMultipleMode.ORDER,
+      decisions: [ApprovalStatus.PENDING, ApprovalStatus.PENDING],
+      currentIndex: 0,
+      expectedIndex: 1,
+      expectedStatus: WorkflowStatus.PENDING,
+    },
+  ])(
+    "$labelの場合、送信する次ステップ番号を$expectedIndexにすること",
+    async ({
+      mode,
+      decisions,
+      currentIndex,
+      expectedIndex,
+      expectedStatus,
+    }) => {
+      const approvalSteps = decisions.map((decisionStatus, index) => ({
+        __typename: "ApprovalStep" as const,
+        id: `step-${index}`,
+        approverStaffId:
+          index === currentIndex ? staffs[0].id : `other-approver-${index}`,
+        decisionStatus,
+        approverComment: null,
+        decisionTimestamp:
+          decisionStatus === ApprovalStatus.APPROVED
+            ? "2026-02-01T10:00:00.000Z"
+            : null,
+        stepOrder: index,
+      }));
+      const workflow = createWorkflow({
+        approvalSteps,
+        assignedApproverStaffIds: approvalSteps.map(
+          (step) => step.approverStaffId
+        ),
+        approvedStaffIds: approvalSteps
+          .filter((step) => step.decisionStatus === ApprovalStatus.APPROVED)
+          .map((step) => step.approverStaffId),
+        nextApprovalStepIndex: currentIndex,
+        submitterApproverMultipleMode: mode,
+      });
+      updateWorkflow.mockResolvedValue(
+        createWorkflow({
+          status: expectedStatus,
+          nextApprovalStepIndex: expectedIndex,
+        })
+      );
+      const { result } = renderHook(() =>
+        useWorkflowApprovalActions({
+          workflow,
+          cognitoUser: { id: "cognito-approver-id" },
+          staffs,
+          updateWorkflow,
+          setWorkflow,
+          notifySuccess,
+          notifyError,
+          getStartTime: () => dayjs("2026-02-01T09:00:00"),
+          getEndTime: () => dayjs("2026-02-01T18:00:00"),
+          getLunchRestStartTime: () => dayjs("2026-02-01T12:00:00"),
+          getLunchRestEndTime: () => dayjs("2026-02-01T13:00:00"),
+          getAttendanceByStaffAndDate,
+          createAttendance,
+          updateAttendance,
+        })
+      );
+
+      await act(async () => {
+        expect(await result.current.handleApprove()).toBe(true);
+      });
+
+      expect(updateWorkflow).toHaveBeenCalledTimes(1);
+      const input = updateWorkflow.mock.calls[0][0];
+      expect(JSON.parse(JSON.stringify(input))).toMatchObject({
+        status: expectedStatus,
+        nextApprovalStepIndex: expectedIndex,
+        approvalSteps: [
+          ...approvalSteps.slice(0, currentIndex).map((step) =>
+            expect.objectContaining({
+              id: step.id,
+              decisionStatus: step.decisionStatus,
+            })
+          ),
+          expect.objectContaining({
+            id: approvalSteps[currentIndex].id,
+            approverStaffId: staffs[0].id,
+            decisionStatus: ApprovalStatus.APPROVED,
+          }),
+          ...approvalSteps.slice(currentIndex + 1).map((step) =>
+            expect.objectContaining({
+              id: step.id,
+              decisionStatus: step.decisionStatus,
+            })
+          ),
+        ],
+      });
+      expect(notifyError).not.toHaveBeenCalled();
+    }
+  );
 
   it("PENDING でも却下可能ステップがない場合は却下せずエラー通知する", async () => {
     const workflow = createWorkflow({
@@ -442,6 +572,10 @@ describe("useWorkflowApprovalActions", () => {
 
     const updateInput = updateWorkflow.mock.calls[0][0] as UpdateWorkflowInput;
     expect(updateInput.status).toBe(WorkflowStatus.REJECTED);
+    expect(JSON.parse(JSON.stringify(updateInput))).toHaveProperty(
+      "nextApprovalStepIndex",
+      null
+    );
     expect(
       updateInput.comments?.some(
         (c) =>

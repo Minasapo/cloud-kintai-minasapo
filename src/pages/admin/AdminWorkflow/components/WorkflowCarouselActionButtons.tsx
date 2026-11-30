@@ -28,8 +28,8 @@ export default function WorkflowCarouselActionButtons({
   isApproveDisabled,
   isRejectDisabled,
 }: WorkflowCarouselActionButtonsProps) {
-  const [approveKey, setApproveKey] = useState("approve-only");
-  const [rejectKey, setRejectKey] = useState("reject-only");
+  const [approveKey, setApproveKey] = useState("approve-and-next");
+  const [rejectKey, setRejectKey] = useState("reject-and-next");
 
   const handleApprovePrimary = () => {
     if (approveKey === "approve-only") {

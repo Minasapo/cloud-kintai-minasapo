@@ -16,7 +16,6 @@ type UseAttendanceEditorActionsProps = {
   attendance: Attendance | null;
   staff: StaffType | null | undefined;
   currentUserId?: string | null;
-  enabledSendMail: boolean;
   targetStaffId?: string;
   targetWorkDate?: string;
   getStartTime: () => Dayjs;
@@ -49,7 +48,6 @@ export function useAttendanceEditorActions({
   attendance,
   staff,
   currentUserId,
-  enabledSendMail,
   targetStaffId,
   targetWorkDate,
   getStartTime,
@@ -102,7 +100,6 @@ export function useAttendanceEditorActions({
     attendance,
     staff,
     currentUserId,
-    enabledSendMail,
     handleUpdateAttendance,
     handleCreateAttendance,
     targetStaffId,

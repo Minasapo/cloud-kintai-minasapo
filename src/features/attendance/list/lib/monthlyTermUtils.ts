@@ -14,6 +14,37 @@ export type MonthTerm = {
   color: string;
 };
 
+type ResolveTermForDayParams = {
+  date: Dayjs;
+  monthlyTerms: MonthTerm[];
+  allowTermHighlight: boolean;
+};
+
+export const resolveTermForDay = ({
+  date,
+  monthlyTerms,
+  allowTermHighlight,
+}: ResolveTermForDayParams) => {
+  const termsForDay = monthlyTerms.filter(
+    (term) =>
+      !date.isBefore(term.start, "day") && !date.isAfter(term.end, "day"),
+  );
+
+  if (!allowTermHighlight) {
+    return {
+      termsForDay,
+      primaryTerm: undefined,
+      hasOverlap: false,
+    };
+  }
+
+  return {
+    termsForDay,
+    primaryTerm: termsForDay[0],
+    hasOverlap: termsForDay.length > 1,
+  };
+};
+
 /**
  * モバイル向けのラベルフォーマット
  */

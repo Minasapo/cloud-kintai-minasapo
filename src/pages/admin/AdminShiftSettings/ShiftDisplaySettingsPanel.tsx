@@ -1,8 +1,5 @@
 import type { ShiftDisplayMode } from "@entities/app-config/model/useAppConfig";
-import {
-  SettingsAlert,
-  SettingsButton,
-} from "@features/admin/layout/ui/SettingsPrimitives";
+import { SettingsAlert, SettingsButton } from "@features/admin/layout";
 import ShiftDisplayModeButtonGroup from "@features/admin-config-shift/ShiftDisplayModeButtonGroup";
 import { SubsectionTitle } from "@shared/ui/typography";
 

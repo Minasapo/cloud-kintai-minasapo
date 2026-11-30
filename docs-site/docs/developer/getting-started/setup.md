@@ -12,7 +12,7 @@ description: 開発開始時に必要な Node.js、依存パッケージ、Playw
 
 ## 前提
 
-- Node.js 22 以上（`.nvmrc` に記載のバージョン）
+- Node.js 24 系 LTS（`.nvmrc` に記載のバージョン。CI・Hosting と同じ系列）
 - npm 10 以上
 
 ## 手順
@@ -23,6 +23,20 @@ description: 開発開始時に必要な Node.js、依存パッケージ、Playw
 nvm use
 npm ci
 ```
+
+`npm ci` が `EUSAGE` とともにロックファイルの `Invalid` / `Missing` を報告する場合は、依存定義とロックファイルの整合性を修復します。
+
+```bash
+nvm use
+npm install --package-lock-only --ignore-scripts
+npm ci
+```
+
+`package-lock.json` の差分を確認してコミットしてください。`package.json` を変更した場合は、ロックファイルも同じコミットに含めます。Amplify のバックエンド・フロントエンド両方で Node.js 24 を選択して `npm ci` を実行するため、ローカルでの修復・確認も同じ Node.js 系列を使います。ビルド側の `npm ci` を `npm install` に置き換えて回避しないでください。
+
+ビルド環境の Node.js と Lambda のランタイムは別の設定です。今回の統一では
+Gen 2 Lambda の `runtime: 22` は変更していません。Gen 1 移行コマンドも、
+使用する CLI バージョンの Node.js 対応条件を別途確認して実行してください。
 
 ### 2. E2E テスト用ブラウザのインストール（初回のみ）
 
@@ -71,7 +85,7 @@ npm run docs:search-preview
 
 ## Amplify 設定
 
-`src/aws-exports.js` は `amplify pull` で生成されるため、初回セットアップ時は別途 Amplify 環境へのアクセス権が必要です。
+ローカル起動に使う Amplify Gen 2 の設定は、デプロイ済みブランチの outputs から `node scripts/generate-frontend-amplify-config.mjs` で生成します。初回セットアップ時は別途 Amplify アプリへのアクセス権が必要です。
 
 詳細は次の Amplify 専用ページを参照してください。
 

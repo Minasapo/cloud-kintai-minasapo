@@ -1,20 +1,17 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
 /node_modules
 /.pnp
 .pnp.js
-
 # testing
 /coverage
 /reports
 coverage-summary.json
 *.coverage.json
 .nyc_output
-
 # production
 /build
-
+/.amplify/
 # misc
 .DS_Store
 .env
@@ -22,21 +19,15 @@ coverage-summary.json
 .env.development.local
 .env.test.local
 .env.production.local
-
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .dccache
 .eslintcache
-
-
 .devcontainer/devcontainer.env
-
 .devcontainer/.ssh/*
 !.devcontainer/.ssh/id_github.example
-
 /**/*.log
-
 playwright/.auth/
 playwright/tests/screenshots/
 playwright/tests/**/*-snapshots/
@@ -44,7 +35,6 @@ test-results/
 .env*
 .flaskenv*
 !.env.project
-
 # amplify-do-not-edit-begin
 amplify/\#current-cloud-backend
 amplify/.config/local-*
@@ -66,7 +56,6 @@ amplifytools.xcconfig
 .secret-*
 **.sample
 # amplify-do-not-edit-end
-
 playwright-logs/
 playwright-report/
 /.playwright-mcp/
@@ -92,11 +81,7 @@ amplify-gradle-config.json
 amplifytools.xcconfig
 .secret-*
 **.sample
-.claude/
-.mcp.json
-.continue/
-.copilot/
-.agents/
-.clinerules/
-.github/agents/
-.playwright-cli/
+#amplify-do-not-edit-end
+
+# Editor swap files
+*.sw[a-p]

@@ -1,5 +1,5 @@
+import CircularProgress from "@mui/material/CircularProgress";
 import type { Dayjs } from "dayjs";
-import { Loader2 } from "lucide-react";
 import { useMemo } from "react";
 
 import type { ShiftState } from "../../lib/generateMockShifts";
@@ -77,7 +77,7 @@ export function ShiftManagementContent({
     <>
       {(loading || shiftRequestsLoading) && (
         <div className="flex justify-center py-8">
-          <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
+          <CircularProgress size={24} className="text-gray-500" />
         </div>
       )}
 

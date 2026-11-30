@@ -8,15 +8,15 @@
 
 .daily-report-hero {
   @apply border p-5;
-  border: 1px solid rgba(209, 250, 229, 0.8);
-  border-radius: 0.5rem;
-  background: linear-gradient(135deg, #f7fcf8 0%, #ecfdf5 58%, #ffffff 100%);
-  box-shadow: 0 28px 60px -42px rgba(15, 23, 42, 0.35);
+  border: 1px solid var(--ds-component-daily-report-hero-border-color);
+  border-radius: var(--ds-component-daily-report-hero-radius);
+  background: var(--ds-component-daily-report-hero-background);
+  box-shadow: var(--ds-component-daily-report-hero-shadow);
 }
 
 .daily-report-hero-title {
   margin: 0;
-  color: rgb(2 6 23);
+  color: var(--ds-component-daily-report-hero-title-color);
   font-size: 1.85rem;
   font-weight: 600;
   letter-spacing: -0.025em;
@@ -25,7 +25,7 @@
 .daily-report-hero-description {
   margin: 0;
   max-width: 48rem;
-  color: rgb(71 85 105);
+  color: var(--ds-component-daily-report-hero-description-color);
   font-size: 0.95rem;
   line-height: 1.6;
 }
@@ -131,10 +131,10 @@
 
 .dr-panel {
   @apply border p-4;
-  border-radius: 0.5rem;
-  border: 1px solid rgba(209, 250, 229, 0.8);
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 24px 54px -40px rgba(15, 23, 42, 0.35);
+  border-radius: var(--ds-component-daily-report-panel-radius);
+  border: 1px solid var(--ds-component-daily-report-panel-border-color);
+  background: var(--ds-component-daily-report-panel-background);
+  box-shadow: var(--ds-component-daily-report-panel-shadow);
 }
 
 .dr-panel--calendar {
@@ -184,7 +184,8 @@
 }
 
 .dr-action-button {
-  @apply inline-flex w-full items-center justify-center rounded-md border-0 px-4 py-2 text-sm font-medium;
+  @apply inline-flex w-full items-center justify-center border-0 px-4 py-2 text-sm font-medium;
+  border-radius: var(--ds-component-daily-report-action-radius);
   transition: background-color 150ms;
   cursor: pointer;
 }
@@ -194,12 +195,12 @@
 }
 
 .dr-action-button--primary {
-  background: rgb(5 150 105);
-  color: white;
+  background: var(--ds-component-daily-report-action-primary-background);
+  color: var(--ds-color-brand-primary-contrast-text);
 }
 
 .dr-action-button--primary:hover {
-  background: rgb(4 120 87);
+  background: var(--ds-component-daily-report-action-primary-hover-background);
 }
 
 .dr-action-button--primary:disabled {
@@ -207,9 +208,9 @@
 }
 
 .dr-action-button--secondary {
-  border: 1px solid rgb(203 213 225);
+  border: 1px solid var(--ds-component-daily-report-action-secondary-border-color);
   background: white;
-  color: rgb(51 65 85);
+  color: var(--ds-component-daily-report-action-secondary-text-color);
 }
 
 .dr-action-button--secondary:hover {

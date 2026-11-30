@@ -1,7 +1,7 @@
 import { CloseDate } from "@shared/api/graphql/types";
 import dayjs from "dayjs";
 
-import { resolveMonthlyTerms } from "../monthlyTermUtils";
+import { resolveMonthlyTerms, resolveTermForDay } from "../monthlyTermUtils";
 
 const palette = ["#90CAF9", "#A5D6A7", "#FFCC80"];
 
@@ -13,6 +13,46 @@ describe("resolveMonthlyTerms", () => {
     expect(terms).toHaveLength(1);
     expect(terms[0].source).toBe("fallback");
     expect(terms[0].color).toBe(palette[0]);
+  });
+
+  describe("resolveTermForDay", () => {
+    const termA = {
+      start: dayjs("2024-06-01"),
+      end: dayjs("2024-06-15"),
+      source: "closeDate" as const,
+      label: "前半",
+      color: "#2196f3",
+    };
+    const termB = {
+      start: dayjs("2024-06-10"),
+      end: dayjs("2024-06-30"),
+      source: "closeDate" as const,
+      label: "後半",
+      color: "#4caf50",
+    };
+
+    it("日付に重なる最初の集計期間と重複状態を返すこと", () => {
+      const result = resolveTermForDay({
+        date: dayjs("2024-06-12"),
+        monthlyTerms: [termA, termB],
+        allowTermHighlight: true,
+      });
+
+      expect(result.primaryTerm).toBe(termA);
+      expect(result.hasOverlap).toBe(true);
+    });
+
+    it("ハイライト不可の場合、期間は保持しつつprimaryTermを返さないこと", () => {
+      const result = resolveTermForDay({
+        date: dayjs("2024-06-12"),
+        monthlyTerms: [termA, termB],
+        allowTermHighlight: false,
+      });
+
+      expect(result.termsForDay).toHaveLength(2);
+      expect(result.primaryTerm).toBeUndefined();
+      expect(result.hasOverlap).toBe(false);
+    });
   });
 
   it("closeDates が undefined の場合、fallback を返すこと", () => {

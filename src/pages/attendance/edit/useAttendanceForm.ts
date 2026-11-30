@@ -1,5 +1,5 @@
 import { AppConfigContext } from "@entities/app-config/model/AppConfigContext";
-import { useAttendanceEditForm } from "@features/attendance/edit/model/useAttendanceEditForm";
+import { useAttendanceEditForm } from "@features/attendance/edit";
 import { Attendance } from "@shared/api/graphql/types";
 import { usePageLeaveGuard } from "@shared/ui/feedback/usePageLeaveGuard";
 import { useContext } from "react";

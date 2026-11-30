@@ -137,6 +137,39 @@ export default [
             "依存方向は app -> processes -> pages -> features -> entities -> shared のみ許可されています",
         },
       ],
+      // FSD entry points are being introduced incrementally. Keep this at
+      // warning level while feature slices add public index.ts/index.tsx files
+      // and callers migrate away from deep imports such as
+      // @features/<feature>/model/* or @features/<feature>/ui/*.
+      "boundaries/entry-point": [
+        "warn",
+        {
+          default: "disallow",
+          message:
+            "features は公開 entry point（index.ts/index.tsx）経由で import してください。移行期間中は警告です。",
+          rules: [
+            {
+              target: [
+                "app",
+                "processes",
+                "pages",
+                "entities",
+                "shared",
+                "extensions",
+              ],
+              allow: ["**"],
+            },
+            {
+              target: "features",
+              allow: [
+                "index.{ts,tsx}",
+                "*/index.{ts,tsx}",
+                "*/*/index.{ts,tsx}",
+              ],
+            },
+          ],
+        },
+      ],
       "boundaries/no-private": [
         "error",
         {
@@ -225,6 +258,7 @@ export default [
     files: ["src/**/*.{ts,tsx}"],
     ignores: [
       "src/shared/designSystem/**",
+      "src/shared/lib/time/**",
       "src/**/*.test.{ts,tsx}",
       "src/**/*.spec.{ts,tsx}",
       "src/__tests__/**",
@@ -239,6 +273,12 @@ export default [
             "Literal[value=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]",
           message:
             "Avoid hard-coded hex color literals. Use designTokenVar() from @shared/designSystem instead.",
+        },
+        {
+          selector:
+            "CallExpression[callee.property.name='format'] > Literal[value='YYYY-MM-DD'], CallExpression[callee.property.name='format'] > Literal[value='YYYY-MM'], CallExpression[callee.property.name='format'] > Literal[value='HH:mm'], CallExpression[callee.property.name='format'] > Literal[value='YYYY/MM/DD'], CallExpression[callee.property.name='format'] > Literal[value='YYYY/MM/DD HH:mm'], CallExpression[callee.property.name='format'] > Literal[value='YYYY年M月'], CallExpression[callee.property.name='format'] > Literal[value='YYYY年MM月'], CallExpression[callee.property.name='format'] > Literal[value='M/D']",
+          message:
+            "Avoid hard-coded dayjs format strings. Use DATE_FORMAT or helpers from @shared/lib/time instead.",
         },
       ],
     },

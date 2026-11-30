@@ -7,7 +7,7 @@ import {
   type SxProps,
   type Theme,
 } from "@mui/material";
-import { type ReactNode } from "react";
+import { type ElementType, type ReactNode } from "react";
 
 import { ProgressBar } from "./LoadingPrimitives";
 
@@ -22,6 +22,11 @@ type AppDialogProps = {
   fullWidth?: boolean;
   loading?: boolean;
   PaperSx?: SxProps<Theme>;
+  titleSx?: SxProps<Theme>;
+  titleComponent?: ElementType;
+  contentDividers?: boolean;
+  contentSx?: SxProps<Theme>;
+  actionsSx?: SxProps<Theme>;
   sx?: SxProps<Theme>;
   testId?: string;
 };
@@ -37,6 +42,11 @@ export default function AppDialog({
   fullWidth = true,
   loading = false,
   PaperSx,
+  titleSx,
+  titleComponent,
+  contentDividers = false,
+  contentSx,
+  actionsSx,
   sx,
   testId,
 }: AppDialogProps) {
@@ -57,9 +67,15 @@ export default function AppDialog({
         ...(testId ? { "data-testid": testId } : {}),
       }}
     >
-      {title && <DialogTitle>{title}</DialogTitle>}
+      {title && titleComponent ? (
+        <DialogTitle component={titleComponent} sx={titleSx}>
+          {title}
+        </DialogTitle>
+      ) : title ? (
+        <DialogTitle sx={titleSx}>{title}</DialogTitle>
+      ) : null}
       {loading && <ProgressBar />}
-      <DialogContent>
+      <DialogContent dividers={contentDividers} sx={contentSx}>
         {description && (
           <DialogContentText sx={{ mb: children ? 2 : 0 }}>
             {description}
@@ -67,7 +83,7 @@ export default function AppDialog({
         )}
         {children}
       </DialogContent>
-      {actions && <DialogActions>{actions}</DialogActions>}
+      {actions && <DialogActions sx={actionsSx}>{actions}</DialogActions>}
     </Dialog>
   );
 }

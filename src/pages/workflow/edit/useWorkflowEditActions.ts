@@ -3,14 +3,19 @@ import { fetchWorkflowById } from "@entities/workflow/model/loader";
 import {
   buildDynamicUpdateWorkflowInput,
   validateDynamicWorkflowForm,
-} from "@features/workflow/application-form/model/dynamicWorkflowFormModel";
-import { extractExistingWorkflowComments } from "@features/workflow/comment-thread/model/workflowCommentBuilder";
-import type { WorkflowEntity } from "@features/workflow/hooks/useWorkflowLoaderWorkflow";
-import { buildResubmissionApprovalResetInput } from "@features/workflow/lib/workflowResubmission";
-import { executeWorkflowWithdraw } from "@features/workflow/lib/workflowWithdraw";
-import { sendWorkflowSubmissionNotification } from "@features/workflow/notifications/sendWorkflowSubmissionNotification";
+} from "@features/workflow/application-form";
+import { extractExistingWorkflowComments } from "@features/workflow/comment-thread";
+import {
+  type WorkflowEntity,
+} from "@features/workflow/hooks";
+import {
+  buildResubmissionApprovalResetInput,
+  executeWorkflowWithdraw,
+} from "@features/workflow/lib";
+import { sendWorkflowSubmissionNotification } from "@features/workflow/notifications";
 import { UpdateWorkflowInput, Workflow, WorkflowCommentInput, WorkflowStatus } from "@shared/api/graphql/types";
 import { createLogger } from "@shared/lib/logger";
+import { notifyErrorWith } from "@shared/lib/notification/useErrorNotifier";
 import type { AppNotificationInput } from "@shared/lib/useAppNotification";
 import { useState } from "react";
 import type { NavigateFunction } from "react-router-dom";
@@ -121,9 +126,16 @@ export const useWorkflowEditActions = ({
           runWithoutGuard(() => navigate(`/workflow/${id}`));
         }, 1000);
       } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        logger.error("Workflow update failed:", message);
-        notify({ title: "エラー", description: message, tone: "error" });
+        notifyErrorWith({
+          error: err,
+          notify,
+          logger,
+          options: {
+            title: "エラー",
+            logMessage: "Workflow update failed:",
+            stringifyUnknownObject: true,
+          },
+        });
       } finally {
         setIsSaving(false);
       }
@@ -140,9 +152,16 @@ export const useWorkflowEditActions = ({
         runWithoutGuard(() => navigate("/workflow"));
       }, 1000);
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      logger.error("Workflow withdrawal failed:", message);
-      notify({ title: "エラー", description: message, tone: "error" });
+      notifyErrorWith({
+        error: err,
+        notify,
+        logger,
+        options: {
+          title: "エラー",
+          logMessage: "Workflow withdrawal failed:",
+          stringifyUnknownObject: true,
+        },
+      });
     } finally {
       setIsSaving(false);
     }

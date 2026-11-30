@@ -1,5 +1,6 @@
 import { GetWorkflowQuery } from "@shared/api/graphql/types";
 import { createLogger } from "@shared/lib/logger";
+import { notifyErrorWith } from "@shared/lib/notification/useErrorNotifier";
 import { AppNotificationInput } from "@shared/lib/useAppNotification";
 import { useCallback, useEffect, useState } from "react";
 
@@ -78,13 +79,16 @@ export const useWorkflowRepair = ({
         setDialogRepairPlan(null);
       }, 1500);
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      logger.error("Workflow repair failed:", message);
-      notify({
-        title: "修復に失敗しました",
-        description: message,
-        tone: "error",
-        dedupeKey: `workflow-repair-error-${workflowId ?? "unknown"}`,
+      notifyErrorWith({
+        error: err,
+        notify,
+        logger,
+        options: {
+          title: "修復に失敗しました",
+          logMessage: "Workflow repair failed:",
+          dedupeKey: `workflow-repair-error-${workflowId ?? "unknown"}`,
+          stringifyUnknownObject: true,
+        },
       });
       setIsRepairing(false);
       setRepairStep(1);

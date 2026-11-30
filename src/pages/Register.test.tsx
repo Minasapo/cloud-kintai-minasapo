@@ -24,10 +24,10 @@ jest.mock(
     default: ({
       attendanceErrorCount = 0,
     }: {
-      attendanceErrorCount?: number;
+      attendanceErrorCount?: number | null;
     }) => (
       <div data-testid="register-dashboard-attendance-summary-card-mock">
-        attendance summary: {attendanceErrorCount}
+        attendance summary: {attendanceErrorCount ?? "--"}
       </div>
     ),
   }),
@@ -39,7 +39,7 @@ jest.mock("@/features/attendance/time-recorder/ui/TimeRecorder", () => ({
     onAttendanceErrorCountChange,
     onElapsedWorkTimeChange,
   }: {
-    onAttendanceErrorCountChange?: (attendanceErrorCount: number) => void;
+    onAttendanceErrorCountChange?: (attendanceErrorCount: number | null) => void;
     onElapsedWorkTimeChange?: (payload: {
       visible: boolean;
       workDurationLabel: string;
@@ -115,7 +115,7 @@ describe("RegisterContent", () => {
     expect(
       screen.getByTestId("register-dashboard-attendance-summary-card-mock"),
     ).toBeInTheDocument();
-    expect(screen.getByText("attendance summary: 0")).toBeInTheDocument();
+    expect(screen.getByText("attendance summary: --")).toBeInTheDocument();
     expect(
       screen.getByTestId("register-dashboard-announcement-card"),
     ).toBeInTheDocument();
@@ -126,7 +126,7 @@ describe("RegisterContent", () => {
   it("打刻エラー件数を受け取ると直近の勤務状況カードへ件数を引き渡す", () => {
     renderRegisterContent();
 
-    expect(screen.getByText("attendance summary: 0")).toBeInTheDocument();
+    expect(screen.getByText("attendance summary: --")).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("trigger-attendance-error"));
 
@@ -207,7 +207,7 @@ describe("RegisterContent", () => {
       screen.queryByTestId("register-dashboard-attendance-summary-card-mock"),
     ).not.toBeInTheDocument();
 
-    expect(errorCardCount).toHaveTextContent("0件");
+    expect(errorCardCount).toHaveTextContent("--");
     expect(errorCardLink).toHaveAttribute("href", "/attendance/list");
 
     fireEvent.click(screen.getByTestId("trigger-attendance-error"));

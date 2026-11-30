@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import { DateField } from "../DateField";
 import { DateRangeField } from "../DateRangeField";
@@ -396,14 +397,17 @@ describe("TemplateSelectField", () => {
     ).toBeInTheDocument();
   });
 
-  it("テンプレート選択変更時に onChange を呼ぶ", () => {
+  it("テンプレート選択変更時に onChange を呼ぶ", async () => {
+    const user = userEvent.setup();
     const onChange = jest.fn();
     render(
       <TemplateSelectField config={tsConfig} value="" onChange={onChange} />,
     );
-    fireEvent.change(screen.getByRole("combobox"), {
-      target: { value: "t1" },
-    });
+    await user.click(screen.getByRole("combobox"));
+    const listbox = await screen.findByRole("listbox");
+    await user.click(
+      within(listbox).getByRole("option", { name: "テンプレート1" }),
+    );
     expect(onChange).toHaveBeenCalledWith("t1");
   });
 

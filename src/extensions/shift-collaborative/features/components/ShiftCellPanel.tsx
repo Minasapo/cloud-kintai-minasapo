@@ -45,6 +45,7 @@ interface ShiftCellPanelProps {
   onClear: () => void;
   onChangeState: (state: ShiftState) => void;
   onLock: () => Promise<boolean>;
+  onUnlock: () => Promise<boolean>;
   onAddComments?: (content: string, mentions: Mention[]) => Promise<void>;
   canUnlock: boolean;
   showLock: boolean;
@@ -78,6 +79,7 @@ const ShiftCellPanelBase = ({
   onClear,
   onChangeState,
   onLock,
+  onUnlock,
   onAddComments,
   canUnlock,
   showLock,
@@ -277,6 +279,24 @@ const ShiftCellPanelBase = ({
     });
   };
 
+  const handleUnlockCells = async () => {
+    await runLockAction(3, async () => {
+      const unlocked = await onUnlock();
+      if (!unlocked) {
+        return;
+      }
+
+      if (onAddComments) {
+        await onAddComments(
+          buildShiftLockChangedSystemMessage(currentUserName, false),
+          [],
+        );
+      }
+    });
+  };
+
+  const shouldShowUnlockAction = canUnlock && (isShiftConfirmed || isLockConfirmed);
+
   if (selectionCount === 0) return null;
 
   const isForceReleaseLoading = isBusy && canUnlock;
@@ -324,6 +344,20 @@ const ShiftCellPanelBase = ({
               loading={isForceReleaseLoading}
             >
               {isForceReleaseLoading ? "処理中..." : "編集ロックを強制解除"}
+            </AppButton>
+          )}
+          {shouldShowUnlockAction && (
+            <AppButton
+              variant="outline"
+              tone="danger"
+              size="sm"
+              onClick={() => {
+                void handleUnlockCells();
+              }}
+              disabled={isBusy || !hasEditLockForSelected}
+              loading={isBusy && hasEditLockForSelected}
+            >
+              {isBusy && hasEditLockForSelected ? "処理中..." : "確定解除"}
             </AppButton>
           )}
           <AppButton
@@ -440,17 +474,33 @@ const ShiftCellPanelBase = ({
                     </Typography>
                     <Stack direction="row" spacing={1}>
                       <AppButton
-                        variant="solid"
-                        startIcon={<CheckIcon />}
+                        variant={shouldShowUnlockAction ? "outline" : "solid"}
+                        tone={shouldShowUnlockAction ? "danger" : "primary"}
+                        startIcon={
+                          shouldShowUnlockAction ? <LockOpenIcon /> : <CheckIcon />
+                        }
                         onClick={() => {
+                          if (shouldShowUnlockAction) {
+                            void handleUnlockCells();
+                            return;
+                          }
                           void handleLockCells();
                         }}
                         size="sm"
                         disabled={
-                          isUpdating || !showLock || !hasEditLockForSelected
+                          shouldShowUnlockAction
+                            ? isBusy || !hasEditLockForSelected
+                            : isBusy || !showLock || !hasEditLockForSelected
+                        }
+                        loading={
+                          shouldShowUnlockAction && isBusy && hasEditLockForSelected
                         }
                       >
-                        確定
+                        {shouldShowUnlockAction
+                          ? isBusy && hasEditLockForSelected
+                            ? "処理中..."
+                            : "確定解除"
+                          : "確定"}
                       </AppButton>
                     </Stack>
                   </StepContent>

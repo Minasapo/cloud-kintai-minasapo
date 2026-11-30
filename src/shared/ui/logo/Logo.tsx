@@ -2,7 +2,7 @@ import { designTokenVar } from "@shared/designSystem";
 import Link from "@shared/ui/link/Link";
 import type { CSSProperties } from "react";
 
-import LogoImage from "@/images/logo.png";
+import LogoImage from "@/images/logo.svg";
 
 const HEADER_LOGO_MAX_HEIGHT = designTokenVar(
   "component.headerBar.logoMaxHeight",
@@ -10,16 +10,16 @@ const HEADER_LOGO_MAX_HEIGHT = designTokenVar(
 );
 const HEADER_LOGO_MAX_WIDTH = designTokenVar(
   "component.headerBar.logoMaxWidth",
-  "220px",
+  "40px",
 );
 const HEADER_LOGO_ASPECT_RATIO = designTokenVar(
   "component.headerBar.logoAspectRatio",
-  "11 / 2",
+  "1 / 1",
 );
 
 const Logo = () => (
   <div
-    className="flex h-[26px] w-[min(100%,180px)] flex-grow-0 items-center justify-center overflow-hidden sm:h-[28px] sm:w-[min(100%,var(--header-logo-max-width))] md:h-[var(--header-logo-max-height)]"
+    className="flex h-[26px] w-[32px] flex-grow-0 items-center justify-center overflow-hidden bg-white sm:h-[28px] sm:w-[36px] md:h-[var(--header-logo-max-height)] md:w-[var(--header-logo-max-width)]"
     style={
       {
         "--header-logo-max-height": HEADER_LOGO_MAX_HEIGHT,

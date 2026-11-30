@@ -1,12 +1,33 @@
 import dayjs from "dayjs";
 
 import {
+  DATE_FORMAT,
   formatDateSlash,
   formatDateTimeReadable,
+  formatIsoDate,
   formatISOTimeRange,
+  formatJpMonth,
+  formatMonthKey,
   formatRelativeDateTime,
+  formatTimeHm,
   isoDateFromTimestamp,
 } from "../dateFormatter";
+
+describe("DATE_FORMAT helpers", () => {
+  const value = dayjs("2024-05-06T07:08:09+09:00");
+
+  it("日付・月・時刻の標準フォーマットを返す", () => {
+    expect(DATE_FORMAT.ISO_DATE).toBe("YYYY-MM-DD");
+    expect(formatIsoDate(value)).toBe("2024-05-06");
+    expect(formatMonthKey(value)).toBe("2024-05");
+    expect(formatTimeHm(value)).toBe("07:08");
+  });
+
+  it("日本語の年月表示を返す", () => {
+    expect(formatJpMonth(value)).toBe("2024年5月");
+    expect(formatJpMonth(value, true)).toBe("2024年05月");
+  });
+});
 
 // ─────────────────────────────────────────────────────────────
 // formatDateSlash

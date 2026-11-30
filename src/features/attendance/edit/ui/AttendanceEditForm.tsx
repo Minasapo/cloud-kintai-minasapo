@@ -18,12 +18,19 @@ import { SubstituteHolidayDateInput } from "@features/attendance/edit/ui/items/S
 import WorkTypeItem from "@features/attendance/edit/ui/items/WorkTypeItem";
 import QuickInputButtons from "@features/attendance/edit/ui/QuickInputButtons";
 import QuickInputButtonsMobile from "@features/attendance/edit/ui/QuickInputButtonsMobile";
+import DesktopCalendarView from "@features/attendance/list/ui/DesktopCalendarView";
+import {
+  CompanyHolidayCalendar,
+  HolidayCalendar,
+} from "@shared/api/graphql/types";
 import { AppButton, AppIconButton } from "@shared/ui/button";
 import { FormErrorMessage } from "@shared/ui/form";
 import GroupContainer from "@shared/ui/group-container/GroupContainer";
 import GroupContainerMobile from "@shared/ui/group-container/GroupContainerMobile";
+import dayjs from "dayjs";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { Controller, useFormState, type UseFormWatch } from "react-hook-form";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import ChangeRequestingAlert from "./ChangeRequestingMessage";
 import PaidHolidayFlagInputDesktop from "./desktop/PaidHolidayFlagInput";
@@ -32,7 +39,6 @@ import { calcTotalRestTime } from "./desktop/RestTimeInput";
 import RestTimeItem from "./desktop/RestTimeItem";
 import ReturnDirectlyFlagInputDesktop from "./desktop/ReturnDirectlyFlagInput";
 import StaffCommentInputDesktop from "./desktop/StaffCommentInput";
-import WorkDateItemDesktop from "./desktop/WorkDateItem";
 import { calcTotalWorkTime, WorkTimeInput } from "./desktop/WorkTimeInput";
 import { MobilePaidHolidaySection } from "./mobile/MobilePaidHolidaySection";
 import RemarksInputMobile from "./mobile/RemarksInput";
@@ -70,7 +76,9 @@ function useAttendanceFormTimeSummary(
         data.hourlyPaidHolidayTimes?.reduce((acc, time) => {
           if (!time) return acc;
           if (!time.endTime) return acc;
-          return acc + calcTotalHourlyPaidHolidayTime(time.startTime, time.endTime);
+          return (
+            acc + calcTotalHourlyPaidHolidayTime(time.startTime, time.endTime)
+          );
         }, 0) ?? 0;
       setTotalHourlyPaidHolidayTime(totalHourly);
     });
@@ -113,7 +121,10 @@ function AttendanceEditFormMobileSection() {
       {changeRequests.length > 0 ? (
         <div className="flex flex-col gap-2 p-2">
           <AttendanceEditPageHeader variant="mobile" />
-          <AttendanceErrorSummary messages={errorMessages ?? []} variant="mobile" />
+          <AttendanceErrorSummary
+            messages={errorMessages ?? []}
+            variant="mobile"
+          />
           <FormErrorMessage message={submitErrorMessage} />
           <ChangeRequestingAlert changeRequests={changeRequests} />
         </div>
@@ -123,7 +134,10 @@ function AttendanceEditFormMobileSection() {
             description="勤務時間や休憩、休暇、備考を確認しながら、そのまま修正申請できます。"
             variant="mobile"
           />
-          <AttendanceErrorSummary messages={errorMessages ?? []} variant="mobile" />
+          <AttendanceErrorSummary
+            messages={errorMessages ?? []}
+            variant="mobile"
+          />
           <FormErrorMessage message={submitErrorMessage} />
           <div className="flex flex-col gap-2">
             <NoDataAlert />
@@ -146,7 +160,9 @@ function AttendanceEditFormMobileSection() {
                     スタッフ
                   </div>
                   <div className="px-3 py-2 text-base text-slate-900">
-                    {ctx.staff ? `${ctx.staff.familyName} ${ctx.staff.givenName}` : ""}
+                    {ctx.staff
+                      ? `${ctx.staff.familyName} ${ctx.staff.givenName}`
+                      : ""}
                   </div>
                 </div>
                 {ctx.staff ? (
@@ -155,7 +171,10 @@ function AttendanceEditFormMobileSection() {
                       勤務形態
                     </div>
                     <div className="px-3 py-2 text-base text-slate-900">
-                      {getWorkTypeLabel((ctx.staff as unknown as Record<string, unknown>)?.workType as string | null | undefined)}
+                      {getWorkTypeLabel(
+                        (ctx.staff as unknown as Record<string, unknown>)
+                          ?.workType as string | null | undefined,
+                      )}
                     </div>
                   </div>
                 ) : null}
@@ -328,8 +347,18 @@ function DesktopVacationTabsSection({
   );
 }
 
-export function AttendanceEditForm() {
+type AttendanceEditFormProps = {
+  holidayCalendars?: HolidayCalendar[];
+  companyHolidayCalendars?: CompanyHolidayCalendar[];
+};
+
+export function AttendanceEditForm({
+  holidayCalendars = [],
+  companyHolidayCalendars = [],
+}: AttendanceEditFormProps = {}) {
   const ctx = useContext(AttendanceEditContext);
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const {
     attendance,
     staff,
@@ -370,6 +399,13 @@ export function AttendanceEditForm() {
     return null;
   }
 
+  const buildCalendarNavigatePath = (formattedWorkDate: string) => {
+    const nextParams = new URLSearchParams(searchParams);
+    const selectedWorkDate = dayjs(formattedWorkDate);
+    nextParams.set("month", selectedWorkDate.format("YYYY-MM"));
+    return `/attendance/${formattedWorkDate}/edit?${nextParams.toString()}`;
+  };
+
   return (
     <>
       {/* Mobile */}
@@ -380,102 +416,133 @@ export function AttendanceEditForm() {
         <div className="w-full px-6 pb-10 pt-2">
           <div className="flex flex-col gap-3">
             <AttendanceEditPageHeader description="勤務時間、休憩、休暇、備考をひとつの画面で調整できます。必要な内容を入力して修正申請を行ってください。" />
-            <div className="flex w-full flex-col gap-2">
-              <AttendanceErrorSummary messages={errorMessages} />
-              <FormErrorMessage message={submitErrorMessage} />
-              <div className="flex flex-col gap-2">
-                <ChangeRequestingAlert changeRequests={changeRequests} />
-              </div>
-              <NoDataAlert />
-              <GroupContainer hideAccent hideBorder className="w-full">
-                {setValue && restReplace && hourlyPaidHolidayTimeReplace && (
-                  <QuickInputButtons
-                    setValue={setValue}
-                    restReplace={restReplace}
-                    hourlyPaidHolidayTimeReplace={hourlyPaidHolidayTimeReplace}
-                    workDate={workDate ?? null}
-                    visibleMode="staff"
-                    getValues={getValues}
-                  />
-                )}
-              </GroupContainer>
-              <GroupContainer hideAccent hideBorder className="w-full">
-                <WorkDateItemDesktop />
-              </GroupContainer>
-              <GroupContainer hideAccent hideBorder className="w-full">
-                <div className="flex flex-col gap-2">
-                  <StaffNameItem />
-                  <WorkTypeItem />
-                </div>
-              </GroupContainer>
-              <GroupContainer hideAccent hideBorder className="w-full">
-                <WorkTimeInput
-                  highlightStartTime={highlightStartTime}
-                  highlightEndTime={highlightEndTime}
-                />
-                <GoDirectlyFlagCheckbox
-                  name="goDirectlyFlag"
-                  control={control}
-                  disabled={changeRequests.length > 0 || !!readOnly}
-                  onChangeExtra={(checked: boolean) => {
-                    if (checked && setValue) {
-                      setValue(
-                        "startTime",
-                        resolveConfigTimeOnDate(
-                          getStartTime(),
-                          getValues?.("startTime") as string | null | undefined,
-                          workDate ?? undefined,
-                          attendance?.workDate,
-                        ),
-                      );
-                      setHighlightStartTime(true);
-                      setTimeout(() => setHighlightStartTime(false), 2500);
-                    }
-                  }}
-                />
-                <ReturnDirectlyFlagInputDesktop
-                  onHighlightEndTime={setHighlightEndTime}
-                />
-                <RestTimeItem />
-                <div className="h-px w-full bg-slate-200" />
-                <ProductionTimeItem
-                  time={totalProductionTime}
-                  hourlyPaidHolidayHours={totalHourlyPaidHolidayTime}
-                />
-              </GroupContainer>
-              <GroupContainer hideAccent hideBorder className="w-full">
-                <DesktopVacationTabsSection
-                  vacationTab={vacationTab}
-                  onVacationTabChange={setVacationTab}
-                />
-              </GroupContainer>
-              <GroupContainer title="備考" hideAccent hideBorder className="w-full">
-                <RemarksInputDesktop />
-              </GroupContainer>
-              <GroupContainer hideAccent hideBorder className="w-full">
-                <StaffCommentInputDesktop register={register} setValue={setValue} />
-              </GroupContainer>
-              <div className="flex justify-center pb-2">
-                <AppButton
-                  data-testid="attendance-submit-button"
-                  size="lg"
-                  loading={isSubmitting}
-                  onClick={async () => {
-                    try {
-                      await handleSubmit(onSubmit)();
-                    } catch {
-                      // onSubmit 側でエラーを通知する
-                    }
-                  }}
-                  disabled={
-                    !isDirty ||
-                    !isValid ||
-                    isSubmitting ||
-                    changeRequests.length > 0
+            <div className="grid w-full gap-4 xl:grid-cols-[420px_minmax(0,1fr)]">
+              <div className="min-w-0">
+                <DesktopCalendarView
+                  currentMonth={
+                    workDate
+                      ? workDate.startOf("month")
+                      : dayjs().startOf("month")
                   }
+                  selectedDate={workDate ?? dayjs().startOf("day")}
+                  navigate={navigate}
+                  buildNavigatePath={buildCalendarNavigatePath}
+                  attendances={attendance ? [attendance] : []}
+                  holidayCalendars={holidayCalendars}
+                  companyHolidayCalendars={companyHolidayCalendars}
+                  closeDates={[]}
+                  closeDatesLoading={false}
+                  closeDatesError={null}
+                  simple
+                />
+              </div>
+              <div className="flex w-full flex-col gap-2">
+                <AttendanceErrorSummary messages={errorMessages} />
+                <FormErrorMessage message={submitErrorMessage} />
+                <div className="flex flex-col gap-2">
+                  <ChangeRequestingAlert changeRequests={changeRequests} />
+                </div>
+                <NoDataAlert />
+                <GroupContainer hideAccent hideBorder className="w-full">
+                  {setValue && restReplace && hourlyPaidHolidayTimeReplace && (
+                    <QuickInputButtons
+                      setValue={setValue}
+                      restReplace={restReplace}
+                      hourlyPaidHolidayTimeReplace={
+                        hourlyPaidHolidayTimeReplace
+                      }
+                      workDate={workDate ?? null}
+                      visibleMode="staff"
+                      getValues={getValues}
+                    />
+                  )}
+                </GroupContainer>
+                <GroupContainer hideAccent hideBorder className="w-full">
+                  <div className="flex flex-col gap-2">
+                    <StaffNameItem />
+                    <WorkTypeItem />
+                  </div>
+                </GroupContainer>
+                <GroupContainer hideAccent hideBorder className="w-full">
+                  <WorkTimeInput
+                    highlightStartTime={highlightStartTime}
+                    highlightEndTime={highlightEndTime}
+                  />
+                  <GoDirectlyFlagCheckbox
+                    name="goDirectlyFlag"
+                    control={control}
+                    disabled={changeRequests.length > 0 || !!readOnly}
+                    onChangeExtra={(checked: boolean) => {
+                      if (checked && setValue) {
+                        setValue(
+                          "startTime",
+                          resolveConfigTimeOnDate(
+                            getStartTime(),
+                            getValues?.("startTime") as
+                              | string
+                              | null
+                              | undefined,
+                            workDate ?? undefined,
+                            attendance?.workDate,
+                          ),
+                        );
+                        setHighlightStartTime(true);
+                        setTimeout(() => setHighlightStartTime(false), 2500);
+                      }
+                    }}
+                  />
+                  <ReturnDirectlyFlagInputDesktop
+                    onHighlightEndTime={setHighlightEndTime}
+                  />
+                  <RestTimeItem />
+                  <div className="h-px w-full bg-slate-200" />
+                  <ProductionTimeItem
+                    time={totalProductionTime}
+                    hourlyPaidHolidayHours={totalHourlyPaidHolidayTime}
+                  />
+                </GroupContainer>
+                <GroupContainer hideAccent hideBorder className="w-full">
+                  <DesktopVacationTabsSection
+                    vacationTab={vacationTab}
+                    onVacationTabChange={setVacationTab}
+                  />
+                </GroupContainer>
+                <GroupContainer
+                  title="備考"
+                  hideAccent
+                  hideBorder
+                  className="w-full"
                 >
-                  申請
-                </AppButton>
+                  <RemarksInputDesktop />
+                </GroupContainer>
+                <GroupContainer hideAccent hideBorder className="w-full">
+                  <StaffCommentInputDesktop
+                    register={register}
+                    setValue={setValue}
+                  />
+                </GroupContainer>
+                <div className="flex justify-center pb-2">
+                  <AppButton
+                    data-testid="attendance-submit-button"
+                    size="lg"
+                    loading={isSubmitting}
+                    onClick={async () => {
+                      try {
+                        await handleSubmit(onSubmit)();
+                      } catch {
+                        // onSubmit 側でエラーを通知する
+                      }
+                    }}
+                    disabled={
+                      !isDirty ||
+                      !isValid ||
+                      isSubmitting ||
+                      changeRequests.length > 0
+                    }
+                  >
+                    申請
+                  </AppButton>
+                </div>
               </div>
             </div>
           </div>

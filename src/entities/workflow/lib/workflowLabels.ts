@@ -108,6 +108,31 @@ export const getEnabledWorkflowCategories = (
 ): WorkflowCategoryOrderItem[] =>
   getWorkflowCategoryOrder(appConfig).filter((item) => item.enabled);
 
+export type WorkflowCategoryOption = {
+  value: string;
+  label: string;
+};
+
+export const buildCategoryOptions = (
+  options: WorkflowCategoryOrderItem[],
+): WorkflowCategoryOption[] =>
+  options.flatMap((item) => {
+    if (item.category === WorkflowCategory.CLOCK_CORRECTION) {
+      return [
+        {
+          value: CLOCK_CORRECTION_CHECK_IN_LABEL,
+          label: CLOCK_CORRECTION_CHECK_IN_LABEL,
+        },
+        {
+          value: CLOCK_CORRECTION_CHECK_OUT_LABEL,
+          label: CLOCK_CORRECTION_CHECK_OUT_LABEL,
+        },
+      ];
+    }
+    const label = CATEGORY_LABELS[item.category] ?? item.label;
+    return [{ value: label, label }];
+  });
+
 export const STATUS_LABELS: Record<string, string> = {
   [WorkflowStatus.DRAFT]: "下書き",
   [WorkflowStatus.SUBMITTED]: "提出済",

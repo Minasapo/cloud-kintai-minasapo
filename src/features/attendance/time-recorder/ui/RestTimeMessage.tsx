@@ -1,8 +1,8 @@
-import {
-  default as useAppConfig,
-  DEFAULT_CONFIG,
-} from "@entities/app-config/model/useAppConfig";
+import { AppConfigContext } from "@entities/app-config/model/AppConfigContext";
+import { DEFAULT_CONFIG } from "@entities/app-config/model/useAppConfig";
+import { formatTimeHm } from "@shared/lib/time";
 import RestTimeMessageView from "@shared/ui/time-recorder/RestTimeMessage";
+import { useContext } from "react";
 
 export interface RestTimeMessageContainerProps {
   displayMode?: "compact" | "detailed";
@@ -11,15 +11,16 @@ export interface RestTimeMessageContainerProps {
 export function RestTimeMessage({
   displayMode = "detailed",
 }: RestTimeMessageContainerProps) {
-  const { getLunchRestStartTime, getLunchRestEndTime } = useAppConfig();
+  const { getLunchRestStartTime, getLunchRestEndTime } =
+    useContext(AppConfigContext);
 
   const lunchStart = getLunchRestStartTime();
   const lunchEnd = getLunchRestEndTime();
-  const lunchRestStartTime: string = lunchStart.isValid()
-    ? lunchStart.format("HH:mm")
+  const lunchRestStartTime = lunchStart.isValid()
+    ? formatTimeHm(lunchStart)
     : (DEFAULT_CONFIG.lunchRestStartTime ?? "12:00");
-  const lunchRestEndTime: string = lunchEnd.isValid()
-    ? lunchEnd.format("HH:mm")
+  const lunchRestEndTime = lunchEnd.isValid()
+    ? formatTimeHm(lunchEnd)
     : (DEFAULT_CONFIG.lunchRestEndTime ?? "13:00");
 
   return (

@@ -1,6 +1,11 @@
 import { useAppDispatchV2 } from "@app/hooks";
 import { AttendanceDate } from "@entities/attendance/lib/AttendanceDate";
 import { useCalendars } from "@entities/calendar/model/useCalendars";
+import {
+  buildJobTermPreviews,
+  type CloseDateAdjustmentDirection,
+  type JobTermPreviewItem,
+} from "@features/admin/jobTerm/lib/buildJobTermPreviews";
 import { SettingsButton } from "@features/admin/layout/ui/SettingsPrimitives";
 import { Checkbox, FormControlLabel, Radio, RadioGroup } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers";
@@ -9,7 +14,7 @@ import { pushNotification } from "@shared/lib/store/notificationSlice";
 import { AppTextField } from "@shared/ui/form";
 import { SubsectionTitle } from "@shared/ui/typography";
 import dayjs from "dayjs";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   type Control,
   Controller,
@@ -21,18 +26,10 @@ type BulkFormValues = {
   startMonth: dayjs.Dayjs | null;
   closingDay: number | null;
   monthCount: number | null;
-  adjustDirection: "previous" | "next";
+  adjustDirection: CloseDateAdjustmentDirection;
   considerWeekend: boolean;
   considerHolidayCalendar: boolean;
   considerCompanyHolidayCalendar: boolean;
-};
-type PreviewItem = {
-  closeMonth: dayjs.Dayjs;
-  startDate: dayjs.Dayjs;
-  endDate: dayjs.Dayjs;
-  baseEndDate: dayjs.Dayjs;
-  adjustmentReason?: string;
-  isDuplicate: boolean;
 };
 type Props = {
   existingCloseDates: CloseDate[];
@@ -89,105 +86,30 @@ export default function JobTermBulkRegister({
     );
     return new Set(dates);
   }, [companyHolidayCalendars]);
-  const isNonWorkingDay = useCallback(
-    (date: dayjs.Dayjs) => {
-      const reasons: string[] = [];
-      if (considerWeekend) {
-        const day = date.day();
-        if (day === 0 || day === 6) {
-          reasons.push("土日");
-        }
-      }
-      const key = date.format(AttendanceDate.DataFormat);
-      if (considerHolidayCalendar && holidaySet.has(key)) {
-        reasons.push("休日カレンダー");
-      }
-      if (considerCompanyHolidayCalendar && companyHolidaySet.has(key)) {
-        reasons.push("会社休日カレンダー");
-      }
-      return reasons;
-    },
-    [
-      considerCompanyHolidayCalendar,
-      considerHolidayCalendar,
+  const previewItems = useMemo(() => {
+    return buildJobTermPreviews({
+      startMonth,
+      closingDay,
+      monthCount,
+      adjustDirection,
+      existingCloseDates,
       considerWeekend,
-      companyHolidaySet,
+      considerHolidayCalendar,
+      considerCompanyHolidayCalendar,
       holidaySet,
-    ],
-  );
-  const adjustCloseDate = useCallback(
-    (target: dayjs.Dayjs) => {
-      let current = target;
-      let lastReasons: string[] = [];
-      let steps = 0;
-      while (true) {
-        const reasons = isNonWorkingDay(current);
-        if (reasons.length === 0) break;
-        lastReasons = reasons;
-        current =
-          adjustDirection === "previous"
-            ? current.subtract(1, "day")
-            : current.add(1, "day");
-        steps += 1;
-        if (steps > 90) break; // safety guard
-      }
-      return { adjusted: current, lastReasons };
-    },
-    [adjustDirection, isNonWorkingDay],
-  );
-  const previewItems = useMemo<PreviewItem[]>(() => {
-    if (!startMonth || !closingDay || !monthCount) return [];
-    const startOfMonth = startMonth.startOf("month");
-    const existingMonthKeys = new Set(
-      existingCloseDates.map((closeDate) =>
-        dayjs(closeDate.closeDate).format("YYYY-MM"),
-      ),
-    );
-    const baseItems = Array.from({ length: monthCount }).map((_, index) => {
-      const closeMonth = startOfMonth.add(index, "month");
-      const endDay = Math.min(closingDay, closeMonth.daysInMonth());
-      const baseEndDate = closeMonth.date(endDay);
-      const { adjusted: endDate, lastReasons } = adjustCloseDate(baseEndDate);
-      const startDate = endDate.subtract(1, "month").add(1, "day");
-      const isDuplicate = existingMonthKeys.has(closeMonth.format("YYYY-MM"));
-      const adjustmentReason = endDate.isSame(baseEndDate, "day")
-        ? undefined
-        : `${lastReasons.join("・")}のため${adjustDirection === "previous" ? "前倒し" : "後ろ倒し"}`;
-      return {
-        closeMonth,
-        startDate,
-        endDate,
-        baseEndDate,
-        adjustmentReason,
-        isDuplicate,
-      };
+      companyHolidaySet,
     });
-    // 前月を前倒しした場合、次月の開始日をスライドして隙間を埋める
-    return baseItems.reduce<PreviewItem[]>((acc, current, index) => {
-      if (index === 0) return [current];
-      const prev = acc[index - 1];
-      const desiredStart = prev.endDate.add(1, "day");
-      if (current.startDate.isAfter(desiredStart, "day")) {
-        const slideDays = current.startDate.diff(desiredStart, "day");
-        acc.push({
-          ...current,
-          startDate: desiredStart,
-          adjustmentReason: current.adjustmentReason
-            ? `${current.adjustmentReason} / 前月前倒し分${slideDays}日開始日スライド`
-            : `前月前倒し分${slideDays}日開始日スライド`,
-        });
-        return acc;
-      }
-      acc.push(current);
-      return acc;
-    }, []);
   }, [
     startMonth,
     closingDay,
     monthCount,
     existingCloseDates,
-    adjustCloseDate,
     adjustDirection,
+    considerWeekend,
+    considerHolidayCalendar,
+    considerCompanyHolidayCalendar,
+    holidaySet,
+    companyHolidaySet,
   ]);
   const creatableItems = previewItems.filter((item) => !item.isDuplicate);
   const onSubmit = handleSubmit(async () => {
@@ -342,7 +264,7 @@ function BulkRegisterFormFields({ control }: FormFieldsProps) {
 }
 
 type AdjustmentSectionProps = {
-  adjustDirection: "previous" | "next";
+  adjustDirection: CloseDateAdjustmentDirection;
   considerWeekend: boolean;
   considerHolidayCalendar: boolean;
   considerCompanyHolidayCalendar: boolean;
@@ -369,7 +291,7 @@ function BulkRegisterAdjustmentSection({
             onChange={(event) =>
               setValue(
                 "adjustDirection",
-                event.target.value as "previous" | "next",
+                event.target.value as CloseDateAdjustmentDirection,
                 {
                   shouldValidate: true,
                   shouldDirty: true,
@@ -448,7 +370,7 @@ function BulkRegisterAdjustmentSection({
   );
 }
 
-type PreviewListProps = { previewItems: PreviewItem[] };
+type PreviewListProps = { previewItems: JobTermPreviewItem[] };
 function BulkRegisterPreviewList({ previewItems }: PreviewListProps) {
   return (
     <div>

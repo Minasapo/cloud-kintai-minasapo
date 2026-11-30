@@ -14,6 +14,7 @@ export const sendMailNotification = async ({
 }: SendMailParams): Promise<void> => {
   await graphqlClient.graphql({
     query: sendMail,
+    authMode: "userPool",
     variables: {
       data: { to, subject, body },
     },

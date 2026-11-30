@@ -64,12 +64,6 @@ jest.mock("../WorkflowCommentSection", () => ({
     React.createElement("div", { "data-testid": "comment-section" }),
 }));
 
-// WorkflowMetadataPanelBase スタブ
-jest.mock("@features/workflow/detail-panel/ui/WorkflowMetadataPanel", () => ({
-  WorkflowMetadataPanelBase: () =>
-    React.createElement("div", { "data-testid": "metadata-panel" }),
-}));
-
 jest.mock("@shared/lib/logger", () => ({
   createLogger: () => ({
     debug: jest.fn(),
@@ -266,9 +260,9 @@ describe("WorkflowDetailPanel", () => {
       expect(screen.getByText("申請内容の確認")).toBeInTheDocument();
     });
 
-    it("メタデータパネルが表示される", () => {
+    it("メタデータパネルが表示されない", () => {
       renderPanel();
-      expect(screen.getByTestId("metadata-panel")).toBeInTheDocument();
+      expect(screen.queryByTestId("metadata-panel")).not.toBeInTheDocument();
     });
 
     it("コメントセクションが表示される", () => {
@@ -325,7 +319,8 @@ describe("WorkflowDetailPanel", () => {
       expect(screen.getByRole("button", { name: "承認" })).toBeInTheDocument();
     });
 
-    it("ステータスが APPROVED の場合は承認ボタンが無効化される", () => {
+    it("ステータスが APPROVED の場合は承認アクションが無効化される", async () => {
+      const user = userEvent.setup();
       mockUseWorkflowDetailData.mockReturnValue({
         workflow: makeWorkflow({ status: WorkflowStatus.APPROVED }),
         setWorkflow: mockSetWorkflow,
@@ -334,7 +329,13 @@ describe("WorkflowDetailPanel", () => {
       });
 
       renderPanel();
-      expect(screen.getByRole("button", { name: "承認" })).toBeDisabled();
+      await user.click(
+        screen.getByRole("button", { name: "select preset action" }),
+      );
+      expect(screen.getByRole("menuitem", { name: "承認" })).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
     });
 
     it("ステータスが CANCELLED の場合は承認ボタンが無効化される", () => {
@@ -359,9 +360,7 @@ describe("WorkflowDetailPanel", () => {
       });
 
       renderPanel();
-      expect(
-        screen.queryByRole("button", { name: "承認" }),
-      ).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "承認" })).toBeDisabled();
 
       await user.click(
         screen.getByRole("button", { name: "select preset action" }),
@@ -592,6 +591,7 @@ describe("WorkflowDetailPanel", () => {
       await user.click(
         screen.getByRole("button", { name: "データを自動修復" }),
       );
+      await user.click(await screen.findByRole("button", { name: "修復する" }));
 
       expect(mockUpdateWorkflow).toHaveBeenCalledTimes(1);
       const payload = mockUpdateWorkflow.mock.calls[0][0] as {

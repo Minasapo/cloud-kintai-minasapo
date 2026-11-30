@@ -1,7 +1,13 @@
 import { useAppDispatchV2 } from "@app/hooks";
 import { useCalendars } from "@entities/calendar/model/useCalendars";
 import { pushNotification } from "@shared/lib/store/notificationSlice";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import dayjs from "dayjs";
 import React from "react";
@@ -322,7 +328,13 @@ describe("JobTermBulkRegister", () => {
       await waitFor(() => {
         const thisMonth = dayjs().startOf("month");
         const expectedEnd = thisMonth.date(15).format("YYYY/MM/DD");
-        expect(screen.getByText(new RegExp(expectedEnd))).toBeInTheDocument();
+        const monthLabel = screen.getByText(
+          new RegExp(thisMonth.format("YYYY年M月")),
+        );
+        const row = monthLabel.closest("div.rounded-2xl") as HTMLElement;
+        expect(
+          within(row).getByText(new RegExp(expectedEnd)),
+        ).toBeInTheDocument();
       });
     });
   });

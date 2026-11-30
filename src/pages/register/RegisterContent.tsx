@@ -1,11 +1,12 @@
 import "./styles.scss";
 
-import type { TimeRecorderAnnouncement } from "@features/attendance/time-recorder/lib/timeRecorderAnnouncement";
-import RegisterDashboard from "@features/attendance/time-recorder/ui/RegisterDashboard";
-import RegisterSummaryAttendanceErrorCountCard from "@features/attendance/time-recorder/ui/RegisterSummaryAttendanceErrorCountCard";
-import TimeRecorder, {
+import {
+  RegisterDashboard,
+  RegisterSummaryAttendanceErrorCountCard,
+  TimeRecorder,
+  type TimeRecorderAnnouncement,
   type TimeRecorderElapsedWorkInfo,
-} from "@features/attendance/time-recorder/ui/TimeRecorder";
+} from "@features/attendance/time-recorder";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useState } from "react";
@@ -21,7 +22,9 @@ export default function RegisterContent({
 }: RegisterContentProps) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down(768));
-  const [attendanceErrorCount, setAttendanceErrorCount] = useState(0);
+  const [attendanceErrorCount, setAttendanceErrorCount] = useState<number | null>(
+    null,
+  );
   const [elapsedWorkInfo, setElapsedWorkInfo] =
     useState<TimeRecorderElapsedWorkInfo>({
       visible: false,
@@ -42,7 +45,9 @@ export default function RegisterContent({
             >
               <RegisterSummaryAttendanceErrorCountCard
                 attendanceErrorCount={attendanceErrorCount}
-                hasAttendanceError={attendanceErrorCount > 0}
+                hasAttendanceError={
+                  attendanceErrorCount !== null && attendanceErrorCount > 0
+                }
                 to="/attendance/list"
               />
             </div>

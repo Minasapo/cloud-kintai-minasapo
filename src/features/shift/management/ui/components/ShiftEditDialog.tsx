@@ -1,7 +1,7 @@
+import CloseIcon from "@mui/icons-material/Close";
 import AppButton from "@shared/ui/button/AppButton";
 import { useDialogFocusManagement } from "@shared/ui/feedback/useDialogFocusManagement";
 import dayjs from "dayjs";
-import { X } from "lucide-react";
 import { useRef } from "react";
 
 import { ShiftState } from "../../lib/generateMockShifts";
@@ -79,7 +79,7 @@ export default function ShiftEditDialog({
             disabled={isSaving}
             className="rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors disabled:opacity-50"
           >
-            <X className="h-5 w-5" />
+            <CloseIcon className="h-5 w-5" />
           </button>
         </div>
 

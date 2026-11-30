@@ -1,9 +1,9 @@
 import {
+  AdminContent,
   PAGE_PADDING_X,
   PAGE_PADDING_Y,
-} from "@features/admin/layout/adminLayoutTokens";
-import { useAdminLayoutContent } from "@features/admin/layout/model/useAdminLayoutContent";
-import { AdminContent } from "@features/admin/layout/ui/AdminContent";
+  useAdminLayoutContent,
+} from "@features/admin/layout";
 import { SplitModeToggle, SplitViewProvider } from "@features/splitView";
 import { Box, Stack } from "@mui/material";
 import { designTokenVar } from "@shared/designSystem";

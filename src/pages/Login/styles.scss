@@ -1,4 +1,7 @@
-$primary-color: #0FA85E;
+$primary-color: var(--ds-color-brand-primary-base, #44C3D2);
+$primary-dark-color: var(--ds-color-brand-primary-dark, #338F9E);
+$primary-surface-color: var(--ds-color-brand-primary-surface, #E8F9FB);
+$primary-contrast-color: var(--ds-color-brand-primary-contrast-text, #1E2A25);
 
 .amplify-field__show-password {
   background-color: white !important;
@@ -11,10 +14,10 @@ $primary-color: #0FA85E;
 
 .amplify-button {
   background-color: $primary-color;
-  color: white;
+  color: $primary-contrast-color;
 
   &:hover {
-    background-color: $primary-color;
+    background-color: $primary-dark-color;
   }
 
   &--link {
@@ -23,7 +26,7 @@ $primary-color: #0FA85E;
     font-weight: bold;
 
     &:hover {
-      background-color: #3EB97E;
+      background-color: $primary-surface-color;
     }
   }
 }

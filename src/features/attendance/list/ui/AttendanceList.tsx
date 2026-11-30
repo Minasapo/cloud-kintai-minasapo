@@ -5,8 +5,8 @@ import { useListAttendancesByDateRangeQuery } from "@entities/attendance/api/att
 import { AttendanceDate } from "@entities/attendance/lib/AttendanceDate";
 import useCloseDates from "@entities/attendance/model/useCloseDates";
 import { useCalendars } from "@entities/calendar/model/useCalendars";
+import CircularProgress from "@mui/material/CircularProgress";
 import { Logger } from "@shared/lib/logger";
-import { Loader2 } from "lucide-react";
 import { useContext, useMemo } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -105,7 +105,7 @@ export default function AttendanceTable() {
   if (attendanceLoading || calendarLoading || closeDatesLoading) {
     return (
       <div className="w-full flex justify-center py-10">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+        <CircularProgress size={32} className="text-blue-500" />
       </div>
     );
   }

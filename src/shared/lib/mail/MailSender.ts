@@ -7,6 +7,7 @@ export abstract class MailSender {
   protected async send(to: string[], subject: string, body: string) {
     const params = {
       query: sendMail,
+      authMode: "userPool" as const,
       variables: {
         data: {
           to,
