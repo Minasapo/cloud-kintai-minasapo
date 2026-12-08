@@ -124,9 +124,10 @@ refactor を戻さずにロックだけ解除して Gen 1 を更新しないで�
 | `storage.namePrefix` | Gen 2 の Storage 名の接頭辞。既定は `cloudKintaiStorage` |
 | `storage.versioning` | S3 のバージョニングを有効にする |
 | `storage.uploadsPath` | `uploads/*` への認証ユーザーの書き込みを許可する |
-| `backup.keepGen1BackupActive` | Gen 1 の Backup プランを動かしたまま、Gen 2 側は別名で作成し対象選択を作らない |
+| `backup.keepGen1BackupActive` | Gen 1 の Backup プランを動かしたままにする。Gen 2 側は別名で作成し、既定では対象選択を作らない |
 | `backup.selectionS3FullAccess` | Backup の対象選択ロールに `AmazonS3FullAccess` を付与する |
 | `backup.enableImportedTablePitr` | `true` の場合、Gen 1 から共有する DynamoDB テーブルの任意時点復元（PITR）を Gen 2 のデプロイ設定で有効にする。既存テーブルの対応表が必須。省略または `false` の場合、Amplify の既定動作を変えない |
+| `backup.enableMigratedDynamoDbBackup` | `true` の場合、Gen 2 の Backup プランに `migratedResources.modelNameToTableNameMapping` の DynamoDB テーブルだけを明示的に追加する。Gen 1 の計画を維持したまま重複稼働させる移行期間向け。S3 バケットは対象にしない |
 | `migratedResources` | Gen 1 から引き継ぐリソース。`post-refactor` では必須 |
 | `frontendResources` | フロント切り替え時に outputs を検査する値。`post-refactor` でのみ指定できる |
 

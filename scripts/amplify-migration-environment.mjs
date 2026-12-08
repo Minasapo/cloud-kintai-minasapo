@@ -97,9 +97,17 @@ export function validateDeploymentProfile(branchName, profile) {
   }
   if (profile.backup !== undefined) {
     assertBooleans(profile.backup,
-      ["keepGen1BackupActive", "selectionS3FullAccess", "enableImportedTablePitr"], `${label}.backup`);
+      [
+        "keepGen1BackupActive",
+        "selectionS3FullAccess",
+        "enableImportedTablePitr",
+        "enableMigratedDynamoDbBackup",
+      ], `${label}.backup`);
     if (profile.backup.enableImportedTablePitr && !profile.migratedResources) {
       throw new Error(`${label}.backup.enableImportedTablePitr requires migratedResources`);
+    }
+    if (profile.backup.enableMigratedDynamoDbBackup && !profile.migratedResources) {
+      throw new Error(`${label}.backup.enableMigratedDynamoDbBackup requires migratedResources`);
     }
   }
   if (profile.migratedResources !== undefined) {

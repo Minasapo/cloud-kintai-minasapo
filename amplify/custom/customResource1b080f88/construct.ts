@@ -1,5 +1,6 @@
 import * as cdk from "aws-cdk-lib";
 import * as backup from "aws-cdk-lib/aws-backup";
+import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as kms from "aws-cdk-lib/aws-kms";
 import * as iam from "aws-cdk-lib/aws-iam";
 import { Construct } from "constructs";
@@ -119,15 +120,21 @@ export class CustomResource1b080f88 extends Construct {
             ],
             backupVault: this.backupVault,
         });
-        // Keep the Gen 1 selection active until the production backup handover is approved.
-        if (backupProfile.keepGen1BackupActive) return;
+        const useMigratedTableSelection = Boolean(backupProfile.enableMigratedDynamoDbBackup);
+        if (backupProfile.keepGen1BackupActive && !useMigratedTableSelection) return;
 
-        const selection = plan.addSelection(`UserStackSelectionByTag`, {
-            resources: [
-                backup.BackupResource.fromTag("user:Stack", backupTargetEnvironment),
-            ],
-        });
-        if (backupProfile.selectionS3FullAccess) {
+        const resources = useMigratedTableSelection
+            ? [...new Set(Object.values(migrationResources?.modelNameToTableNameMapping ?? {}))]
+                .sort()
+                .map((tableName, index) => backup.BackupResource.fromDynamoDbTable(
+                    dynamodb.Table.fromTableName(this, `MigratedBackupTable${index}`, tableName)
+                ))
+            : [backup.BackupResource.fromTag("user:Stack", backupTargetEnvironment)];
+        const selection = plan.addSelection(
+            useMigratedTableSelection ? "MigratedDynamoDbTables" : "UserStackSelectionByTag",
+            { resources }
+        );
+        if (!useMigratedTableSelection && backupProfile.selectionS3FullAccess) {
             const selectionRole = selection.grantPrincipal;
             if (!(selectionRole instanceof iam.Role)) {
                 throw new Error("Expected a generated IAM role for the S3 backup selection");

@@ -49,6 +49,7 @@ export interface DeploymentProfile {
     keepGen1BackupActive?: boolean;
     selectionS3FullAccess?: boolean;
     enableImportedTablePitr?: boolean;
+    enableMigratedDynamoDbBackup?: boolean;
   }>;
   readonly migratedResources?: MigratedGen1Resources;
   readonly frontendResources?: FrontendResources;
