@@ -175,6 +175,11 @@ for (const [label, profile, message] of [
   ['真偽値でない PITR 設定', { backup: { enableImportedTablePitr: 'true' } }, /must be a boolean/],
   ['既存表の対応なしで PITR を有効化する設定', { backup: { enableImportedTablePitr: true } },
     /enableImportedTablePitr requires migratedResources/],
+  ['真偽値でない移行済み DynamoDB バックアップ設定',
+    { backup: { enableMigratedDynamoDbBackup: 'true' } }, /must be a boolean/],
+  ['移行済みテーブルの対応なしでバックアップを有効化する設定',
+    { backup: { enableMigratedDynamoDbBackup: true } },
+    /enableMigratedDynamoDbBackup requires migratedResources/],
   ['不足したメール設定', { email: { from: 'no-reply@example.com' } }, /must be a non-empty string/],
   ['空のテーブル対応表', createMigratedProfile({
     migratedResources: { ...createMigratedProfile().migratedResources, modelNameToTableNameMapping: {} },
@@ -365,6 +370,45 @@ for (const [branch, profiles, expected] of [
     template.hasResourceProperties('AWS::KMS::Alias', { AliasName: `alias/amplify-appsync-${branch}-key` });
   });
 }
+
+test('Gen 1 バックアップを維持したまま、Gen 2 の対象を移行済み DynamoDB テーブルに限定すること', () => {
+  const profile = createMigratedProfile({
+    backup: { keepGen1BackupActive: true, enableMigratedDynamoDbBackup: true },
+    migratedResources: {
+      ...createMigratedProfile().migratedResources,
+      modelNameToTableNameMapping: {
+        Staff: 'Staff-fixture-fixtureenv',
+        Attendance: 'Attendance-fixture-fixtureenv',
+      },
+    },
+  });
+  const { defineCustomResource1b080f88 } = loadResource(
+    'custom/customResource1b080f88/resource.ts',
+    migratedBranch,
+    createEnvironment({ [migratedBranch]: profile })
+  );
+  const stack = new Stack(new App(), 'MigratedBackup');
+  defineCustomResource1b080f88({ createStack: () => stack });
+  const template = Template.fromStack(stack);
+  const [selection] = Object.values(template.findResources('AWS::Backup::BackupSelection'));
+  const backupSelection = selection.Properties.BackupSelection;
+
+  assert.deepEqual(
+    backupSelection.Resources.map((resource) => {
+      const arnParts = resource['Fn::Join'][1];
+      assert.ok(arnParts.includes(':dynamodb:'));
+      return arnParts.at(-1).split(':table/')[1];
+    }),
+    ['Attendance-fixture-fixtureenv', 'Staff-fixture-fixtureenv']
+  );
+  assert.equal(backupSelection.ListOfTags, undefined);
+  assert.equal(JSON.stringify(template.toJSON()).includes('AmazonS3FullAccess'), false);
+  template.hasResourceProperties('AWS::Backup::BackupPlan', {
+    BackupPlan: { BackupPlanName: `amplify-appsync-dyanmodb-plan-${migratedBranch}-gen2` },
+  });
+  const [gen2KeyAlias] = Object.values(template.findResources('AWS::KMS::Alias'));
+  assert.ok(gen2KeyAlias.Properties.AliasName.includes('-gen2-'));
+});
 
 for (const [branch, profiles, expected] of [
   [nativeBranch, {}, { postRefactor: 0, dataTag: [nativeBranch], output: undefined }],
